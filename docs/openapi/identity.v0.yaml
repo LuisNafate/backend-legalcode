@@ -1,0 +1,259 @@
+openapi: 3.0.3
+info:
+  title: LegalCode Identity API (borrador)
+  version: 0.0.1-draft
+  description: >-
+    Contrato de discusión. Estas operaciones no están implementadas y no deben
+    conectarse al frontend hasta acordar el mapeo Django/PostgreSQL.
+  x-legalcode-status: draft-not-implemented
+servers:
+  - url: http://127.0.0.1:8000
+tags:
+  - name: Identidad
+paths:
+  /api/v1/identity/registration-context/:
+    get:
+      tags: [Identidad]
+      operationId: getRegistrationContext
+      summary: Consultar documentos y finalidades vigentes para registro
+      x-legalcode-status: draft-not-implemented
+      responses:
+        '200':
+          description: Evidencia vigente que el cliente debe presentar al usuario.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegistrationContext'
+  /api/v1/identity/registrations/:
+    post:
+      tags: [Identidad]
+      operationId: registerAccount
+      summary: Registrar cuenta local con aceptación y consentimientos
+      description: >-
+        Debe ser atómico en PostgreSQL. La forma definitiva de idempotencia y
+        autenticación de respuesta sigue pendiente.
+      x-legalcode-status: draft-not-implemented
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegistrationRequest'
+      responses:
+        '201':
+          description: Cuenta creada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /api/v1/identity/sessions/:
+    post:
+      tags: [Identidad]
+      operationId: createSession
+      summary: Autenticar una cuenta local
+      description: El mecanismo de sesión o token se acordará antes de implementar.
+      x-legalcode-status: draft-not-implemented
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Credenciales válidas; transporte de autenticación pendiente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '401':
+          description: Credenciales inválidas.
+        '423':
+          description: Cuenta bloqueada temporalmente.
+  /api/v1/identity/me/:
+    get:
+      tags: [Identidad]
+      operationId: getCurrentAccount
+      summary: Consultar la cuenta autenticada
+      x-legalcode-status: draft-not-implemented
+      security:
+        - pendingAuthentication: []
+      responses:
+        '200':
+          description: Cuenta actual.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '401':
+          description: No autenticado.
+components:
+  securitySchemes:
+    pendingAuthentication:
+      type: http
+      scheme: bearer
+      bearerFormat: PENDING-DECISION
+      description: Marcador temporal; no implica que JWT esté aprobado.
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema:
+        type: string
+        minLength: 16
+        maxLength: 128
+      description: Llave opaca estable para reintentar la misma operación.
+  schemas:
+    RegistrationContext:
+      type: object
+      required: [terms, privacy_notice, purposes]
+      properties:
+        terms:
+          $ref: '#/components/schemas/LegalDocument'
+        privacy_notice:
+          $ref: '#/components/schemas/LegalDocument'
+        purposes:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProcessingPurpose'
+    LegalDocument:
+      type: object
+      required: [document_uuid, type, version, url, effective_from]
+      properties:
+        document_uuid:
+          type: string
+          format: uuid
+          description: Identificador público; su mapeo PostgreSQL está pendiente.
+        type:
+          type: string
+          enum: [PRIVACY_NOTICE, TERMS]
+        version:
+          type: string
+        url:
+          type: string
+          format: uri
+        effective_from:
+          type: string
+          format: date-time
+    ProcessingPurpose:
+      type: object
+      required: [purpose_uuid, code, description, type]
+      properties:
+        purpose_uuid:
+          type: string
+          format: uuid
+        code:
+          type: string
+        description:
+          type: string
+        type:
+          type: string
+          enum: [REQUIRED, OPTIONAL]
+    RegistrationRequest:
+      type: object
+      required:
+        - email
+        - password
+        - full_name
+        - declares_legal_age
+        - terms_document_uuid
+        - purposes
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+          minLength: 12
+          writeOnly: true
+        full_name:
+          type: string
+          minLength: 1
+          maxLength: 150
+        declares_legal_age:
+          type: boolean
+          enum: [true]
+        terms_document_uuid:
+          type: string
+          format: uuid
+        purposes:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [purpose_uuid, granted]
+            properties:
+              purpose_uuid:
+                type: string
+                format: uuid
+              granted:
+                type: boolean
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+          writeOnly: true
+    Account:
+      type: object
+      required: [account_uuid, email, full_name, status, roles, created_at]
+      properties:
+        account_uuid:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        full_name:
+          type: string
+        status:
+          type: string
+          enum: [ACTIVE, INACTIVE, PENDING_DELETION, ANONYMIZED]
+        roles:
+          type: array
+          items:
+            type: string
+            enum: [USER, ADMIN]
+        created_at:
+          type: string
+          format: date-time
+    Error:
+      type: object
+      required: [code, detail]
+      properties:
+        code:
+          type: string
+        detail:
+          type: string
+        fields:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+  responses:
+    Conflict:
+      description: El correo o la llave idempotente entra en conflicto.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    ValidationError:
+      description: Datos, aceptación o consentimientos inválidos.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
