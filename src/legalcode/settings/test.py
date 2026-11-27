@@ -11,3 +11,5 @@ DATABASES = {
 }
 
 PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
+IDEMPOTENCY_HMAC_KEYS = {1: "test-idempotency-hmac-key-32-bytes"}
+IDEMPOTENCY_ACTIVE_HMAC_KEY_VERSION = 1

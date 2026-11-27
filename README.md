@@ -5,9 +5,8 @@
 [![DRF](https://img.shields.io/badge/Django_REST_Framework-3.16-A30000)](https://www.django-rest-framework.org/)
 [![Estado](https://img.shields.io/badge/estado-hito_1_en_desarrollo-F5A623)](#estado-del-proyecto)
 
-Base del servicio Django/DRF. El hito 1 incluye configuración local, liveness y
-documentación OpenAPI; todavía no contiene modelos de negocio ni flujos de
-identidad persistentes.
+Servicio Django/DRF de LegalCode. El hito 1 incorpora identidad local
+idempotente, evidencia de privacidad y entrega de verificación mediante outbox.
 
 ## Estado del proyecto
 
@@ -16,8 +15,10 @@ identidad persistentes.
 | Configuración Django/DRF | Implementado | `src/legalcode/settings/` |
 | Endpoint de salud | Implementado y probado | `GET /api/v1/health/` |
 | OpenAPI y Swagger UI | Implementado | `/api/schema/` y `/api/docs/` |
-| Contrato de identidad | Borrador | `docs/openapi/identity.v0.yaml` |
-| Persistencia de identidad | Pendiente de integración | `docs/identity-mapping-proposal.md` |
+| Registro local | Implementado y probado | `POST /api/v1/identity/registrations/` |
+| Opciones de registro | Implementado | `GET /api/v1/identity/registration-options/` |
+| Worker de verificación | Implementado | `process_email_verification_outbox` |
+| Contrato para Frontend | Cerrado | `docs/frontend-registration-contract.md` |
 
 ## Arquitectura del hito
 
@@ -25,8 +26,10 @@ identidad persistentes.
 flowchart LR
     Client[Frontend React] -->|HTTP / JSON| API[Django REST Framework]
     API --> Health[Salud y OpenAPI]
-    API -. pendiente .-> PG[(PostgreSQL 17)]
-    API -. futuro mediante outbox .-> Mongo[(MongoDB 8.0)]
+    API -->|Transacción de registro| PG[(PostgreSQL 17)]
+    PG -->|claim_outbox_event| Worker[Worker de verificación]
+    Worker -->|event_uuid idempotente| Email[Proveedor de correo]
+    API -. contenido futuro .-> Mongo[(MongoDB 8.0)]
 ```
 
 PostgreSQL será la autoridad transaccional. MongoDB conservará únicamente los
@@ -52,12 +55,27 @@ python src/manage.py runserver
 Rutas disponibles:
 
 - `GET /api/v1/health/`: liveness público.
+- `GET /api/v1/identity/registration-options/`: documentos y finalidades vigentes.
+- `POST /api/v1/identity/registrations/`: alta local idempotente.
 - `GET /api/schema/`: esquema OpenAPI generado para lo implementado.
 - `GET /api/docs/`: Swagger UI.
 
-El contrato propuesto de identidad, aún no implementado, está en
-`docs/openapi/identity.v0.yaml`. Su mapeo de datos pendiente está documentado
-en `docs/identity-mapping-proposal.md`.
+El contrato normativo está en `docs/openapi/identity.v0.yaml` y las instrucciones
+para conectar el adaptador frontend en `docs/frontend-registration-contract.md`.
+
+Después de que Base de Datos aplique `001` a `004`, registra el estado del modelo
+no administrado y crea la tabla técnica de sesiones:
+
+```powershell
+python src/manage.py migrate accounts
+python src/manage.py migrate sessions
+```
+
+El worker procesa un lote acotado y termina cuando ya no hay eventos disponibles:
+
+```powershell
+python src/manage.py process_email_verification_outbox --max-events 100
+```
 
 ## Pruebas y verificación
 
@@ -68,8 +86,8 @@ python src/manage.py test legalcode.core.tests --settings=legalcode.settings.tes
 python -m ruff check src
 ```
 
-La prueba de integración de identidad requiere una base **desechable** con
-`001_identity.sql` y `002_registration_evidence.sql` aplicados:
+La prueba de integración requiere una base **desechable** PostgreSQL 17 con
+`001_identity.sql` a `004_outbox.sql` aplicados:
 
 ```powershell
 $env:LEGALCODE_RUN_DB_INTEGRATION = '1'
@@ -77,9 +95,6 @@ python -m unittest discover -s tests/integration -v
 Remove-Item Env:LEGALCODE_RUN_DB_INTEGRATION
 ```
 
-Verifica PostgreSQL 17, tipos/nulabilidad, PK interna, `password_hash`,
-`last_login` y una identidad `LOCAL` cuyo sujeto es el UUID público. Cada alta
-de prueba se revierte.
-
-No ejecutar `makemigrations` para identidad hasta que el frente de base de
-datos y backend acepten el mapeo. PostgreSQL conserva la autoridad del esquema.
+Verifica el mapeo no administrado, el registro concurrente idempotente, la única
+cuenta y evento resultantes, y el consumo del outbox con `event_uuid` como llave
+del proveedor. PostgreSQL conserva la autoridad del esquema físico.

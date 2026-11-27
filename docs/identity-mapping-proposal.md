@@ -1,7 +1,7 @@
-# Propuesta de mapeo Django / PostgreSQL para identidad
+# Mapeo Django / PostgreSQL para identidad
 
-Estado: **pendiente de acuerdo con el frente de base de datos**. Este documento
-no autoriza modelos ni migraciones Django.
+Estado: **implementado sobre el DDL aprobado del hito 1**. PostgreSQL conserva la
+autoridad física; Django registra únicamente el estado del modelo no administrado.
 
 ## Mapeo recomendado
 
@@ -17,22 +17,22 @@ no autoriza modelos ni migraciones Django.
 | Proveedor | `auth_identity` | `LOCAL` o `GOOGLE`; el `sub` de Google vive en `provider_subject`. |
 | Evidencia de alta | tablas de privacidad | Alta atómica con aceptación de Términos y consentimientos requeridos. |
 
-Tras el acuerdo, el backend definiría un `AbstractBaseUser` propio con
-`Meta.managed = False` y `db_table = "user_account"`. No heredaría
+El backend define un `AbstractBaseUser` propio con
+`Meta.managed = False` y `db_table = "user_account"`. No hereda
 `PermissionsMixin`, porque sus tablas y semántica duplicarían el RBAC de v2.
 La autoridad de creación y evolución física continuaría en las migraciones SQL
 de `database/**`.
 
-## Orden de despliegue propuesto
+## Orden de despliegue
 
 1. BD aprueba y aplica las migraciones SQL de identidad y privacidad.
-2. Backend incorpora el modelo no administrado y una comprobación de sistema
-   que falle si faltan columnas/restricciones esperadas.
+2. Backend incorpora el modelo no administrado y ejecuta la prueba de esquema.
 3. Backend fija `AUTH_USER_MODEL` antes de cualquier migración propia que lo
    referencie.
-4. Se implementa registro en una transacción PostgreSQL; después, login local y
-   Google OAuth.
-5. Las pruebas de contrato confirman UUID público, bloqueo, RBAC y evidencia.
+4. Se ejecutan `migrate accounts` y después `migrate sessions`.
+5. El registro crea cuenta, evidencia, idempotencia y outbox en una transacción;
+   login local y Google OAuth son hitos posteriores.
+6. Las pruebas de contrato confirman UUID público, RBAC, evidencia e idempotencia.
 
 ## Acuerdos incorporados del borrador de BD
 
@@ -62,10 +62,10 @@ de `database/**`.
   cargar la cuenta y rechaza estados distintos de `ACTIVE`; una sesión existente
   no evita bloqueo, desactivación ni cancelación.
 
-## Propuesta de idempotencia del registro
+## Idempotencia del registro
 
-Hace falta una tabla PostgreSQL de idempotencia aprobada por BD; no se reutiliza
-`outbox_event` ni se confía solo en la unicidad del correo.
+`idempotency_record` y `outbox_event` se aplican mediante `003` y `004`; no se
+reutiliza el outbox como reserva ni se confía solo en la unicidad del correo.
 
 - Clave: encabezado `Idempotency-Key`, entre 16 y 128 caracteres, única dentro
   del alcance `identity.registration`.
@@ -83,13 +83,9 @@ Hace falta una tabla PostgreSQL de idempotencia aprobada por BD; no se reutiliza
 - El correo de verificación se emite mediante outbox dentro de la transacción y
   el consumidor usa el UUID del evento para no enviarlo dos veces.
 
-## Decisiones que todavía deben cerrarse
+## Decisiones posteriores
 
-1. Aprobar `django_session` como tabla técnica y confirmar dominios de frontend
-   y API para fijar `SameSite`.
-2. Aprobar y nombrar la tabla de idempotencia sin romper el inventario v2.0.
-3. Definir los campos de perfil opcionales del alta.
-4. Precisar revocación global de sesiones ante cambio de contraseña y ARCO.
-
-Hasta resolverlos, no se implementan modelos, registro, login, Google OAuth ni
-flujos persistentes.
+1. Confirmar dominios de frontend y API para fijar atributos de cookie en producción.
+2. Definir los campos de perfil opcionales del alta.
+3. Precisar revocación global de sesiones ante cambio de contraseña y ARCO.
+4. Implementar login local, activación de correo y Google OAuth.

@@ -1,0 +1,264 @@
+import os
+import threading
+import unittest
+import uuid
+from concurrent.futures import ThreadPoolExecutor
+
+RUN_DB_INTEGRATION = os.getenv("LEGALCODE_RUN_DB_INTEGRATION") == "1"
+
+
+@unittest.skipUnless(
+    RUN_DB_INTEGRATION,
+    "define LEGALCODE_RUN_DB_INTEGRATION=1 y usa una base desechable con el DDL 001-004",
+)
+class RegistrationFlowIntegrationTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        os.environ.setdefault("DJANGO_SETTINGS_MODULE", "legalcode.settings.development")
+        os.environ.setdefault("DJANGO_ALLOWED_HOSTS", "testserver,127.0.0.1,localhost")
+        os.environ.setdefault(
+            "IDEMPOTENCY_HMAC_KEY", "integration-test-hmac-key-at-least-32-bytes"
+        )
+
+        import django
+        import psycopg
+
+        django.setup()
+        cls.psycopg = psycopg
+        cls.database_options = {
+            "dbname": os.getenv("POSTGRES_DB", "legalcode"),
+            "user": os.getenv("POSTGRES_USER", "legalcode_app"),
+            "password": os.getenv("POSTGRES_PASSWORD", "legalcode_local"),
+            "host": os.getenv("POSTGRES_HOST", "127.0.0.1"),
+            "port": os.getenv("POSTGRES_PORT", "5432"),
+        }
+        cls.terms_uuid = uuid.UUID("10000000-0000-4000-8000-000000000001")
+        cls.notice_uuid = uuid.UUID("10000000-0000-4000-8000-000000000002")
+        cls.required_purpose_uuid = uuid.UUID("10000000-0000-4000-8000-000000000003")
+        cls.optional_purpose_uuid = uuid.UUID("10000000-0000-4000-8000-000000000004")
+
+    def setUp(self):
+        self._reset_business_data()
+        with self.psycopg.connect(**self.database_options) as database:
+            terms_id = database.execute(
+                """
+                INSERT INTO legal_document
+                    (public_uuid, doc_type, version, url, sha256, effective_from)
+                VALUES (%s, 'TERMS', 'itest', 'https://example.test/terms', %s, now())
+                RETURNING id
+                """,
+                (self.terms_uuid, "a" * 64),
+            ).fetchone()[0]
+            del terms_id
+            notice_id = database.execute(
+                """
+                INSERT INTO legal_document
+                    (public_uuid, doc_type, version, url, sha256, effective_from)
+                VALUES (%s, 'PRIVACY_NOTICE', 'itest', 'https://example.test/privacy', %s, now())
+                RETURNING id
+                """,
+                (self.notice_uuid, "b" * 64),
+            ).fetchone()[0]
+            database.execute(
+                """
+                INSERT INTO processing_purpose
+                    (public_uuid, legal_document_id, code, description, purpose_type)
+                VALUES (%s, %s, 'ACCOUNT', 'Crear y administrar la cuenta', 'REQUIRED'),
+                       (%s, %s, 'NEWS', 'Enviar novedades', 'OPTIONAL')
+                """,
+                (
+                    self.required_purpose_uuid,
+                    notice_id,
+                    self.optional_purpose_uuid,
+                    notice_id,
+                ),
+            )
+
+    def tearDown(self):
+        self._reset_business_data()
+
+    def _reset_business_data(self):
+        with self.psycopg.connect(**self.database_options) as database:
+            database.execute("DELETE FROM outbox_event")
+            database.execute("DELETE FROM consent")
+            database.execute("DELETE FROM document_acceptance")
+            database.execute("DELETE FROM processing_purpose")
+            database.execute("DELETE FROM legal_document")
+            database.execute("DELETE FROM user_role")
+            database.execute("DELETE FROM auth_identity")
+            database.execute("DELETE FROM idempotency_record")
+            database.execute("DELETE FROM user_account")
+
+    def _payload(self, email=None):
+        return {
+            "email": email or f"registration-{uuid.uuid4()}@example.test",
+            "password": "correct-horse-battery-staple",
+            "full_name": "Registro Integración",
+            "declares_legal_age": True,
+            "terms_document_uuid": str(self.terms_uuid),
+            "purposes": [
+                {"purpose_uuid": str(self.required_purpose_uuid), "granted": True},
+                {"purpose_uuid": str(self.optional_purpose_uuid), "granted": False},
+            ],
+        }
+
+    @staticmethod
+    def _post_registration(payload, idempotency_key, barrier=None):
+        from django.db import close_old_connections
+        from rest_framework.test import APIClient
+
+        close_old_connections()
+        if barrier:
+            barrier.wait(timeout=10)
+        response = APIClient().post(
+            "/api/v1/identity/registrations/",
+            payload,
+            format="json",
+            HTTP_IDEMPOTENCY_KEY=idempotency_key,
+        )
+        close_old_connections()
+        return response.status_code, response.json(), response.headers
+
+    def test_registration_options_returns_only_current_public_uuids(self):
+        from rest_framework.test import APIClient
+
+        response = APIClient().get("/api/v1/identity/registration-options/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["terms"]["document_uuid"], str(self.terms_uuid))
+        self.assertNotIn("id", response.json()["terms"])
+        self.assertEqual(len(response.json()["purposes"]), 2)
+
+    def test_same_key_concurrently_creates_one_account_and_one_event(self):
+        payload = self._payload()
+        idempotency_key = f"registration-{uuid.uuid4()}"
+        barrier = threading.Barrier(2)
+
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            futures = [
+                executor.submit(self._post_registration, payload, idempotency_key, barrier)
+                for _ in range(2)
+            ]
+            results = [future.result(timeout=30) for future in futures]
+
+        self.assertEqual([result[0] for result in results], [201, 201])
+        account_uuids = {result[1]["account_uuid"] for result in results}
+        self.assertEqual(len(account_uuids), 1)
+        self.assertEqual(
+            sum(result[2].get("Idempotency-Replayed") == "true" for result in results),
+            1,
+        )
+
+        account_uuid = account_uuids.pop()
+        from legalcode.accounts.models import UserAccount
+
+        account = UserAccount.objects.get(public_uuid=account_uuid)
+        self.assertTrue(account.check_password(payload["password"]))
+        self.assertFalse(UserAccount._meta.managed)
+        self.assertEqual(UserAccount._meta.db_table, "user_account")
+        with self.psycopg.connect(**self.database_options) as database:
+            account_id = database.execute(
+                "SELECT id FROM user_account WHERE public_uuid = %s", (account_uuid,)
+            ).fetchone()[0]
+            self.assertEqual(
+                database.execute(
+                    "SELECT count(*) FROM user_account WHERE public_uuid = %s", (account_uuid,)
+                ).fetchone()[0],
+                1,
+            )
+            for table in ("auth_identity", "user_role", "document_acceptance", "consent"):
+                self.assertEqual(
+                    database.execute(
+                        f"SELECT count(*) FROM {table} WHERE user_id = %s",  # noqa: S608
+                        (account_id,),
+                    ).fetchone()[0],
+                    1,
+                )
+            self.assertEqual(
+                database.execute(
+                    "SELECT count(*) FROM outbox_event WHERE aggregate_uuid = %s",
+                    (account_uuid,),
+                ).fetchone()[0],
+                1,
+            )
+            self.assertEqual(
+                database.execute(
+                    "SELECT count(*) FROM idempotency_record WHERE scope = 'identity.registration'"
+                ).fetchone()[0],
+                1,
+            )
+
+    def test_worker_uses_event_uuid_as_provider_idempotency_key(self):
+        from legalcode.outbox.worker import process_one
+
+        class RecordingProvider:
+            def __init__(self):
+                self.calls = []
+
+            def send_email_verification(self, **message):
+                self.calls.append(message)
+
+        response_status, response_body, _ = self._post_registration(
+            self._payload(), f"registration-{uuid.uuid4()}"
+        )
+        self.assertEqual(response_status, 201)
+        provider = RecordingProvider()
+
+        self.assertEqual(process_one(provider), "sent")
+        self.assertEqual(process_one(provider), "idle")
+        self.assertEqual(len(provider.calls), 1)
+        call = provider.calls[0]
+        self.assertEqual(call["idempotency_key"], str(call["event_uuid"]))
+        self.assertEqual(str(call["account_uuid"]), response_body["account_uuid"])
+        with self.psycopg.connect(**self.database_options) as database:
+            status = database.execute(
+                "SELECT status FROM outbox_event WHERE event_uuid = %s", (call["event_uuid"],)
+            ).fetchone()[0]
+        self.assertEqual(status, "SENT")
+
+    def test_same_key_rejects_a_different_request_without_new_writes(self):
+        idempotency_key = f"registration-{uuid.uuid4()}"
+        first_payload = self._payload()
+        first_status, first_body, _ = self._post_registration(
+            first_payload, idempotency_key
+        )
+        changed_payload = {**first_payload, "full_name": "Solicitud diferente"}
+
+        second_status, second_body, _ = self._post_registration(
+            changed_payload, idempotency_key
+        )
+
+        self.assertEqual(first_status, 201)
+        self.assertEqual(second_status, 409)
+        self.assertEqual(second_body["code"], "IDEMPOTENCY_KEY_REUSED")
+        with self.psycopg.connect(**self.database_options) as database:
+            self.assertEqual(database.execute("SELECT count(*) FROM user_account").fetchone()[0], 1)
+            self.assertEqual(database.execute("SELECT count(*) FROM outbox_event").fetchone()[0], 1)
+            self.assertEqual(
+                str(
+                    database.execute(
+                        "SELECT resource_public_uuid FROM idempotency_record"
+                    ).fetchone()[0]
+                ),
+                first_body["account_uuid"],
+            )
+
+    def test_worker_records_provider_failure_through_finish_function(self):
+        from legalcode.outbox.providers import EmailProviderError
+        from legalcode.outbox.worker import process_one
+
+        class FailingProvider:
+            def send_email_verification(self, **message):
+                raise EmailProviderError("simulated")
+
+        response_status, _, _ = self._post_registration(
+            self._payload(), f"registration-{uuid.uuid4()}"
+        )
+        self.assertEqual(response_status, 201)
+
+        self.assertEqual(process_one(FailingProvider()), "retry")
+        with self.psycopg.connect(**self.database_options) as database:
+            status, attempts, error_code = database.execute(
+                "SELECT status, attempt_count, last_error FROM outbox_event"
+            ).fetchone()
+        self.assertEqual((status, attempts, error_code), ("PENDING", 1, "PROVIDER_UNAVAILABLE"))

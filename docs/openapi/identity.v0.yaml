@@ -1,38 +1,41 @@
 openapi: 3.0.3
 info:
-  title: LegalCode Identity API (borrador)
-  version: 0.0.1-draft
+  title: LegalCode Identity API
+  version: 0.1.0
   description: >-
-    Contrato de discusión. Estas operaciones no están implementadas y no deben
-    conectarse al frontend hasta acordar el mapeo Django/PostgreSQL.
-  x-legalcode-status: draft-not-implemented
+    Contrato cerrado para opciones de registro y alta local idempotente.
+    Las operaciones de sesión y cuenta actual permanecen en borrador.
+  x-legalcode-status: registration-implemented
 servers:
   - url: http://127.0.0.1:8000
 tags:
   - name: Identidad
 paths:
-  /api/v1/identity/registration-context/:
+  /api/v1/identity/registration-options/:
     get:
       tags: [Identidad]
-      operationId: getRegistrationContext
+      operationId: getRegistrationOptions
       summary: Consultar documentos y finalidades vigentes para registro
-      x-legalcode-status: draft-not-implemented
+      x-legalcode-status: implemented
       responses:
         '200':
           description: Evidencia vigente que el cliente debe presentar al usuario.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/RegistrationContext'
+                $ref: '#/components/schemas/RegistrationOptions'
+        '503':
+          $ref: '#/components/responses/ConfigurationError'
   /api/v1/identity/registrations/:
     post:
       tags: [Identidad]
       operationId: registerAccount
       summary: Registrar cuenta local con aceptación y consentimientos
       description: >-
-        Debe ser atómico en PostgreSQL. La forma definitiva de idempotencia y
-        autenticación de respuesta sigue pendiente.
-      x-legalcode-status: draft-not-implemented
+        Crea cuenta, identidad LOCAL, rol USER, aceptación, consentimientos,
+        evento de verificación e idempotencia en una sola transacción PostgreSQL.
+        Un reintento idéntico devuelve el mismo account_uuid.
+      x-legalcode-status: implemented
       parameters:
         - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
@@ -44,14 +47,24 @@ paths:
       responses:
         '201':
           description: Cuenta creada.
+          headers:
+            Idempotency-Replayed:
+              description: Presente con valor `true` cuando se repite un éxito previo.
+              schema:
+                type: string
+                enum: ['true']
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Account'
+                $ref: '#/components/schemas/RegistrationCreated'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '409':
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/ValidationError'
+        '503':
+          $ref: '#/components/responses/ConfigurationError'
   /api/v1/identity/sessions/:
     post:
       tags: [Identidad]
@@ -111,7 +124,7 @@ components:
         maxLength: 128
       description: Llave opaca estable para reintentar la misma operación.
   schemas:
-    RegistrationContext:
+    RegistrationOptions:
       type: object
       required: [terms, privacy_notice, purposes]
       properties:
@@ -130,7 +143,7 @@ components:
         document_uuid:
           type: string
           format: uuid
-          description: Identificador público; su mapeo PostgreSQL está pendiente.
+          description: Identificador público del documento.
         type:
           type: string
           enum: [PRIVACY_NOTICE, TERMS]
@@ -196,6 +209,14 @@ components:
                 format: uuid
               granted:
                 type: boolean
+    RegistrationCreated:
+      type: object
+      additionalProperties: false
+      required: [account_uuid]
+      properties:
+        account_uuid:
+          type: string
+          format: uuid
     LoginRequest:
       type: object
       required: [email, password]
@@ -245,6 +266,12 @@ components:
             items:
               type: string
   responses:
+    BadRequest:
+      description: Falta una llave idempotente válida.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
     Conflict:
       description: El correo o la llave idempotente entra en conflicto.
       content:
@@ -253,6 +280,12 @@ components:
             $ref: '#/components/schemas/Error'
     ValidationError:
       description: Datos, aceptación o consentimientos inválidos.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    ConfigurationError:
+      description: No existe una única configuración legal vigente para registrar.
       content:
         application/json:
           schema:

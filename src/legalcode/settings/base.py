@@ -12,13 +12,18 @@ DEBUG = False
 ALLOWED_HOSTS: list[str] = []
 
 INSTALLED_APPS = [
+    "django.contrib.sessions",
     "rest_framework",
     "drf_spectacular",
+    "legalcode.accounts",
     "legalcode.core",
+    "legalcode.identity",
+    "legalcode.outbox",
 ]
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
 ]
 
 ROOT_URLCONF = "legalcode.urls"
@@ -52,3 +57,17 @@ SPECTACULAR_SETTINGS = {
 }
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+AUTH_USER_MODEL = "accounts.UserAccount"
+SESSION_ENGINE = "django.contrib.sessions.backends.db"
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+
+IDEMPOTENCY_ACTIVE_HMAC_KEY_VERSION = int(
+    os.getenv("IDEMPOTENCY_ACTIVE_HMAC_KEY_VERSION", "1")
+)
+IDEMPOTENCY_HMAC_KEYS = {
+    IDEMPOTENCY_ACTIVE_HMAC_KEY_VERSION: os.getenv("IDEMPOTENCY_HMAC_KEY", "")
+}
+EMAIL_VERIFICATION_PROVIDER = os.getenv(
+    "EMAIL_VERIFICATION_PROVIDER", "legalcode.outbox.providers.ConsoleEmailProvider"
+)
