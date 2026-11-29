@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AuthError, type RegistrationAdapter } from '../domain/auth'
-import { MOCK_REGISTRATION_CONFIG } from '../adapters/mockAuthAdapter'
+import { MOCK_REGISTRATION_CONFIG as baseConfig } from '../adapters/mockAuthAdapter'
 import {
   AGE_DECLARATION_TEXT,
   PRIMARY_PURPOSES_CONSENT_TEXT,
@@ -12,6 +12,11 @@ import {
 import { RegisterPage } from './RegisterPage'
 
 afterEach(cleanup)
+
+const MOCK_REGISTRATION_CONFIG = {
+  ...baseConfig,
+  privacyNotice: { ...baseConfig.privacyNotice, version: '1.2' },
+}
 
 const requiredPurposes = MOCK_REGISTRATION_CONFIG.purposes.filter((purpose) => purpose.required)
 const optionalPurposes = MOCK_REGISTRATION_CONFIG.purposes.filter((purpose) => !purpose.required)
@@ -42,6 +47,18 @@ async function completeForm() {
 }
 
 describe('RegisterPage', () => {
+  it('muestra el aviso vigente cuando el servidor publica una versión distinta', async () => {
+    const olderNotice = { ...baseConfig.privacyNotice, version: '1.0' }
+    const adapter: RegistrationAdapter = {
+      getRegistrationConfig: vi.fn().mockResolvedValue({ ...baseConfig, privacyNotice: olderNotice }),
+      register: vi.fn(),
+    }
+    render(<RegisterPage adapter={adapter} />)
+
+    const notice = await screen.findByRole('link', { name: /versión 1.0/ })
+    expect(notice.getAttribute('href')).toBe(olderNotice.url)
+    expect(screen.queryByText(SIMPLIFIED_PRIVACY_NOTICE.body)).toBeNull()
+  })
   it('muestra un error de configuración y permite cargarla de nuevo', async () => {
     const adapter: RegistrationAdapter = {
       getRegistrationConfig: vi.fn()

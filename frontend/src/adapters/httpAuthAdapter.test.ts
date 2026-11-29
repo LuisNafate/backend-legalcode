@@ -99,4 +99,21 @@ describe('httpRegistrationAdapter', () => {
       code: expected, retryable,
     })
   })
+
+  it.each(['PURPOSE_NOT_CURRENT', 'TERMS_NOT_CURRENT'])(
+    'pide recargar las opciones ante %s sin marcarlo como reintentable',
+    async (code) => {
+      const fetchImpl = vi.fn<typeof fetch>().mockResolvedValue(
+        new Response(JSON.stringify({ code, detail: 'Información no vigente.' }), { status: 422 }),
+      )
+      const adapter = createHttpRegistrationAdapter({
+        registrationConfigUrl: '/legal',
+        registrationUrl: '/register',
+        fetchImpl,
+      })
+      await expect(adapter.register(input, { idempotencyKey: 'same-request-key' })).rejects.toMatchObject({
+        code: 'REGISTRATION_OPTIONS_CHANGED', retryable: false,
+      })
+    },
+  )
 })

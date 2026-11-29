@@ -46,6 +46,7 @@ export function RegisterPage({ adapter, google }: RegisterPageProps) {
   const [submitting, setSubmitting] = useState(false)
   const [submittedEmail, setSubmittedEmail] = useState<string | null>(null)
   const [showTermsInfo, setShowTermsInfo] = useState(false)
+  const [optionsChanged, setOptionsChanged] = useState(false)
   const attemptTracker = useRef(createRegistrationAttemptTracker())
 
   useEffect(() => {
@@ -104,6 +105,7 @@ export function RegisterPage({ adapter, google }: RegisterPageProps) {
       return
     }
     setSubmitError(null)
+    setOptionsChanged(false)
     setSubmitting(true)
     try {
       const idempotencyKey = attemptTracker.current.keyFor(form)
@@ -114,6 +116,23 @@ export function RegisterPage({ adapter, google }: RegisterPageProps) {
       await adapter.register(form, { idempotencyKey })
       setSubmittedEmail(form.email.trim().toLowerCase())
     } catch (reason) {
+      if (reason instanceof AuthError && reason.code === 'REGISTRATION_OPTIONS_CHANGED') {
+        // Cambiaron los Términos o las finalidades vigentes: se recargan las opciones con el
+        // mecanismo habitual y se piden de nuevo las aceptaciones y los consentimientos. Nombre,
+        // correo, contraseña y declaración de mayoría de edad se conservan. No se reenvía nada:
+        // la persona revisa y envía de nuevo, y la llave cambia si el envío cambia.
+        setForm((current) => ({
+          ...current,
+          termsDocumentPublicId: null,
+          acceptedTermsVersion: null,
+          acknowledgedPrivacyNoticeVersion: null,
+          acceptedPurposes: [],
+        }))
+        setShowTermsInfo(false)
+        setOptionsChanged(true)
+        setConfigAttempt((attempt) => attempt + 1)
+        return
+      }
       setSubmitError(reason instanceof AuthError
         ? { message: reason.message, retryable: reason.retryable }
         : { message: 'No pudimos crear tu cuenta. Intenta de nuevo.', retryable: true })
@@ -167,6 +186,14 @@ export function RegisterPage({ adapter, google }: RegisterPageProps) {
       description="Guarda tu avance, estrellas y futuras constancias en un solo lugar."
     >
       <form id="auth-form" className="auth-form" onSubmit={submit}>
+        {optionsChanged ? (
+          <div className="form-error" role="alert">
+            <span>
+              Los Términos o las finalidades se actualizaron. Revisa la información actualizada y vuelve
+              a marcar tus confirmaciones antes de enviar. Conservamos los datos que escribiste.
+            </span>
+          </div>
+        ) : null}
         <label>
           Nombre completo
           <input
@@ -231,7 +258,7 @@ export function RegisterPage({ adapter, google }: RegisterPageProps) {
           </label>
         </fieldset>
 
-        <aside className="legal-summary" aria-labelledby="simplified-notice-title">
+        {config.privacyNotice.version === '1.2' ? <aside className="legal-summary" aria-labelledby="simplified-notice-title">
           <div>
             <strong id="simplified-notice-title">{SIMPLIFIED_PRIVACY_NOTICE.title}</strong>
           </div>
@@ -246,7 +273,13 @@ export function RegisterPage({ adapter, google }: RegisterPageProps) {
               {SIMPLIFIED_PRIVACY_NOTICE.contactEmail}
             </a>.
           </p>
-        </aside>
+        </aside> : (
+          <aside className="legal-summary">
+            <a href={config.privacyNotice.url} target="_blank" rel="noopener noreferrer">
+              {config.privacyNotice.title} (versión {config.privacyNotice.version})
+            </a>
+          </aside>
+        )}
 
         <fieldset>
           <legend>Finalidades primarias</legend>

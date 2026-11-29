@@ -13,6 +13,7 @@ import { CoursePathPage } from './pages/CoursePathPage'
 import { ExercisePage } from './pages/ExercisePage'
 import { GlossaryPage } from './pages/GlossaryPage'
 import { HomePage } from './pages/HomePage'
+import { LandingPage } from './pages/LandingPage'
 import { LoginPage } from './pages/LoginPage'
 import { PrivacyPage } from './pages/PrivacyPage'
 import { ProfilePage } from './pages/ProfilePage'
@@ -43,7 +44,7 @@ function GoogleRegistration({ onAuthenticated }: { onAuthenticated: (session: Au
 }
 
 function routeFromHash() {
-  return window.location.hash.replace('#/', '') || 'registro'
+  return window.location.hash.replace('#/', '') || 'portada'
 }
 
 export default function App() {
@@ -77,6 +78,7 @@ export default function App() {
     window.location.hash = '/acceso'
   }
 
+  if (route === 'portada') return <LandingPage />
   if (booting) return <div className="boot-state">Preparando LegalCode…</div>
   const [identityPath, search] = route.split('?')
   if (identityPath === 'verificar') {

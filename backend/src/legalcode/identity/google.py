@@ -216,7 +216,12 @@ class GoogleRegistrationView(APIView):
                 key,
             )
         except IdentityServiceError as error:
-            return Response({"detail": error.detail}, status=error.http_status)
+            # Mismo formato que el registro por correo: el código permite al formulario recargar
+            # las opciones ante TERMS_NOT_CURRENT o PURPOSE_NOT_CURRENT. La autorización de Google
+            # pendiente se conserva, así que se puede reenviar sin reiniciar Google.
+            return Response(
+                {"code": error.code, "detail": error.detail}, status=error.http_status
+            )
         account = UserAccount.objects.filter(
             public_uuid=result.account_uuid, status="ACTIVE"
         ).first()

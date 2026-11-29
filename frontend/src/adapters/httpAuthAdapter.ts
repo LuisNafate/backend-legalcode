@@ -88,6 +88,15 @@ async function readError(response: Response, fallback: string) {
 
 const canRetry = (status: number) => status === 408 || status === 429 || status >= 500
 
+// Los Términos o las finalidades enviados ya no son los vigentes: el formulario debe recargar
+// las opciones y pedir de nuevo las confirmaciones, no repetir el mismo envío. Aplica al
+// registro por correo y al alta con Google.
+function throwIfOptionsChanged(code: string, detail: string) {
+  if (code === 'PURPOSE_NOT_CURRENT' || code === 'TERMS_NOT_CURRENT') {
+    throw new AuthError('REGISTRATION_OPTIONS_CHANGED', detail)
+  }
+}
+
 /**
  * Adaptador de registro preparado para OpenAPI. Las URLs y los mapeadores se
  * inyectan para no congelar rutas ni payloads antes de aprobar el contrato.
@@ -138,6 +147,7 @@ export function createHttpRegistrationAdapter({
       if (code === 'IDEMPOTENCY_IN_PROGRESS') {
         throw new AuthError('IDEMPOTENCY_IN_PROGRESS', detail, true)
       }
+      throwIfOptionsChanged(code, detail)
       throw new AuthError(
         'REGISTRATION_UNAVAILABLE',
         detail,
@@ -202,7 +212,8 @@ export function createHttpAuthAdapter(fetchImpl: typeof fetch = fetch) {
         body: JSON.stringify({ full_name, declares_legal_age, terms_document_uuid, purposes }),
       })
       if (!response.ok) {
-        const { detail } = await readError(response, 'No pudimos crear tu cuenta de Google.')
+        const { code, detail } = await readError(response, 'No pudimos crear tu cuenta de Google.')
+        throwIfOptionsChanged(code, detail)
         throw new AuthError('REGISTRATION_UNAVAILABLE', detail, canRetry(response.status))
       }
       return readSession(response)
