@@ -22,7 +22,11 @@ SECURE_HSTS_SECONDS = 86400
 SECURE_CONTENT_TYPE_NOSNIFF = True
 WHITENOISE_ROOT = os.getenv("LEGALCODE_WEB_ROOT", "/app/web")
 WHITENOISE_INDEX_FILE = True
-MIDDLEWARE = [base.MIDDLEWARE[0], "whitenoise.middleware.WhiteNoiseMiddleware", *base.MIDDLEWARE[1:]]
+MIDDLEWARE = [
+    base.MIDDLEWARE[0],
+    "whitenoise.middleware.WhiteNoiseMiddleware",
+    *base.MIDDLEWARE[1:],
+]
 
 DATABASES = {
     "default": {
