@@ -43,4 +43,26 @@ Los códigos estables relevantes son:
 | 422 | `REQUIRED_PURPOSE_NOT_GRANTED` | Solicitar finalidades obligatorias. |
 | 503 | `REGISTRATION_CONFIGURATION_INVALID` | Mostrar indisponibilidad temporal. |
 
+## Verificación de correo
+
+El worker envía un enlace a la página de React
+`/#/verificar-correo?token=<token>` (configurable con `EMAIL_VERIFICATION_URL`).
+En local, `ConsoleEmailProvider` lo escribe en la salida del comando
+`process_email_verification_outbox` en lugar de enviar un correo.
+
+1. La página lee `token` del enlace y pide al usuario confirmar. No llama a la API
+   al cargar, para que un escáner de correo no active la cuenta.
+2. Al confirmar, envía `POST /api/v1/identity/email-verifications/` con
+   `{ "token": "<token>" }`.
+3. Ante `200` muestra «Cuenta verificada». La respuesta es
+   `{ account_uuid, status: "ACTIVE", already_verified }`; `already_verified` es
+   `true` si el enlace ya se había usado y no hubo cambios. No se abre sesión.
+
+| HTTP | Código | Acción del cliente |
+| --- | --- | --- |
+| 400 | `INVALID_VERIFICATION_TOKEN` | Indicar que el enlace no es válido. |
+| 410 | `VERIFICATION_TOKEN_EXPIRED` | Indicar que el enlace venció. |
+| 409 | `ACCOUNT_NOT_VERIFIABLE` | Indicar que la cuenta no admite verificación. |
+| 422 | `VALIDATION_ERROR` | Falta el token en el enlace. |
+
 El contrato normativo completo está en [`openapi/identity.v0.yaml`](openapi/identity.v0.yaml).

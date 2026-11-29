@@ -5,6 +5,7 @@ from django.db import connection, transaction
 from django.utils.module_loading import import_string
 
 from legalcode.identity.services import VERIFICATION_EVENT_TYPE
+from legalcode.identity.verification import build_verification_url, make_verification_token
 
 from .providers import EmailProviderError
 
@@ -18,6 +19,7 @@ class ClaimedEvent:
     event_uuid: object
     aggregate_uuid: object
     lease_uuid: object
+    created_at: object
 
 
 def _claim_event():
@@ -33,6 +35,7 @@ def _claim_event():
                 event_uuid=event["event_uuid"],
                 aggregate_uuid=event["aggregate_uuid"],
                 lease_uuid=event["lease_uuid"],
+                created_at=event["created_at"],
             )
 
 
@@ -72,6 +75,8 @@ def process_one(provider=None):
         _finish_event(event, True)
         return "discarded"
 
+    # Emitido con la fecha del evento: cada reintento produce el mismo enlace.
+    token = make_verification_token(event.aggregate_uuid, account[0], event.created_at)
     provider = provider or build_email_provider()
     try:
         provider.send_email_verification(
@@ -79,6 +84,7 @@ def process_one(provider=None):
             account_uuid=event.aggregate_uuid,
             event_uuid=event.event_uuid,
             idempotency_key=str(event.event_uuid),
+            verification_url=build_verification_url(token),
         )
     except EmailProviderError:
         _finish_event(event, False, "PROVIDER_UNAVAILABLE")

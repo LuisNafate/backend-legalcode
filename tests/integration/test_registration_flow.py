@@ -3,6 +3,8 @@ import threading
 import unittest
 import uuid
 from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime, timedelta
+from urllib.parse import parse_qs, urlsplit
 
 from disposable_database import assert_connected_to_disposable, database_options
 
@@ -268,3 +270,116 @@ class RegistrationFlowIntegrationTests(unittest.TestCase):
                 "SELECT status, attempt_count, last_error FROM outbox_event"
             ).fetchone()
         self.assertEqual((status, attempts, error_code), ("PENDING", 1, "PROVIDER_UNAVAILABLE"))
+
+    def _register_and_send_link(self):
+        from legalcode.outbox.worker import process_one
+
+        class RecordingProvider:
+            def __init__(self):
+                self.calls = []
+
+            def send_email_verification(self, **message):
+                self.calls.append(message)
+
+        payload = self._payload()
+        status, body, _ = self._post_registration(payload, f"registration-{uuid.uuid4()}")
+        self.assertEqual(status, 201)
+        provider = RecordingProvider()
+        self.assertEqual(process_one(provider), "sent")
+        link = urlsplit(provider.calls[0]["verification_url"])
+        token = parse_qs(urlsplit(link.fragment).query)["token"][0]
+        return body["account_uuid"], payload["email"], token
+
+    @staticmethod
+    def _post_verification(token):
+        from rest_framework.test import APIClient
+
+        response = APIClient().post(
+            "/api/v1/identity/email-verifications/", {"token": token}, format="json"
+        )
+        return response.status_code, response.json()
+
+    def _account_state(self, account_uuid):
+        with self.psycopg.connect(**self.database_options) as database:
+            return database.execute(
+                "SELECT status, updated_at FROM user_account WHERE public_uuid = %s",
+                (account_uuid,),
+            ).fetchone()
+
+    def test_verification_link_activates_account_once(self):
+        account_uuid, _, token = self._register_and_send_link()
+        self.assertEqual(self._account_state(account_uuid)[0], "INACTIVE")
+
+        first = self._post_verification(token)
+        activated = self._account_state(account_uuid)
+        second = self._post_verification(token)
+
+        self.assertEqual(
+            first,
+            (200, {"account_uuid": account_uuid, "status": "ACTIVE", "already_verified": False}),
+        )
+        self.assertEqual(
+            second,
+            (200, {"account_uuid": account_uuid, "status": "ACTIVE", "already_verified": True}),
+        )
+        self.assertEqual(activated[0], "ACTIVE")
+        self.assertEqual(self._account_state(account_uuid), activated)  # Sin escrituras nuevas.
+        with self.psycopg.connect(**self.database_options) as database:
+            self.assertEqual(
+                database.execute(
+                    "SELECT count(*) FROM outbox_event WHERE aggregate_uuid = %s",
+                    (account_uuid,),
+                ).fetchone()[0],
+                1,
+            )
+
+    def test_invalid_or_tampered_token_changes_nothing(self):
+        account_uuid, _, token = self._register_and_send_link()
+        tampered = token[:-1] + ("A" if token[-1] != "A" else "B")
+
+        for candidate in ("token-inexistente", tampered):
+            with self.subTest(candidate=candidate[:10]):
+                status, body = self._post_verification(candidate)
+                self.assertEqual((status, body["code"]), (400, "INVALID_VERIFICATION_TOKEN"))
+        self.assertEqual(self._post_verification("")[1]["code"], "VALIDATION_ERROR")
+        self.assertEqual(self._account_state(account_uuid)[0], "INACTIVE")
+
+    def test_expired_token_changes_nothing(self):
+        from django.conf import settings
+
+        from legalcode.identity.verification import make_verification_token
+
+        account_uuid, email, _ = self._register_and_send_link()
+        issued_at = datetime.now(UTC) - timedelta(
+            seconds=settings.EMAIL_VERIFICATION_MAX_AGE_SECONDS + 60
+        )
+        expired = make_verification_token(uuid.UUID(account_uuid), email, issued_at)
+
+        status, body = self._post_verification(expired)
+
+        self.assertEqual((status, body["code"]), (410, "VERIFICATION_TOKEN_EXPIRED"))
+        self.assertEqual(self._account_state(account_uuid)[0], "INACTIVE")
+
+    def test_link_is_rejected_after_email_change_or_for_non_verifiable_account(self):
+        account_uuid, _, token = self._register_and_send_link()
+        with self.psycopg.connect(**self.database_options) as database:
+            database.execute(
+                "UPDATE user_account SET email = %s WHERE public_uuid = %s",
+                (f"cambiado-{uuid.uuid4()}@example.test", account_uuid),
+            )
+        self.assertEqual(self._post_verification(token)[1]["code"], "INVALID_VERIFICATION_TOKEN")
+
+        other_uuid, _, other_token = self._register_and_send_link()
+        with self.psycopg.connect(**self.database_options) as database:
+            database.execute(
+                """
+                UPDATE user_account
+                   SET status = 'PENDING_DELETION',
+                       deletion_scheduled_at = now() + interval '30 days'
+                 WHERE public_uuid = %s
+                """,
+                (other_uuid,),
+            )
+        status, body = self._post_verification(other_token)
+        self.assertEqual((status, body["code"]), (409, "ACCOUNT_NOT_VERIFIABLE"))
+        self.assertEqual(self._account_state(other_uuid)[0], "PENDING_DELETION")

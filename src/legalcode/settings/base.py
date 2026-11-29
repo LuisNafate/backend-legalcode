@@ -71,3 +71,11 @@ IDEMPOTENCY_HMAC_KEYS = {
 EMAIL_VERIFICATION_PROVIDER = os.getenv(
     "EMAIL_VERIFICATION_PROVIDER", "legalcode.outbox.providers.ConsoleEmailProvider"
 )
+# Vigencia del enlace, contada desde que se creó el evento de verificación.
+EMAIL_VERIFICATION_MAX_AGE_SECONDS = int(
+    os.getenv("EMAIL_VERIFICATION_MAX_AGE_SECONDS", str(48 * 60 * 60))
+)
+# Página de React que confirma el correo; {token} se sustituye ya codificado para URL.
+EMAIL_VERIFICATION_URL = os.getenv(
+    "EMAIL_VERIFICATION_URL", "http://localhost:5173/#/verificar-correo?token={token}"
+)

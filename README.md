@@ -18,6 +18,7 @@ idempotente, evidencia de privacidad y entrega de verificación mediante outbox.
 | Registro local | Implementado y probado | `POST /api/v1/identity/registrations/` |
 | Opciones de registro | Implementado | `GET /api/v1/identity/registration-options/` |
 | Worker de verificación | Implementado | `process_email_verification_outbox` |
+| Verificación de correo | Implementado y probado | `POST /api/v1/identity/email-verifications/` |
 | Contrato para Frontend | Cerrado | `docs/frontend-registration-contract.md` |
 
 ## Arquitectura del hito
@@ -57,6 +58,8 @@ Rutas disponibles:
 - `GET /api/v1/health/`: liveness público.
 - `GET /api/v1/identity/registration-options/`: documentos y finalidades vigentes.
 - `POST /api/v1/identity/registrations/`: alta local idempotente.
+- `POST /api/v1/identity/email-verifications/`: confirma el correo con el token del
+  enlace y activa la cuenta. Es idempotente y no inicia sesión.
 - `GET /api/schema/`: esquema OpenAPI generado para lo implementado.
 - `GET /api/docs/`: Swagger UI.
 
@@ -77,12 +80,17 @@ El worker procesa un lote acotado y termina cuando ya no hay eventos disponibles
 python src/manage.py process_email_verification_outbox --max-events 100
 ```
 
+Cada evento genera un enlace a `EMAIL_VERIFICATION_URL` con un token firmado que vence
+`EMAIL_VERIFICATION_MAX_AGE_SECONDS` después de crearse el evento (48 h por defecto). En
+local, `ConsoleEmailProvider` escribe el enlace en la salida del comando en lugar de enviar
+un correo; los logs no incluyen el token.
+
 ## Pruebas y verificación
 
 ```powershell
 cd backend
 python src/manage.py check --settings=legalcode.settings.development
-python src/manage.py test legalcode.core.tests --settings=legalcode.settings.test
+python src/manage.py test legalcode.core.tests legalcode.identity.tests --settings=legalcode.settings.test
 python -m ruff check src
 ```
 

@@ -53,6 +53,16 @@ class RegistrationCreatedSerializer(serializers.Serializer):
     account_uuid = serializers.UUIDField()
 
 
+class EmailVerificationRequestSerializer(serializers.Serializer):
+    token = serializers.CharField(min_length=1, max_length=512, trim_whitespace=True)
+
+
+class EmailVerificationResultSerializer(serializers.Serializer):
+    account_uuid = serializers.UUIDField()
+    status = serializers.ChoiceField(choices=["ACTIVE"])
+    already_verified = serializers.BooleanField()
+
+
 class ErrorSerializer(serializers.Serializer):
     code = serializers.CharField()
     detail = serializers.CharField()

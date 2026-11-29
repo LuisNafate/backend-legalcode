@@ -19,9 +19,16 @@ class OpenApiTests(SimpleTestCase):
         schema = yaml.safe_load(draft_path.read_text(encoding="utf-8"))
 
         self.assertTrue(schema["openapi"].startswith("3."))
-        self.assertEqual(schema["info"]["x-legalcode-status"], "registration-implemented")
+        self.assertEqual(
+            schema["info"]["x-legalcode-status"], "registration-and-email-verification-implemented"
+        )
         self.assertIn("/api/v1/identity/registration-options/", schema["paths"])
         self.assertIn("/api/v1/identity/registrations/", schema["paths"])
+        self.assertIn("/api/v1/identity/email-verifications/", schema["paths"])
+        verification_schema = schema["components"]["schemas"]["EmailVerificationResult"]
+        self.assertEqual(
+            set(verification_schema["required"]), {"account_uuid", "status", "already_verified"}
+        )
         created_schema = schema["components"]["schemas"]["RegistrationCreated"]
         self.assertEqual(created_schema["required"], ["account_uuid"])
         self.assertEqual(set(created_schema["properties"]), {"account_uuid"})
@@ -45,6 +52,7 @@ class OpenApiTests(SimpleTestCase):
         paths = response.json()["paths"]
         self.assertIn("/api/v1/identity/registration-options/", paths)
         self.assertIn("/api/v1/identity/registrations/", paths)
+        self.assertIn("/api/v1/identity/email-verifications/", paths)
 
     def test_swagger_ui_is_renderable(self):
         response = self.client.get(reverse("swagger-ui"))
