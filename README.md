@@ -86,13 +86,18 @@ python src/manage.py test legalcode.core.tests --settings=legalcode.settings.tes
 python -m ruff check src
 ```
 
-La prueba de integración requiere una base **desechable** PostgreSQL 17 con
-`001_identity.sql` a `004_outbox.sql` aplicados:
+La prueba de integración requiere una base **desechable** PostgreSQL 17 cuyo nombre
+empiece por `legalcode_test_`, con las migraciones de BD aplicadas mediante
+`tools/migrate.py`. Las pruebas se niegan a ejecutarse contra otra base, porque la
+evidencia de registro es de solo inserción: cada prueba publica su propia versión
+vigente de los documentos, cierra las anteriores y conserva cuentas y consentimientos.
+Solo se limpian `outbox_event` e `idempotency_record`.
 
 ```powershell
 $env:LEGALCODE_RUN_DB_INTEGRATION = '1'
+$env:POSTGRES_DB = 'legalcode_test_<sufijo>'
 python -m unittest discover -s tests/integration -v
-Remove-Item Env:LEGALCODE_RUN_DB_INTEGRATION
+Remove-Item Env:LEGALCODE_RUN_DB_INTEGRATION, Env:POSTGRES_DB
 ```
 
 Verifica el mapeo no administrado, el registro concurrente idempotente, la única

@@ -4,6 +4,7 @@ import uuid
 from pathlib import Path
 
 import psycopg
+from disposable_database import assert_connected_to_disposable, database_options
 from dotenv import load_dotenv
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
@@ -14,18 +15,15 @@ RUN_DB_INTEGRATION = os.getenv("LEGALCODE_RUN_DB_INTEGRATION") == "1"
 
 @unittest.skipUnless(
     RUN_DB_INTEGRATION,
-    "define LEGALCODE_RUN_DB_INTEGRATION=1 y usa una base desechable con el DDL del hito 1",
+    "define LEGALCODE_RUN_DB_INTEGRATION=1 y POSTGRES_DB=legalcode_test_* migrada",
 )
 class IdentitySchemaIntegrationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.connection = psycopg.connect(
-            dbname=os.getenv("POSTGRES_DB", "legalcode"),
-            user=os.getenv("POSTGRES_USER", "legalcode_app"),
-            password=os.getenv("POSTGRES_PASSWORD", "legalcode_local"),
-            host=os.getenv("POSTGRES_HOST", "127.0.0.1"),
-            port=os.getenv("POSTGRES_PORT", "5432"),
-        )
+        options = database_options()
+        cls.connection = psycopg.connect(**options)
+        with cls.connection.cursor() as cursor:
+            assert_connected_to_disposable(cursor, options["dbname"])
 
     @classmethod
     def tearDownClass(cls):

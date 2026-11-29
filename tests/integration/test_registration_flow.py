@@ -4,12 +4,14 @@ import unittest
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 
+from disposable_database import assert_connected_to_disposable, database_options
+
 RUN_DB_INTEGRATION = os.getenv("LEGALCODE_RUN_DB_INTEGRATION") == "1"
 
 
 @unittest.skipUnless(
     RUN_DB_INTEGRATION,
-    "define LEGALCODE_RUN_DB_INTEGRATION=1 y usa una base desechable con el DDL 001-004",
+    "define LEGALCODE_RUN_DB_INTEGRATION=1 y POSTGRES_DB=legalcode_test_* migrada",
 )
 class RegistrationFlowIntegrationTests(unittest.TestCase):
     @classmethod
@@ -23,41 +25,45 @@ class RegistrationFlowIntegrationTests(unittest.TestCase):
         import django
         import psycopg
 
+        cls.database_options = database_options()
         django.setup()
+        from django.db import connection
+
         cls.psycopg = psycopg
-        cls.database_options = {
-            "dbname": os.getenv("POSTGRES_DB", "legalcode"),
-            "user": os.getenv("POSTGRES_USER", "legalcode_app"),
-            "password": os.getenv("POSTGRES_PASSWORD", "legalcode_local"),
-            "host": os.getenv("POSTGRES_HOST", "127.0.0.1"),
-            "port": os.getenv("POSTGRES_PORT", "5432"),
-        }
-        cls.terms_uuid = uuid.UUID("10000000-0000-4000-8000-000000000001")
-        cls.notice_uuid = uuid.UUID("10000000-0000-4000-8000-000000000002")
-        cls.required_purpose_uuid = uuid.UUID("10000000-0000-4000-8000-000000000003")
-        cls.optional_purpose_uuid = uuid.UUID("10000000-0000-4000-8000-000000000004")
+        with psycopg.connect(**cls.database_options) as database, database.cursor() as cursor:
+            assert_connected_to_disposable(cursor, cls.database_options["dbname"])
+        with connection.cursor() as cursor:
+            assert_connected_to_disposable(cursor, cls.database_options["dbname"])
 
     def setUp(self):
-        self._reset_business_data()
+        # La evidencia (cuentas, aceptaciones, consentimientos, documentos y finalidades) es de
+        # solo inserción: cada prueba publica su propia versión vigente y cierra las anteriores.
+        self.terms_uuid = uuid.uuid4()
+        self.notice_uuid = uuid.uuid4()
+        self.required_purpose_uuid = uuid.uuid4()
+        self.optional_purpose_uuid = uuid.uuid4()
+        version = f"it{uuid.uuid4().hex[:8]}"
+        self._reset_operational_data()
         with self.psycopg.connect(**self.database_options) as database:
-            terms_id = database.execute(
+            database.execute(
+                "UPDATE legal_document SET effective_to = now() WHERE effective_to IS NULL"
+            )
+            database.execute(
                 """
                 INSERT INTO legal_document
                     (public_uuid, doc_type, version, url, sha256, effective_from)
-                VALUES (%s, 'TERMS', 'itest', 'https://example.test/terms', %s, now())
-                RETURNING id
+                VALUES (%s, 'TERMS', %s, 'https://example.test/terms', %s, now())
                 """,
-                (self.terms_uuid, "a" * 64),
-            ).fetchone()[0]
-            del terms_id
+                (self.terms_uuid, version, "a" * 64),
+            )
             notice_id = database.execute(
                 """
                 INSERT INTO legal_document
                     (public_uuid, doc_type, version, url, sha256, effective_from)
-                VALUES (%s, 'PRIVACY_NOTICE', 'itest', 'https://example.test/privacy', %s, now())
+                VALUES (%s, 'PRIVACY_NOTICE', %s, 'https://example.test/privacy', %s, now())
                 RETURNING id
                 """,
-                (self.notice_uuid, "b" * 64),
+                (self.notice_uuid, version, "b" * 64),
             ).fetchone()[0]
             database.execute(
                 """
@@ -75,19 +81,13 @@ class RegistrationFlowIntegrationTests(unittest.TestCase):
             )
 
     def tearDown(self):
-        self._reset_business_data()
+        self._reset_operational_data()
 
-    def _reset_business_data(self):
+    def _reset_operational_data(self):
+        # Solo tablas operativas: el worker reclama cualquier evento pendiente.
         with self.psycopg.connect(**self.database_options) as database:
             database.execute("DELETE FROM outbox_event")
-            database.execute("DELETE FROM consent")
-            database.execute("DELETE FROM document_acceptance")
-            database.execute("DELETE FROM processing_purpose")
-            database.execute("DELETE FROM legal_document")
-            database.execute("DELETE FROM user_role")
-            database.execute("DELETE FROM auth_identity")
             database.execute("DELETE FROM idempotency_record")
-            database.execute("DELETE FROM user_account")
 
     def _payload(self, email=None):
         return {
@@ -232,7 +232,13 @@ class RegistrationFlowIntegrationTests(unittest.TestCase):
         self.assertEqual(second_status, 409)
         self.assertEqual(second_body["code"], "IDEMPOTENCY_KEY_REUSED")
         with self.psycopg.connect(**self.database_options) as database:
-            self.assertEqual(database.execute("SELECT count(*) FROM user_account").fetchone()[0], 1)
+            self.assertEqual(
+                database.execute(
+                    "SELECT count(*) FROM user_account WHERE email = %s",
+                    (first_payload["email"],),
+                ).fetchone()[0],
+                1,
+            )
             self.assertEqual(database.execute("SELECT count(*) FROM outbox_event").fetchone()[0], 1)
             self.assertEqual(
                 str(
