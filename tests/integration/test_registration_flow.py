@@ -384,6 +384,107 @@ class RegistrationFlowIntegrationTests(unittest.TestCase):
             session = client.get("/api/v1/identity/session/")
             self.assertEqual(session.json()["user"]["publicId"], account_uuid)
 
+    def test_google_registration_reports_stale_options_and_keeps_authorization(self):
+        from unittest.mock import patch
+        from urllib.parse import parse_qs, urlsplit
+
+        from django.test import override_settings
+        from rest_framework.test import APIClient
+
+        base = "/api/v1/identity/google/"
+        callback = f"{base}callback/"
+        register = f"{base}registration/"
+        email = "google-stale-options@gmail.com"
+        client = APIClient(enforce_csrf_checks=True)
+
+        def accounts():
+            with self.psycopg.connect(**self.database_options) as database:
+                return database.execute(
+                    "SELECT count(*) FROM user_account WHERE email = %s", (email,)
+                ).fetchone()[0]
+
+        def publish(doc_type, current_uuid, version):
+            """Cierra la versión vigente y publica otra en el mismo instante."""
+            new_uuid = uuid.uuid4()
+            with self.psycopg.connect(**self.database_options) as database:
+                switch = database.execute("SELECT statement_timestamp()").fetchone()[0]
+                database.execute(
+                    "UPDATE legal_document SET effective_to = %s WHERE public_uuid = %s",
+                    (switch, current_uuid),
+                )
+                document_id = database.execute(
+                    """
+                    INSERT INTO legal_document
+                        (public_uuid, doc_type, version, url, sha256, effective_from)
+                    VALUES (%s, %s, %s, 'https://example.test/new', %s, %s) RETURNING id
+                    """,
+                    (new_uuid, doc_type, version, "c" * 64, switch),
+                ).fetchone()[0]
+            return new_uuid, document_id
+
+        with override_settings(
+            GOOGLE_CLIENT_ID="synthetic-client",
+            GOOGLE_CLIENT_SECRET="synthetic-secret",
+            GOOGLE_REDIRECT_URI=f"http://testserver{callback}",
+        ):
+            params = parse_qs(urlsplit(client.get(base)["Location"]).query)
+            profile = {
+                "sub": "stale-options-subject", "nonce": params["nonce"][0],
+                "email": email, "email_verified": True, "name": "Prueba Google",
+            }
+            with patch("legalcode.identity.google._verified_claims", return_value=profile):
+                self.assertTrue(client.get(
+                    callback, {"state": params["state"][0], "code": "x"}
+                )["Location"].endswith("#/registro-google"))
+            self.assertEqual(client.get(register).status_code, 200)
+
+            def post(payload):
+                return client.post(
+                    register, payload, format="json",
+                    HTTP_X_CSRFTOKEN=client.cookies["csrftoken"].value,
+                    HTTP_IDEMPOTENCY_KEY=str(uuid.uuid4()),
+                )
+
+            loaded = self._payload("ignored@example.test")  # Opciones que cargó el formulario.
+
+            new_terms, _ = publish("TERMS", self.terms_uuid, "itest-2")
+            rejected = post(loaded)
+            self.assertEqual(rejected.status_code, 422, rejected.content)
+            self.assertEqual(rejected.json()["code"], "TERMS_NOT_CURRENT")
+            self.assertEqual(accounts(), 0)
+            self.assertEqual(client.get(register).json()["email"], email)  # Google sigue vigente.
+
+            _, notice_id = publish("PRIVACY_NOTICE", self.notice_uuid, "itest-2")
+            required, optional = uuid.uuid4(), uuid.uuid4()
+            with self.psycopg.connect(**self.database_options) as database:
+                database.execute(
+                    """
+                    INSERT INTO processing_purpose
+                        (public_uuid, legal_document_id, code, description, purpose_type)
+                    VALUES (%s, %s, 'ACCOUNT', 'Crear y administrar la cuenta (2)', 'REQUIRED'),
+                           (%s, %s, 'NEWS', 'Enviar novedades', 'OPTIONAL')
+                    """,
+                    (required, notice_id, optional, notice_id),
+                )
+            rejected = post({**loaded, "terms_document_uuid": str(new_terms)})
+            self.assertEqual(rejected.status_code, 422, rejected.content)
+            self.assertEqual(rejected.json()["code"], "PURPOSE_NOT_CURRENT")
+            self.assertEqual(accounts(), 0)
+            self.assertEqual(client.get(register).status_code, 200)
+
+            # Reenvío manual con las opciones vigentes, sin reiniciar Google.
+            created = post({
+                **loaded,
+                "terms_document_uuid": str(new_terms),
+                "purposes": [
+                    {"purpose_uuid": str(required), "granted": True},
+                    {"purpose_uuid": str(optional), "granted": False},
+                ],
+            })
+            self.assertEqual(created.status_code, 201, created.content)
+            self.assertEqual(created.json()["user"]["email"], email)
+            self.assertEqual(accounts(), 1)
+
     def test_catalog_returns_public_route_and_omits_drafts(self):
         from bson import ObjectId
         from django.test import override_settings
