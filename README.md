@@ -90,6 +90,28 @@ python src/manage.py process_email_verification_outbox --max-events 100
 
 En desarrollo, el proveedor de consola imprime el correo con el enlace de
 activación. Ajusta `LEGALCODE_FRONTEND_ORIGIN` si Vite usa otra dirección.
+
+### Origen del frontend y CSRF en desarrollo
+
+`LEGALCODE_FRONTEND_ORIGIN` también es el único origen de confianza para CSRF en
+`legalcode.settings.development`. El proxy de Vite reenvía `/api` a Django y
+cambia la cabecera `Host`, así que Django acepta los formularios del navegador
+solo si su `Origin` coincide exactamente con ese valor. Si no coincide, el
+inicio de sesión responde `403` con «Origin checking failed».
+
+Si Vite usa un puerto distinto de 5173 (por ejemplo, con `pnpm dev --port 5174`
+o porque 5173 está ocupado), define el origen que muestra el navegador y
+reinicia Django:
+
+```powershell
+$env:LEGALCODE_FRONTEND_ORIGIN = 'http://localhost:5174'
+python src/manage.py runserver
+```
+
+`localhost` y `127.0.0.1` son orígenes distintos: usa el mismo que abres en el
+navegador. El valor debe tener la forma `http://host:puerto`, sin ruta ni
+comodines; si no, Django no arranca. Producción no cambia: exige HTTPS y usa la
+URL pública del servicio.
 Para el envío real, selecciona `legalcode.outbox.providers.ResendEmailProvider`
 y configura `RESEND_API_KEY` y `RESEND_FROM_EMAIL` con un remitente verificado.
 
