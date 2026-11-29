@@ -53,6 +53,27 @@ class RegistrationCreatedSerializer(serializers.Serializer):
     account_uuid = serializers.UUIDField()
 
 
+class EmailVerificationSerializer(serializers.Serializer):
+    token = serializers.CharField(max_length=1024, trim_whitespace=False, write_only=True)
+
+
+class LoginSerializer(serializers.Serializer):
+    email = serializers.EmailField(max_length=254)
+    password = serializers.CharField(max_length=128, trim_whitespace=False, write_only=True)
+
+
+class SessionUserSerializer(serializers.Serializer):
+    publicId = serializers.UUIDField()
+    fullName = serializers.CharField()
+    email = serializers.EmailField()
+    role = serializers.ChoiceField(choices=["USER", "ADMIN"])
+
+
+class SessionSerializer(serializers.Serializer):
+    user = SessionUserSerializer()
+    issuedAt = serializers.DateTimeField()
+
+
 class ErrorSerializer(serializers.Serializer):
     code = serializers.CharField()
     detail = serializers.CharField()

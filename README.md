@@ -18,6 +18,11 @@ idempotente, evidencia de privacidad y entrega de verificación mediante outbox.
 | Registro local | Implementado y probado | `POST /api/v1/identity/registrations/` |
 | Opciones de registro | Implementado | `GET /api/v1/identity/registration-options/` |
 | Worker de verificación | Implementado | `process_email_verification_outbox` |
+| Activación por correo | Implementada en desarrollo | `POST /api/v1/identity/email-verifications/` |
+| Sesión local | Implementada | `GET/POST/DELETE /api/v1/identity/session/` |
+| Catálogo y ruta publicados | Implementados en lectura | `GET /api/v1/courses/` y `GET /api/v1/courses/{course_uuid}/` |
+| Glosario publicado | Implementado en lectura | `GET /api/v1/courses/{course_uuid}/glossary/` |
+| Simulador y maestría | Integrados | Intentos, respuestas y resultados definidos en ADR-009 |
 | Contrato para Frontend | Cerrado | `docs/frontend-registration-contract.md` |
 
 ## Arquitectura del hito
@@ -63,7 +68,7 @@ Rutas disponibles:
 El contrato normativo está en `docs/openapi/identity.v0.yaml` y las instrucciones
 para conectar el adaptador frontend en `docs/frontend-registration-contract.md`.
 
-Después de que Base de Datos aplique `001` a `004`, registra el estado del modelo
+Después de aplicar las migraciones de negocio `001` a `013`, registra el estado del modelo
 no administrado y crea la tabla técnica de sesiones:
 
 ```powershell
@@ -71,11 +76,22 @@ python src/manage.py migrate accounts
 python src/manage.py migrate sessions
 ```
 
+Si usas el rol técnico `legalcode_app`, aplica `database/postgres/security.sql`
+con la cuenta administradora después de crear `django_session`.
+
 El worker procesa un lote acotado y termina cuando ya no hay eventos disponibles:
 
 ```powershell
 python src/manage.py process_email_verification_outbox --max-events 100
 ```
+
+En desarrollo, el proveedor de consola imprime el correo con el enlace de
+activación. Ajusta `LEGALCODE_FRONTEND_ORIGIN` si Vite usa otra dirección.
+El envío real requiere configurar un proveedor de correo que admita una llave
+de idempotencia por evento.
+
+El glosario requiere `MONGO_URI` y `MONGO_DATABASE` de una instancia con
+las publicaciones y revisiones correspondientes a PostgreSQL.
 
 ## Pruebas y verificación
 
@@ -86,8 +102,8 @@ python src/manage.py test legalcode.core.tests --settings=legalcode.settings.tes
 python -m ruff check src
 ```
 
-La prueba de integración requiere una base **desechable** PostgreSQL 17 con
-`001_identity.sql` a `004_outbox.sql` aplicados:
+La prueba de integración requiere una base **desechable** PostgreSQL 17 llamada
+`legalcode_test*`, con el DDL completo y la migración de sesiones aplicados:
 
 ```powershell
 $env:LEGALCODE_RUN_DB_INTEGRATION = '1'
@@ -95,6 +111,8 @@ python -m unittest discover -s tests/integration -v
 Remove-Item Env:LEGALCODE_RUN_DB_INTEGRATION
 ```
 
-Verifica el mapeo no administrado, el registro concurrente idempotente, la única
-cuenta y evento resultantes, y el consumo del outbox con `event_uuid` como llave
-del proveedor. PostgreSQL conserva la autoridad del esquema físico.
+Verifica el registro concurrente idempotente, el outbox, la activación,
+el bloqueo y cierre de sesión, y la consulta de cursos publicados con datos
+ficticios. PostgreSQL conserva la autoridad del esquema físico.
+Define `LEGALCODE_TEST_MONGO_URI` para incluir la comprobación entre ambos
+motores. La prueba crea una base temporal propia en esa instancia.

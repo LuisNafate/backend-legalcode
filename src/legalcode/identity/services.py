@@ -114,7 +114,9 @@ def _hmac_for(canonical_request, key_version):
     return hmac.new(secret_bytes, canonical_request, hashlib.sha256).digest()
 
 
-def _reserve_or_replay(cursor, idempotency_key, canonical_request):
+def _reserve_or_replay(
+    cursor, idempotency_key, canonical_request, *, scope=REGISTRATION_SCOPE, success_status=201
+):
     key_hash = hashlib.sha256(idempotency_key.encode()).digest()
     active_version = settings.IDEMPOTENCY_ACTIVE_HMAC_KEY_VERSION
     active_hmac = _hmac_for(canonical_request, active_version)
@@ -135,7 +137,7 @@ def _reserve_or_replay(cursor, idempotency_key, canonical_request):
         WHERE stored.expires_at <= statement_timestamp()
         RETURNING request_hmac, hmac_key_version
         """,
-        [REGISTRATION_SCOPE, key_hash, active_hmac, active_version],
+        [scope, key_hash, active_hmac, active_version],
     )
     if cursor.fetchone() is not None:
         return key_hash, None
@@ -148,7 +150,7 @@ def _reserve_or_replay(cursor, idempotency_key, canonical_request):
         WHERE scope = %s AND key_hash = %s
         FOR UPDATE
         """,
-        [REGISTRATION_SCOPE, key_hash],
+        [scope, key_hash],
     )
     stored = cursor.fetchone()
     if stored is None:
@@ -161,7 +163,7 @@ def _reserve_or_replay(cursor, idempotency_key, canonical_request):
         raise RegistrationConflictError(
             "IDEMPOTENCY_KEY_REUSED", "La llave ya se utilizó con una solicitud distinta."
         )
-    if status == "COMPLETED" and http_status == 201 and resource_uuid:
+    if status == "COMPLETED" and http_status == success_status and resource_uuid:
         return key_hash, RegistrationResult(resource_uuid, replayed=True)
     if status == "FAILED":
         raise IdentityServiceError(

@@ -71,3 +71,6 @@ IDEMPOTENCY_HMAC_KEYS = {
 EMAIL_VERIFICATION_PROVIDER = os.getenv(
     "EMAIL_VERIFICATION_PROVIDER", "legalcode.outbox.providers.ConsoleEmailProvider"
 )
+LEGALCODE_FRONTEND_ORIGIN = os.getenv("LEGALCODE_FRONTEND_ORIGIN", "http://localhost:5173")
+MONGO_URI = os.getenv("MONGO_URI", "")
+MONGO_DATABASE = os.getenv("MONGO_DATABASE", "legalcode")

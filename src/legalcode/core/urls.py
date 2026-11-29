@@ -1,7 +1,18 @@
 from django.urls import path
 
+from .catalog import CourseDetailView, CourseListView
+from .glossary import GlossaryView
+from .learning import AttemptAnswerView, AttemptStartView, LatestResultView
 from .views import HealthView
 
 urlpatterns = [
     path("health/", HealthView.as_view(), name="health"),
+    path("courses/", CourseListView.as_view(), name="course-list"),
+    path("courses/<uuid:course_uuid>/", CourseDetailView.as_view(), name="course-detail"),
+    path("courses/<uuid:course_uuid>/glossary/", GlossaryView.as_view(), name="course-glossary"),
+    path("learning/attempts/", AttemptStartView.as_view(), name="attempt-start"),
+    path("learning/attempts/<uuid:attempt_uuid>/answers/",
+         AttemptAnswerView.as_view(), name="attempt-answer"),
+    path("courses/<uuid:course_uuid>/nodes/<uuid:node_uuid>/result/",
+         LatestResultView.as_view(), name="node-result"),
 ]

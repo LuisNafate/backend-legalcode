@@ -12,6 +12,7 @@ dependencies = [
   "djangorestframework>=3.16,<3.17",
   "drf-spectacular>=0.29,<0.30",
   "psycopg[binary]>=3.2,<3.4",
+  "pymongo>=4.10,<5",
   "python-dotenv>=1.2,<2",
 ]
 

@@ -32,6 +32,8 @@ class RegistrationFlowIntegrationTests(unittest.TestCase):
             "host": os.getenv("POSTGRES_HOST", "127.0.0.1"),
             "port": os.getenv("POSTGRES_PORT", "5432"),
         }
+        if not cls.database_options["dbname"].startswith("legalcode_test"):
+            raise RuntimeError("Usa una base PostgreSQL desechable llamada legalcode_test*.")
         cls.terms_uuid = uuid.UUID("10000000-0000-4000-8000-000000000001")
         cls.notice_uuid = uuid.UUID("10000000-0000-4000-8000-000000000002")
         cls.required_purpose_uuid = uuid.UUID("10000000-0000-4000-8000-000000000003")
@@ -79,15 +81,10 @@ class RegistrationFlowIntegrationTests(unittest.TestCase):
 
     def _reset_business_data(self):
         with self.psycopg.connect(**self.database_options) as database:
-            database.execute("DELETE FROM outbox_event")
-            database.execute("DELETE FROM consent")
-            database.execute("DELETE FROM document_acceptance")
-            database.execute("DELETE FROM processing_purpose")
-            database.execute("DELETE FROM legal_document")
-            database.execute("DELETE FROM user_role")
-            database.execute("DELETE FROM auth_identity")
-            database.execute("DELETE FROM idempotency_record")
-            database.execute("DELETE FROM user_account")
+            database.execute(
+                "TRUNCATE django_session, outbox_event, idempotency_record, "
+                "legal_document, user_account CASCADE"
+            )
 
     def _payload(self, email=None):
         return {
@@ -128,6 +125,362 @@ class RegistrationFlowIntegrationTests(unittest.TestCase):
         self.assertEqual(response.json()["terms"]["document_uuid"], str(self.terms_uuid))
         self.assertNotIn("id", response.json()["terms"])
         self.assertEqual(len(response.json()["purposes"]), 2)
+
+    def test_verification_is_idempotent_and_does_not_reenable_disabled_accounts(self):
+        from rest_framework.test import APIClient
+
+        from legalcode.identity.verification import issue_verification_token
+
+        payload = self._payload()
+        status, response, _ = self._post_registration(payload, f"registration-{uuid.uuid4()}")
+        self.assertEqual(status, 201)
+        account_uuid = response["account_uuid"]
+        with self.psycopg.connect(**self.database_options) as database:
+            event_uuid = database.execute(
+                "SELECT event_uuid FROM outbox_event WHERE aggregate_uuid = %s", (account_uuid,)
+            ).fetchone()[0]
+        token = issue_verification_token(
+            email=payload["email"], account_uuid=account_uuid, event_uuid=event_uuid
+        )
+        verify_url = "/api/v1/identity/email-verifications/"
+        client = APIClient()
+        tampered = client.post(verify_url, {"token": token + "x"}, format="json")
+        self.assertEqual(tampered.status_code, 400)
+        self.assertEqual(client.post(verify_url, {"token": token}, format="json").status_code, 204)
+        with self.psycopg.connect(**self.database_options) as database:
+            account = database.execute(
+                "SELECT status, email_verified_at FROM user_account WHERE public_uuid = %s",
+                (account_uuid,),
+            ).fetchone()
+            self.assertEqual(account[0], "ACTIVE")
+            self.assertIsNotNone(account[1])
+        self.assertEqual(client.post(verify_url, {"token": token}, format="json").status_code, 204)
+        with self.psycopg.connect(**self.database_options) as database:
+            verified_at = database.execute(
+                "UPDATE user_account SET status = 'INACTIVE' WHERE public_uuid = %s "
+                "RETURNING email_verified_at",
+                (account_uuid,),
+            ).fetchone()[0]
+            self.assertEqual(verified_at, account[1])
+        self.assertEqual(client.post(verify_url, {"token": token}, format="json").status_code, 400)
+
+    def test_verification_rejects_expiry_and_a_changed_email(self):
+        from rest_framework.test import APIClient
+
+        from legalcode.identity.verification import issue_verification_token
+
+        payload = self._payload()
+        status, response, _ = self._post_registration(payload, f"registration-{uuid.uuid4()}")
+        self.assertEqual(status, 201)
+        account_uuid = response["account_uuid"]
+        with self.psycopg.connect(**self.database_options) as database:
+            event_uuid = database.execute(
+                "SELECT event_uuid FROM outbox_event WHERE aggregate_uuid = %s", (account_uuid,)
+            ).fetchone()[0]
+            database.execute(
+                "UPDATE user_account SET email = %s WHERE public_uuid = %s",
+                ("changed@example.test", account_uuid),
+            )
+        token = issue_verification_token(
+            email=payload["email"], account_uuid=account_uuid, event_uuid=event_uuid
+        )
+        verify_url = "/api/v1/identity/email-verifications/"
+        client = APIClient()
+        self.assertEqual(client.post(verify_url, {"token": token}, format="json").status_code, 400)
+        with self.psycopg.connect(**self.database_options) as database:
+            database.execute(
+                "UPDATE user_account SET email = %s WHERE public_uuid = %s",
+                (payload["email"], account_uuid),
+            )
+            database.execute(
+                "UPDATE outbox_event SET created_at = now() - interval '25 hours' "
+                "WHERE event_uuid = %s",
+                (event_uuid,),
+            )
+        self.assertEqual(client.post(verify_url, {"token": token}, format="json").status_code, 400)
+
+    def test_session_csrf_lockout_replays_expiry_and_logout(self):
+        from rest_framework.test import APIClient
+
+        payload = self._payload()
+        status, response, _ = self._post_registration(payload, f"registration-{uuid.uuid4()}")
+        self.assertEqual(status, 201)
+        account_uuid = response["account_uuid"]
+        with self.psycopg.connect(**self.database_options) as database:
+            database.execute("UPDATE user_account SET status = 'ACTIVE' WHERE public_uuid = %s",
+                             (account_uuid,))
+
+        client = APIClient(enforce_csrf_checks=True)
+        url = "/api/v1/identity/session/"
+        self.assertEqual(client.get(url).status_code, 204)
+        credentials = {key: payload[key] for key in ("email", "password")}
+        self.assertEqual(client.post(url, credentials, format="json").status_code, 403)
+
+        def login(password, key=None):
+            return client.post(
+                url, {**credentials, "password": password}, format="json",
+                HTTP_X_CSRFTOKEN=client.cookies["csrftoken"].value,
+                HTTP_IDEMPOTENCY_KEY=key or f"login-{uuid.uuid4()}",
+            )
+
+        bad_key = f"login-{uuid.uuid4()}"
+        self.assertEqual(login("incorrect", bad_key).status_code, 401)
+        self.assertEqual(login("incorrect", bad_key).status_code, 401)
+        for _ in range(4):
+            self.assertEqual(login("incorrect").status_code, 401)
+        self.assertEqual(login(payload["password"]).status_code, 401)
+        with self.psycopg.connect(**self.database_options) as database:
+            self.assertEqual(database.execute(
+                "SELECT failed_login_count FROM user_account WHERE public_uuid = %s",
+                (account_uuid,),
+            ).fetchone()[0], 5)
+            database.execute(
+                "UPDATE user_account SET locked_until = now() - interval '1 minute' "
+                "WHERE public_uuid = %s", (account_uuid,),
+            )
+        success_key = f"login-{uuid.uuid4()}"
+        opened = login(payload["password"], success_key)
+        self.assertEqual(opened.status_code, 200, opened.content)
+        self.assertEqual(opened.json()["user"]["publicId"], account_uuid)
+        self.assertEqual(login(payload["password"], success_key).json(), opened.json())
+        self.assertEqual(client.get(url).json(), opened.json())
+        self.assertEqual(APIClient().get("/api/v1/courses/").status_code, 403)
+        self.assertEqual(client.get("/api/v1/courses/").json(), [])
+        self.assertEqual(client.get(f"/api/v1/courses/{uuid.uuid4()}/").status_code, 404)
+        self.assertEqual(client.delete(url).status_code, 403)
+        for _ in range(2):
+            self.assertEqual(client.delete(url, HTTP_X_CSRFTOKEN=client.cookies["csrftoken"].value)
+                             .status_code, 204)
+        self.assertEqual(client.get(url).status_code, 204)
+
+    def test_catalog_returns_public_route_and_omits_drafts(self):
+        from bson import ObjectId
+        from django.test import override_settings
+        from pymongo import MongoClient
+        from rest_framework.test import APIClient
+
+        from legalcode.accounts.models import UserAccount
+        from legalcode.core.documents import document_checksum
+        from legalcode.identity.sessions import establish_session
+
+        payload = self._payload()
+        status, response, _ = self._post_registration(payload, f"registration-{uuid.uuid4()}")
+        self.assertEqual(status, 201)
+        account_uuid = response["account_uuid"]
+        course_uuid, version_uuid, level_uuid, publication_uuid = [uuid.uuid4() for _ in range(4)]
+        glossary = {
+            "_id": ObjectId(), "entry_uuid": uuid.uuid4(), "revision_uuid": uuid.uuid4(),
+            "course_uuid": course_uuid, "status": "PUBLISHED", "term": "Término ficticio",
+            "definition": "Definición de prueba.",
+        }
+        glossary["checksum"] = document_checksum(glossary)
+        publication = {
+            "_id": ObjectId(), "revision_uuid": publication_uuid, "course_uuid": course_uuid,
+            "course_version": 1, "status": "PUBLISHED",
+            "glossary_revision_uuids": [glossary["revision_uuid"]],
+        }
+        publication["checksum"] = document_checksum(publication)
+        with self.psycopg.connect(**self.database_options) as database:
+            database.execute("UPDATE user_account SET status='ACTIVE' WHERE public_uuid=%s",
+                             (account_uuid,))
+            database.execute("""
+                INSERT INTO legal_code VALUES ('LFDA','Ley de prueba','LAW','coral',
+                    'https://example.test') ON CONFLICT DO NOTHING
+            """)
+            course = database.execute("""
+                INSERT INTO course(public_uuid,code,title,description)
+                VALUES (%s,'LFDA','Curso ficticio','Datos de prueba') RETURNING id
+            """, (course_uuid,)).fetchone()[0]
+            version = database.execute("""
+                INSERT INTO course_version(public_uuid,course_id,version_no)
+                VALUES (%s,%s,1) RETURNING id
+            """, (version_uuid, course)).fetchone()[0]
+            level = database.execute("""
+                INSERT INTO level(public_uuid,course_version_id,position,title)
+                VALUES (%s,%s,1,'Nivel ficticio') RETURNING id
+            """, (level_uuid, version)).fetchone()[0]
+            source = database.execute("""
+                INSERT INTO legal_source(public_uuid,revision,legal_code,article,didactic_summary,
+                    official_url,retrieved_at,checksum,effective_from,status)
+                VALUES (gen_random_uuid(),1,'LFDA','TEST','Prueba','https://example.test',
+                    current_date,repeat('a',64),current_date,'PUBLISHED') RETURNING id
+            """).fetchone()[0]
+            exercises = [{
+                "_id": ObjectId(), "exercise_uuid": uuid.uuid4(), "revision_uuid": uuid.uuid4(),
+                "course_uuid": course_uuid, "status": "PUBLISHED", "type": "TRUE_FALSE",
+                "prompt": "Pregunta ficticia", "interaction": {}, "answer_spec": {"value": True},
+                "feedback": {"correct": "Correcto.", "incorrect": "Revisa."},
+            } for _ in range(40)]
+            for position, exercise in enumerate(exercises, start=1):
+                exercise["checksum"] = document_checksum(exercise)
+                revision = exercise["revision_uuid"]
+                database.execute("""
+                INSERT INTO document_revision_registry(revision_uuid,entity_uuid,entity_type,
+                    mongo_collection,mongo_document_id,revision_no,schema_version,checksum)
+                VALUES (%s,%s,'EXERCISE','exercise_versions',%s,1,1,%s)
+                """, (revision, exercise["exercise_uuid"], str(exercise["_id"]),
+                      exercise["checksum"]))
+                database.execute("INSERT INTO revision_legal_basis VALUES (%s,%s,true)",
+                                 (revision, source))
+                if position <= 10:
+                    database.execute("INSERT INTO level_item_ref VALUES (%s,%s,%s)",
+                                     (level, position, revision))
+                database.execute("INSERT INTO mastery_pool_item VALUES (%s,%s,%s)",
+                                 (version, revision, position <= 10))
+            database.execute("""
+                UPDATE document_revision_registry SET status='PUBLISHED'
+                WHERE revision_uuid = ANY(%s)
+            """, ([exercise["revision_uuid"] for exercise in exercises],))
+            database.execute("""
+                INSERT INTO document_revision_registry(revision_uuid,entity_uuid,entity_type,
+                    mongo_collection,mongo_document_id,revision_no,schema_version,checksum,status)
+                VALUES (%s,%s,'COURSE_PUBLICATION','course_publications',%s,1,1,%s,'PUBLISHED'),
+                    (%s,%s,'GLOSSARY','glossary_entry_versions',%s,1,1,%s,'DRAFT')
+            """, (publication_uuid, course_uuid, str(publication["_id"]), publication["checksum"],
+                  glossary["revision_uuid"], glossary["entry_uuid"], str(glossary["_id"]),
+                  glossary["checksum"]))
+            database.execute("INSERT INTO revision_legal_basis VALUES (%s,%s,true)",
+                             (glossary["revision_uuid"], source))
+            database.execute("UPDATE document_revision_registry SET status='PUBLISHED' "
+                             "WHERE revision_uuid=%s", (glossary["revision_uuid"],))
+            database.execute("UPDATE level SET status='PUBLISHED' WHERE id=%s", (level,))
+            database.execute("""
+                UPDATE course_version SET publication_uuid=%s, checksum=%s,
+                    status='PUBLISHED' WHERE id=%s
+            """, (publication_uuid, publication["checksum"], version))
+            database.execute("""
+                INSERT INTO course_version(public_uuid,course_id,version_no)
+                VALUES (gen_random_uuid(),%s,2)
+            """, (course,))
+        client = APIClient()
+        session = client.session
+        establish_session(session, UserAccount.objects.get(public_uuid=account_uuid))
+        session.save()
+        from django.conf import settings
+
+        client.cookies[settings.SESSION_COOKIE_NAME] = session.session_key
+        try:
+            listed = client.get("/api/v1/courses/")
+            self.assertEqual(listed.status_code, 200, listed.content)
+            self.assertEqual(listed.json()[0]["publicId"], str(course_uuid))
+            self.assertEqual(listed.json()[0]["activeVersion"]["versionNumber"], 1)
+            detail = client.get(f"/api/v1/courses/{course_uuid}/")
+            self.assertEqual(detail.status_code, 200)
+            self.assertEqual(detail.json()["levels"][0]["publicId"], str(level_uuid))
+            self.assertNotIn(b"answer_spec", detail.content)
+            glossary_url = f"/api/v1/courses/{course_uuid}/glossary/"
+            self.assertEqual(APIClient().get(glossary_url).status_code, 403)
+            with override_settings(MONGO_URI=""):
+                self.assertEqual(client.get(glossary_url).status_code, 503)
+            test_mongo_uri = os.getenv("LEGALCODE_TEST_MONGO_URI")
+            if test_mongo_uri:
+                mongo_name = "legalcode_test_" + uuid.uuid4().hex
+                with MongoClient(test_mongo_uri, uuidRepresentation="standard") as mongo_client:
+                    try:
+                        mongo = mongo_client[mongo_name]
+                        mongo.course_publications.insert_one(publication)
+                        mongo.glossary_entry_versions.insert_one(glossary)
+                        mongo.exercise_versions.insert_many(exercises)
+                        with override_settings(MONGO_URI=test_mongo_uri, MONGO_DATABASE=mongo_name):
+                            published = client.get(glossary_url)
+                            self.assertEqual(published.status_code, 200, published.content)
+                            self.assertEqual(published.json(), [{
+                                "publicId": str(glossary["entry_uuid"]),
+                                "term": glossary["term"],
+                                "definition": glossary["definition"],
+                                "legalReference": "LFDA · art. TEST",
+                            }])
+                            mongo.glossary_entry_versions.update_one(
+                                {"_id": glossary["_id"]}, {"$set": {"definition": "altered"}}
+                            )
+                            self.assertEqual(client.get(glossary_url).status_code, 503)
+                            self._check_learning(client, course_uuid, level_uuid, version_uuid,
+                                                 exercises[1]["revision_uuid"])
+                    finally:
+                        mongo_client.drop_database(mongo_name)
+        finally:
+            with self.psycopg.connect(**self.database_options) as database:
+                database.execute(
+                    "TRUNCATE course, document_revision_registry, legal_source CASCADE"
+                )
+
+    def _check_learning(self, client, course_uuid, level_uuid, version_uuid, future_question):
+        from rest_framework.test import APIClient
+
+        start_url = "/api/v1/learning/attempts/"
+
+        def start(node, key=None):
+            return client.post(
+                start_url,
+                {"coursePublicId": str(course_uuid), "nodePublicId": str(node)},
+                HTTP_IDEMPOTENCY_KEY=str(key or uuid.uuid4()), format="json",
+            )
+
+        key = uuid.uuid4()
+        self.assertEqual(start(version_uuid).status_code, 409)
+        starting = start(level_uuid, key)
+        self.assertEqual(starting.status_code, 200, starting.content)
+        first = starting.json()
+        self.assertEqual(start(level_uuid, key).json(), first)
+        self.assertNotIn(b"answer_spec", starting.content)
+        self.assertEqual(start(version_uuid, key).status_code, 409)
+        answer_url = f"{start_url}{first['publicId']}/answers/"
+        first_prompt = first["prompt"]
+        wrong = {"questionPublicId": first_prompt["publicId"],
+                 "optionPublicId": first_prompt["options"][1]["publicId"]}
+        answer_key = str(uuid.uuid4())
+        response = client.post(answer_url, wrong, HTTP_IDEMPOTENCY_KEY=answer_key, format="json")
+        self.assertEqual(response.status_code, 200, response.content)
+        evaluation = response.json()
+        self.assertEqual(evaluation["livesRemaining"], 2)
+        self.assertIn("Verdadero", evaluation["feedback"])
+        self.assertEqual(client.post(answer_url, wrong, HTTP_IDEMPOTENCY_KEY=answer_key,
+                                     format="json").json(), evaluation)
+        self.assertEqual(APIClient().post(answer_url, wrong, HTTP_IDEMPOTENCY_KEY=answer_key,
+                                          format="json").status_code, 403)
+
+        fresh = start(level_uuid).json()
+        next_url = f"{start_url}{fresh['publicId']}/answers/"
+        early = {"questionPublicId": str(future_question),
+                 "optionPublicId": evaluation["nextPrompt"]["options"][0]["publicId"]}
+        self.assertEqual(client.post(next_url, early, HTTP_IDEMPOTENCY_KEY=str(uuid.uuid4()),
+                                     format="json").status_code, 409)
+
+        def complete(attempt):
+            prompt = attempt["prompt"]
+            url = f"{start_url}{attempt['publicId']}/answers/"
+            for _ in range(attempt["totalQuestions"]):
+                answer = {"questionPublicId": prompt["publicId"],
+                          "optionPublicId": prompt["options"][0]["publicId"]}
+                request_key = str(uuid.uuid4())
+                response = client.post(url, answer, HTTP_IDEMPOTENCY_KEY=request_key, format="json")
+                self.assertEqual(response.status_code, 200, response.content)
+                outcome = response.json()
+                prompt = outcome["nextPrompt"]
+            self.assertEqual(client.post(url, answer, HTTP_IDEMPOTENCY_KEY=request_key,
+                                         format="json").json(), outcome)
+            return outcome["result"]
+
+        result = complete(fresh)
+        self.assertEqual((result["status"], result["stars"]), ("PASSED", 5))
+        self.assertEqual(client.get(f"/api/v1/courses/{course_uuid}/nodes/{level_uuid}/result/")
+                         .json(), result)
+        mastery = start(version_uuid).json()
+        self.assertEqual(mastery["totalQuestions"], 20)
+        self.assertEqual(complete(mastery)["status"], "PASSED")
+        self.assertEqual(start(level_uuid, key).json(), first)
+        prompt = evaluation["nextPrompt"]
+        for expected_lives in (1, 0):
+            answer = {"questionPublicId": prompt["publicId"],
+                      "optionPublicId": prompt["options"][1]["publicId"]}
+            response = client.post(answer_url, answer, HTTP_IDEMPOTENCY_KEY=str(uuid.uuid4()),
+                                   format="json")
+            self.assertEqual(response.status_code, 200, response.content)
+            outcome = response.json()
+            self.assertEqual(outcome["livesRemaining"], expected_lives)
+            prompt = outcome["nextPrompt"]
+        self.assertEqual(outcome["result"]["status"], "FAILED")
+        self.assertEqual(outcome["result"]["bestStars"], 5)
 
     def test_same_key_concurrently_creates_one_account_and_one_event(self):
         payload = self._payload()

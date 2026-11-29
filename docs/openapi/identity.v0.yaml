@@ -3,8 +3,7 @@ info:
   title: LegalCode Identity API
   version: 0.1.0
   description: >-
-    Contrato cerrado para opciones de registro y alta local idempotente.
-    Las operaciones de sesión y cuenta actual permanecen en borrador.
+    Contrato de registro, verificación y sesión local.
   x-legalcode-status: registration-implemented
 servers:
   - url: http://127.0.0.1:8000
@@ -65,13 +64,40 @@ paths:
           $ref: '#/components/responses/ValidationError'
         '503':
           $ref: '#/components/responses/ConfigurationError'
-  /api/v1/identity/sessions/:
+  /api/v1/identity/email-verifications/:
+    post:
+      tags: [Identidad]
+      operationId: verifyLocalEmail
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token]
+              properties:
+                token: { type: string, maxLength: 1024, writeOnly: true }
+      responses:
+        '204': { description: Correo verificado o canje válido ya completado. }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /api/v1/identity/session/:
+    get:
+      tags: [Identidad]
+      operationId: getCurrentSession
+      description: Establece la cookie CSRF para las operaciones del mismo origen.
+      responses:
+        '200':
+          $ref: '#/components/responses/CurrentSession'
+        '204': { description: Sin sesión activa. }
     post:
       tags: [Identidad]
       operationId: createSession
       summary: Autenticar una cuenta local
-      description: El mecanismo de sesión o token se acordará antes de implementar.
-      x-legalcode-status: draft-not-implemented
+      description: Establece una cookie HttpOnly para una cuenta activa.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/CsrfToken'
       requestBody:
         required: true
         content:
@@ -80,40 +106,28 @@ paths:
               $ref: '#/components/schemas/LoginRequest'
       responses:
         '200':
-          description: Credenciales válidas; transporte de autenticación pendiente.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Account'
-        '401':
-          description: Credenciales inválidas.
-        '423':
-          description: Cuenta bloqueada temporalmente.
-  /api/v1/identity/me/:
-    get:
+          $ref: '#/components/responses/CurrentSession'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401': { description: Credenciales inválidas o acceso no disponible. }
+        '403': { description: Validación CSRF fallida. }
+        '409':
+          $ref: '#/components/responses/Conflict'
+    delete:
       tags: [Identidad]
-      operationId: getCurrentAccount
-      summary: Consultar la cuenta autenticada
-      x-legalcode-status: draft-not-implemented
-      security:
-        - pendingAuthentication: []
+      operationId: closeSession
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
       responses:
-        '200':
-          description: Cuenta actual.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Account'
-        '401':
-          description: No autenticado.
+        '204': { description: Sesión cerrada o ya inexistente. }
+        '403': { description: Validación CSRF fallida. }
 components:
-  securitySchemes:
-    pendingAuthentication:
-      type: http
-      scheme: bearer
-      bearerFormat: PENDING-DECISION
-      description: Marcador temporal; no implica que JWT esté aprobado.
   parameters:
+    CsrfToken:
+      name: X-CSRFToken
+      in: header
+      required: true
+      schema: { type: string }
     IdempotencyKey:
       name: Idempotency-Key
       in: header
@@ -228,27 +242,19 @@ components:
           type: string
           format: password
           writeOnly: true
-    Account:
+    CurrentSession:
       type: object
-      required: [account_uuid, email, full_name, status, roles, created_at]
+      required: [user, issuedAt]
       properties:
-        account_uuid:
-          type: string
-          format: uuid
-        email:
-          type: string
-          format: email
-        full_name:
-          type: string
-        status:
-          type: string
-          enum: [ACTIVE, INACTIVE, PENDING_DELETION, ANONYMIZED]
-        roles:
-          type: array
-          items:
-            type: string
-            enum: [USER, ADMIN]
-        created_at:
+        user:
+          type: object
+          required: [publicId, fullName, email, role]
+          properties:
+            publicId: { type: string, format: uuid }
+            fullName: { type: string }
+            email: { type: string, format: email }
+            role: { type: string, enum: [USER, ADMIN] }
+        issuedAt:
           type: string
           format: date-time
     Error:
@@ -266,6 +272,12 @@ components:
             items:
               type: string
   responses:
+    CurrentSession:
+      description: Sesión de la cuenta autenticada.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/CurrentSession'
     BadRequest:
       description: Falta una llave idempotente válida.
       content:
