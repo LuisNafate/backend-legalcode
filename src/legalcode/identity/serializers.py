@@ -53,6 +53,11 @@ class RegistrationCreatedSerializer(serializers.Serializer):
     account_uuid = serializers.UUIDField()
 
 
+class GoogleRegistrationSerializer(RegistrationRequestSerializer):
+    email = None
+    password = None
+
+
 class EmailVerificationSerializer(serializers.Serializer):
     token = serializers.CharField(max_length=1024, trim_whitespace=False, write_only=True)
 

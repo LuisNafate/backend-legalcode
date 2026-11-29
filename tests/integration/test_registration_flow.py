@@ -302,6 +302,88 @@ class RegistrationFlowIntegrationTests(unittest.TestCase):
                              .status_code, 204)
         self.assertEqual(client.get(url).status_code, 204)
 
+    def test_google_requires_bound_state_and_consent_and_uses_subject_for_login(self):
+        from unittest.mock import patch
+        from urllib.parse import parse_qs, urlsplit
+
+        from django.test import override_settings
+        from rest_framework.test import APIClient
+
+        base = "/api/v1/identity/google/"
+        callback = f"{base}callback/"
+        register = f"{base}registration/"
+        client = APIClient(enforce_csrf_checks=True)
+        with override_settings(
+            GOOGLE_CLIENT_ID="synthetic-client",
+            GOOGLE_CLIENT_SECRET="synthetic-secret",
+            GOOGLE_REDIRECT_URI=f"http://testserver{callback}",
+        ):
+            def claims(subject, email):
+                params = parse_qs(urlsplit(client.get(base)["Location"]).query)
+                self.assertEqual(params["code_challenge_method"], ["S256"])
+                return params["state"][0], {
+                    "sub": subject, "nonce": params["nonce"][0],
+                    "email": email, "email_verified": True, "name": "Prueba Google",
+                }
+
+            email = "google-synthetic@gmail.com"
+            state, profile = claims("new-subject", email)
+            verifier = "legalcode.identity.google._verified_claims"
+            with patch(verifier, return_value=profile) as verify:
+                self.assertIn("google=error", client.get(callback, {"state": "wrong", "code": "x"})[
+                    "Location"
+                ])
+                verify.assert_not_called()
+            state, profile = claims("new-subject", email)
+            with patch(verifier, return_value={**profile, "nonce": "wrong"}):
+                rejected = client.get(callback, {"state": state, "code": "x"})
+                self.assertIn("google=error", rejected["Location"])
+            state, profile = claims("new-subject", email)
+            with patch("legalcode.identity.google._verified_claims", return_value=profile):
+                self.assertTrue(client.get(callback, {"state": state, "code": "x"})[
+                    "Location"
+                ].endswith("#/registro-google"))
+            payload = self._payload("ignored@example.test")
+            self.assertEqual(client.get(register).json()["email"], email)
+            self.assertEqual(client.post(register, payload, format="json").status_code, 403)
+            header = {
+                "HTTP_X_CSRFTOKEN": client.cookies["csrftoken"].value,
+                "HTTP_IDEMPOTENCY_KEY": str(uuid.uuid4()),
+            }
+            self.assertEqual(client.post(register, {**payload, "purposes": []},
+                                         format="json", **header).status_code, 400)
+            result = client.post(register, payload, format="json", **header)
+            self.assertEqual(result.status_code, 201, result.content)
+            self.assertEqual(result.json()["user"]["email"], email)
+            account_uuid = result.json()["user"]["publicId"]
+            with self.psycopg.connect(**self.database_options) as database:
+                self.assertEqual(database.execute(
+                    "SELECT provider, provider_subject FROM auth_identity"
+                ).fetchall(), [("GOOGLE", "new-subject")])
+                outbox_count = database.execute("SELECT count(*) FROM outbox_event").fetchone()[0]
+                self.assertEqual(outbox_count, 0)
+            client = APIClient(enforce_csrf_checks=True)
+            state, profile = claims("different-subject", email)
+            with patch("legalcode.identity.google._verified_claims", return_value=profile):
+                self.assertTrue(client.get(callback, {"state": state, "code": "x"})[
+                    "Location"
+                ].endswith("#/registro-google"))
+                self.assertEqual(client.get("/api/v1/identity/session/").status_code, 204)
+                client.get(register)
+                duplicate = client.post(
+                    register, payload, format="json",
+                    HTTP_X_CSRFTOKEN=client.cookies["csrftoken"].value,
+                    HTTP_IDEMPOTENCY_KEY=str(uuid.uuid4()),
+                )
+                self.assertEqual(duplicate.status_code, 409)
+            state, profile = claims("new-subject", email)
+            with patch("legalcode.identity.google._verified_claims", return_value=profile):
+                self.assertTrue(client.get(callback, {"state": state, "code": "x"})[
+                    "Location"
+                ].endswith("#/inicio"))
+            session = client.get("/api/v1/identity/session/")
+            self.assertEqual(session.json()["user"]["publicId"], account_uuid)
+
     def test_catalog_returns_public_route_and_omits_drafts(self):
         from bson import ObjectId
         from django.test import override_settings
@@ -522,6 +604,23 @@ class RegistrationFlowIntegrationTests(unittest.TestCase):
         self.assertEqual(mastery["totalQuestions"], 20)
         self.assertEqual(complete(mastery)["status"], "PASSED")
         self._check_certificate(client, certificate_url, version_uuid)
+        with self.psycopg.connect(**self.database_options) as database:
+            database.execute("""
+                INSERT INTO achievement (code,name,description,criteria_type,criteria_value,
+                                          icon_name,alt_text)
+                VALUES ('PROFILE_TEST', 'Logro de prueba', 'Descripción',
+                        'PERFECT_LEVEL', 1, 'star', 'Logro')
+                ON CONFLICT (code) DO NOTHING
+            """)
+        profile_url = "/api/v1/profile/progress/"
+        self.assertEqual(APIClient().get(profile_url).status_code, 403)
+        profile = client.get(profile_url)
+        self.assertEqual(profile.status_code, 200, profile.content)
+        progress = profile.json()
+        self.assertEqual(progress["levels"][0]["publicId"], str(level_uuid))
+        self.assertEqual(progress["levels"][0]["stars"], 5)
+        self.assertEqual(progress["masteries"][0]["publicId"], str(version_uuid))
+        self.assertIn("PROFILE_TEST", [entry["code"] for entry in progress["achievements"]])
         self.assertEqual(start(level_uuid, key).json(), first)
         prompt = evaluation["nextPrompt"]
         for expected_lives in (1, 0):
@@ -573,6 +672,12 @@ class RegistrationFlowIntegrationTests(unittest.TestCase):
 
         from legalcode.core.documents import document_checksum
 
+        validator_db = os.getenv("LEGALCODE_TEST_VALIDATOR_DB")
+        if validator_db:
+            for name in ("audit_template_versions", "audit_run_snapshots"):
+                options = mongo.client[validator_db][name].options()
+                mongo.create_collection(name, validator=options["validator"])
+
         with self.psycopg.connect(**self.database_options) as database:
             source_uuid, source_revision = database.execute(
                 "SELECT public_uuid, revision FROM legal_source WHERE id=%s", (source,)
@@ -616,6 +721,7 @@ class RegistrationFlowIntegrationTests(unittest.TestCase):
         key = str(uuid.uuid4())
         data = {"projectName": "Proyecto ficticio", "projectType": "WEB",
                 "templatePublicId": visible.json()["publicId"],
+                "readme": "## Licencia\nMención ficticia https://example.test/audit",
                 "answers": {first["publicId"]: first["options"][1]["publicId"]}}
         hidden = {**data, "answers": {**data["answers"],
                                       second["publicId"]: second["options"][0]["publicId"]}}
@@ -625,10 +731,14 @@ class RegistrationFlowIntegrationTests(unittest.TestCase):
         self.assertEqual(response.status_code, 201, response.content)
         result = response.json()
         self.assertEqual((result["status"], result["score"]), ("NON_COMPLIANT", 0))
+        self.assertEqual(result["readmeSignals"], ["LICENSE_SECTION", "HTTPS_LINK"])
         replay = client.post(url, data, HTTP_IDEMPOTENCY_KEY=key, format="json").json()
         self.assertEqual(replay["publicId"], result["publicId"])
         self.assertEqual(len(client.get(url).json()), 1)
         self.assertEqual(mongo.audit_run_snapshots.count_documents({}), 1)
+        snapshot = mongo.audit_run_snapshots.find_one()
+        self.assertNotIn("Mención ficticia", str(snapshot))
+        self.assertRegex(snapshot["readme_evidence"]["sha256"], r"^[a-f0-9]{64}$")
         self.assertEqual(APIClient().get(result["downloadUrl"]).status_code, 403)
         report = client.get(result["downloadUrl"])
         self.assertEqual(report.status_code, 200)
@@ -747,6 +857,193 @@ class RegistrationFlowIntegrationTests(unittest.TestCase):
                 ),
                 first_body["account_uuid"],
             )
+
+    def test_lex_dialog_enforces_session_context_and_publication(self):
+        from django.conf import settings
+        from rest_framework.test import APIClient
+
+        from legalcode.accounts.models import UserAccount
+        from legalcode.identity.sessions import establish_session
+
+        client = APIClient()
+        url = "/api/v1/lex/dialog/"
+        self.assertEqual(client.get(url).status_code, 403)
+        status, response, _ = self._post_registration(
+            self._payload(), f"registration-{uuid.uuid4()}"
+        )
+        self.assertEqual(status, 201)
+        account_uuid = response["account_uuid"]
+        UserAccount.objects.filter(public_uuid=account_uuid).update(status="ACTIVE")
+        account = UserAccount.objects.get(public_uuid=account_uuid)
+        session = client.session
+        establish_session(session, account)
+        session.save()
+        client.cookies[settings.SESSION_COOKIE_NAME] = session.session_key
+
+        draft_uuid = uuid.uuid4()
+        with self.psycopg.connect(**self.database_options) as database:
+            expression_id = database.execute(
+                "SELECT id FROM lex_expression WHERE code='THINKING'"
+            ).fetchone()[0]
+            root_id, target_id = [row[0] for row in database.execute(
+                """
+                INSERT INTO lex_dialog_node
+                    (node_key, context, message, expression_id, is_root, status)
+                VALUES ('test.root','LEVEL','Raíz',%s,true,'PUBLISHED'),
+                       ('test.tip','LEVEL','Sugerencia',%s,false,'PUBLISHED')
+                RETURNING id
+                """,
+                (expression_id, expression_id),
+            ).fetchall()]
+            draft_id = database.execute(
+                """
+                INSERT INTO lex_dialog_node
+                    (public_uuid, node_key, context, message, expression_id, status)
+                VALUES (%s,'test.draft','LEVEL','Texto reservado',%s,'DRAFT')
+                RETURNING id
+                """,
+                (draft_uuid, expression_id),
+            ).fetchone()[0]
+            database.execute(
+                """
+                INSERT INTO lex_dialog_option (node_id, position, label, target_node_id)
+                VALUES (%s,1,'Ver sugerencia',%s), (%s,2,'Borrador',%s)
+                """,
+                (root_id, target_id, root_id, draft_id),
+            )
+
+        root = client.get(url, {"context": "LEVEL"})
+        self.assertEqual(root.status_code, 200, root.content)
+        self.assertNotIn("id", root.json())
+        self.assertEqual(len(root.json()["options"]), 1)
+        target = root.json()["options"][0]["targetNodePublicId"]
+        self.assertEqual(str(uuid.UUID(target)), target)
+        branch = client.get(url, {"context": "LEVEL", "node": target})
+        self.assertEqual(branch.status_code, 200, branch.content)
+        self.assertEqual(branch.json()["publicId"], target)
+        self.assertEqual(branch.json()["options"], [])
+        self.assertEqual(client.get(url, {"context": "GLOBAL", "node": target}).status_code, 404)
+        self.assertEqual(client.get(url, {"context": "LEVEL", "node": "1"}).status_code, 400)
+        self.assertEqual(
+            client.get(url, {"context": "LEVEL", "node": str(draft_uuid)}).status_code,
+            404,
+        )
+
+    def test_privacy_staff_transitions_and_owner_export(self):
+        from rest_framework.test import APIClient
+
+        account = self._payload()
+        account["purposes"][1]["granted"] = True
+        staff = self._payload()
+        for payload in (account, staff):
+            status, _, _ = self._post_registration(payload, f"registration-{uuid.uuid4()}")
+            self.assertEqual(status, 201)
+        with self.psycopg.connect(**self.database_options) as database:
+            database.execute("UPDATE user_account SET status='ACTIVE'")
+            database.execute("""
+                INSERT INTO user_role(user_id,role_id)
+                SELECT u.id,r.id FROM user_account u CROSS JOIN role r
+                WHERE u.email=%s AND r.code='ADMIN'
+            """, (staff["email"],))
+
+        def signed_in(payload):
+            client = APIClient(enforce_csrf_checks=True)
+            url = "/api/v1/identity/session/"
+            self.assertEqual(client.get(url).status_code, 204)
+            opened = client.post(
+                url, {key: payload[key] for key in ("email", "password")}, format="json",
+                HTTP_X_CSRFTOKEN=client.cookies["csrftoken"].value,
+                HTTP_IDEMPOTENCY_KEY=f"login-{uuid.uuid4()}",
+            )
+            self.assertEqual(opened.status_code, 200, opened.content)
+            return client
+
+        owner, admin = signed_in(account), signed_in(staff)
+        mine = "/api/v1/privacy/requests/"
+        queue = "/api/v1/admin/privacy/requests/"
+
+        def post(client, url, payload, key=None):
+            return client.post(
+                url, payload, format="json", HTTP_X_CSRFTOKEN=client.cookies["csrftoken"].value,
+                HTTP_IDEMPOTENCY_KEY=key or str(uuid.uuid4()),
+            )
+
+        requests = {}
+        for kind in ("ACCESS", "RECTIFY", "REVOKE_CONSENT", "OPPOSE", "CANCEL"):
+            response = post(owner, mine, {"kind": kind, "detail": "Solicitud de prueba"})
+            self.assertEqual(response.status_code, 201, response.content)
+            requests[kind] = response.json()["publicId"]
+        own_staff = post(admin, mine, {"kind": "ACCESS", "detail": "Solicitud propia"}).json()
+        self.assertEqual(owner.get(queue).status_code, 403)
+        own_review = post(admin, f'{queue}{own_staff["publicId"]}/', {"action": "VERIFY"})
+        self.assertEqual(own_review.status_code, 403)
+        queued = admin.get(queue)
+        self.assertEqual(queued.status_code, 200, queued.content)
+        revoke = next(row for row in queued.json() if row["kind"] == "REVOKE_CONSENT")
+        self.assertEqual([item["publicId"] for item in revoke["purposes"]],
+                         [str(self.optional_purpose_uuid)])
+
+        admin_access = f"{queue}{requests['ACCESS']}/"
+        export_url = f"{mine}{requests['ACCESS']}/export/"
+        self.assertEqual(owner.get(export_url).status_code, 404)
+        response = post(owner, admin_access, {"action": "VERIFY"})
+        self.assertEqual(response.status_code, 403)
+        denied_csrf = admin.post(
+            admin_access, {"action": "VERIFY"}, format="json",
+            HTTP_IDEMPOTENCY_KEY=str(uuid.uuid4()),
+        )
+        self.assertEqual(denied_csrf.status_code, 403)
+        denied_order = post(admin, admin_access, {"action": "RESPOND", "resolution": "Lista"})
+        self.assertEqual(denied_order.status_code, 409)
+
+        for kind, identifier in requests.items():
+            endpoint = f"{queue}{identifier}/"
+            key = str(uuid.uuid4())
+            for _ in range(2):
+                verified = post(admin, endpoint, {"action": "VERIFY"}, key)
+                self.assertEqual(verified.status_code, 204, verified.content)
+            reused = post(admin, endpoint, {"action": "EXTEND", "resolution": "Ampliación"}, key)
+            self.assertEqual(reused.status_code, 409)
+            if kind == "ACCESS":
+                action = {"action": "EXTEND", "resolution": "Ampliación justificada"}
+                self.assertEqual(post(admin, endpoint, action).status_code, 204)
+                self.assertEqual(post(admin, endpoint, action).status_code, 409)
+            if kind == "OPPOSE":
+                rejected = post(admin, endpoint, {"action": "REJECT", "resolution": "Motivo"})
+                self.assertEqual(rejected.status_code, 204)
+                continue
+            responded = post(admin, endpoint, {"action": "RESPOND", "resolution": "Decisión"})
+            self.assertEqual(responded.status_code, 204, responded.content)
+            action = {"action": "COMPLETE", "resolution": "Solicitud atendida"}
+            if kind == "RECTIFY":
+                action["fullName"] = "Nombre Rectificado"
+            if kind == "REVOKE_CONSENT":
+                forbidden = post(admin, endpoint, {
+                    **action, "purposeId": str(self.required_purpose_uuid),
+                })
+                self.assertEqual(forbidden.status_code, 409)
+                action["purposeId"] = str(self.optional_purpose_uuid)
+            completed = post(admin, endpoint, action)
+            self.assertEqual(completed.status_code, 409 if kind == "CANCEL" else 204,
+                             completed.content)
+
+        exported = owner.get(export_url)
+        self.assertEqual(exported.status_code, 200, exported.content)
+        self.assertEqual(exported["Cache-Control"], "no-store")
+        self.assertTrue(exported["Content-Disposition"].startswith("attachment"))
+        profile = exported.json()["profile"]
+        self.assertEqual(profile["full_name"], "Nombre Rectificado")
+        self.assertNotIn("password_hash", profile)
+        self.assertNotIn(staff["email"], exported.content.decode())
+        consents = {item["code"]: item["revoked_at"] for item in exported.json()["consents"]}
+        self.assertIsNotNone(consents["NEWS"])
+        self.assertIsNone(consents["ACCOUNT"])
+        self.assertEqual(admin.get(export_url).status_code, 404)
+        with self.psycopg.connect(**self.database_options) as database:
+            count = database.execute(
+                "SELECT count(*) FROM admin_audit_log WHERE action='PRIVACY_VERIFY'"
+            ).fetchone()[0]
+        self.assertEqual(count, 5)
 
     def test_worker_records_provider_failure_through_finish_function(self):
         from legalcode.outbox.providers import EmailProviderError

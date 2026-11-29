@@ -15,7 +15,7 @@ from .serializers import (
     RegistrationRequestSerializer,
     SessionSerializer,
 )
-from .services import IdentityServiceError, get_registration_options, register_local_account
+from .services import IdentityServiceError, get_registration_options, register_account
 from .sessions import (
     _invalid_login,
     authenticate_local,
@@ -105,7 +105,7 @@ class RegistrationView(APIView):
                 status=422,
             )
         try:
-            result = register_local_account(serializer.validated_data, idempotency_key)
+            result = register_account(serializer.validated_data, idempotency_key)
         except IdentityServiceError as error:
             return _error_response(error)
         response = Response({"account_uuid": result.account_uuid}, status=201)

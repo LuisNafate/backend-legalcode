@@ -84,3 +84,35 @@
 - Estado: Aceptada para la integración local
 - Decisión: Django valida `ADMIN` contra PostgreSQL en cada solicitud al panel. El panel lista cuentas con UUID público y permite desactivar cuentas de usuario activas, conservando sus datos y registrando el cambio en la bitácora. Las cuentas administrativas se gestionan por aprovisionamiento.
 - Contrato: `GET /api/v1/admin/accounts/` lista cuentas y `POST /api/v1/admin/accounts/{account_uuid}/deactivate/` desactiva de forma idempotente con CSRF y el UUID de la cuenta en `Idempotency-Key`. Las solicitudes de supresión siguen el flujo de privacidad.
+
+## ADR-014 - Identidad de Google
+
+- Fecha: 2026-11-28
+- Decisión: Django realiza OAuth con estado, PKCE y nonce. Solo una identidad vinculada por el identificador de Google permite iniciar sesión. El alta exige mayoría de edad, términos y finalidades vigentes en el mismo formulario de registro. Una coincidencia de correo no vincula cuentas.
+- Contrato: `GET /api/v1/identity/google/` inicia el flujo. El callback verifica el código e inicia sesión o redirige al registro. `GET/POST /api/v1/identity/google/registration/` recupera los datos verificados y confirma el alta con CSRF y llave de idempotencia.
+
+## ADR-015 - Diálogo guiado de Lex
+
+- Fecha: 2026-11-28
+- Decisión: PostgreSQL mantiene el diálogo por contexto. Django sirve únicamente nodos publicados y opciones publicadas con UUID de negocio.
+- Contrato: `GET /api/v1/lex/dialog/?context=GLOBAL|LEVEL|MASTERY|AUDITOR|GLOSSARY` devuelve la raíz publicada o 204. El parámetro opcional `node` selecciona un UUID publicado en el mismo contexto.
+
+## ADR-016 - Atención operativa de solicitudes ARCO
+
+- Decisión: La cola administrativa exige rol ADMIN. La transición registra evidencia y requiere CSRF e idempotencia. Completar una cancelación exige evidencia de la supresión en todos los almacenes.
+- Contrato: `GET /api/v1/admin/privacy/requests/` lista solicitudes y `POST /api/v1/admin/privacy/requests/{request_uuid}/` recibe acción y resolución. `GET /api/v1/privacy/requests/{request_uuid}/export/` limita la exportación al titular de una solicitud de acceso autorizada.
+
+## ADR-017 - Publicación administrativa de cursos
+
+- Decisión: Toda publicación crea una versión del curso. Django valida el lote completo, niveles, banco de maestría y fuentes vigentes antes de activar la versión en PostgreSQL. Las revisiones documentales se escriben idempotentemente en MongoDB.
+- Contrato: `GET /api/v1/admin/content/` lista cursos y fuentes publicadas. `POST /api/v1/admin/content/` recibe un lote CSV o JSON con CSRF e idempotencia. Los errores se devuelven por línea y campo.
+
+## ADR-018 - Evidencia opcional de README
+
+- Decisión: Django detecta secciones y menciones con reglas deterministas. Conserva SHA-256, las señales permitidas y la versión de las reglas en el snapshot. Las señales no cambian las respuestas ni el dictamen.
+- Contrato: `POST /api/v1/audit/runs/` admite `readme` de hasta 20 000 caracteres. El detalle devuelve las señales detectadas. El texto no se guarda.
+
+## ADR-019 - Perfil de progreso
+
+- Decisión: El perfil del titular consulta las mejores estrellas, maestrías y logros desde PostgreSQL. Calcula las insignias a partir de evidencia ya confirmada, incluyendo versiones históricas.
+- Contrato: `GET /api/v1/profile/progress/` requiere sesión y devuelve niveles, maestrías y logros del titular.

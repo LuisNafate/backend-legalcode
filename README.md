@@ -123,3 +123,26 @@ el bloqueo y cierre de sesión, y la consulta de cursos publicados con datos
 ficticios. PostgreSQL conserva la autoridad del esquema físico.
 Define `LEGALCODE_TEST_MONGO_URI` para incluir la comprobación entre ambos
 motores. La prueba crea una base temporal propia en esa instancia.
+Para verificar el auditor con los validadores instalados, define
+`LEGALCODE_TEST_VALIDATOR_DB` con el nombre de la base que contiene dichos
+validadores en la misma instancia desechable.
+
+### Acceso con Google
+
+Crea un cliente web de Google OAuth y configura `LEGALCODE_GOOGLE_CLIENT_ID`,
+`LEGALCODE_GOOGLE_CLIENT_SECRET` y `LEGALCODE_GOOGLE_REDIRECT_URI`. Registra
+como URI de retorno la ruta `/api/v1/identity/google/callback/` del
+mismo origen que el frontend. En local, usa
+`http://localhost:5173/api/v1/identity/google/callback/`. Deja la clave
+privada en Django. El alta desde Google admite Gmail y Google Workspace.
+Las demás direcciones pueden registrarse por correo y contraseña.
+
+## Operación del piloto
+
+- [Editor e importación de ejercicios](docs/admin-content.md).
+- El perfil consulta estrellas, maestrías y logros del titular.
+- El auditor puede detectar señales en un README. Guarda el hash y las señales
+  de la revisión, sin guardar el texto.
+- Privacidad separa el seguimiento del titular y la cola de atención para
+  administradores. La exportación JSON cubre los datos relacionales incluidos
+  en la API. La cancelación requiere el flujo de supresión y restauración.

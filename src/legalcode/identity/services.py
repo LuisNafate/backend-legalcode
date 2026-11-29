@@ -90,7 +90,7 @@ def _canonical_request(data):
         "declares_legal_age": data["declares_legal_age"],
         "email": data["email"].strip().casefold(),
         "full_name": data["full_name"].strip(),
-        "password": data["password"],
+        "password": data.get("password"),
         "purposes": sorted(
             (
                 {"granted": item["granted"], "purpose_uuid": str(item["purpose_uuid"])}
@@ -100,6 +100,8 @@ def _canonical_request(data):
         ),
         "terms_document_uuid": str(data["terms_document_uuid"]),
     }
+    if "google_subject" in data:
+        canonical["google_subject"] = data["google_subject"]
     return json.dumps(canonical, ensure_ascii=False, separators=(",", ":"), sort_keys=True).encode()
 
 
@@ -227,24 +229,29 @@ def _create_registration(cursor, data, key_hash):
         )
 
     account_uuid = uuid.uuid4()
+    google_subject = data.get("google_subject")
     cursor.execute(
         """
         INSERT INTO user_account
-            (public_uuid, email, full_name, password_hash, adult_declared_at, status)
-        VALUES (%s, %s, %s, %s, statement_timestamp(), 'INACTIVE')
+            (public_uuid, email, full_name, password_hash, adult_declared_at, status,
+             email_verified_at)
+        VALUES (%s, %s, %s, %s, statement_timestamp(), %s,
+                CASE WHEN %s THEN statement_timestamp() END)
         RETURNING id
         """,
         [
             account_uuid,
             data["email"].strip().casefold(),
             data["full_name"].strip(),
-            make_password(data["password"]),
+            make_password(data.get("password")),
+            "ACTIVE" if google_subject else "INACTIVE",
+            bool(google_subject),
         ],
     )
     account_id = cursor.fetchone()[0]
     cursor.execute(
-        "INSERT INTO auth_identity (user_id, provider, provider_subject) VALUES (%s, 'LOCAL', %s)",
-        [account_id, str(account_uuid)],
+        "INSERT INTO auth_identity (user_id, provider, provider_subject) VALUES (%s, %s, %s)",
+        [account_id, "GOOGLE" if google_subject else "LOCAL", google_subject or str(account_uuid)],
     )
     cursor.execute(
         """
@@ -274,14 +281,14 @@ def _create_registration(cursor, data, key_hash):
         """,
         [(account_id, purpose_id) for purpose_id in granted_ids],
     )
-    event_uuid = uuid.uuid4()
-    cursor.execute(
-        """
-        INSERT INTO outbox_event (event_uuid, event_type, aggregate_uuid)
-        VALUES (%s, %s, %s)
-        """,
-        [event_uuid, VERIFICATION_EVENT_TYPE, account_uuid],
-    )
+    if not google_subject:
+        cursor.execute(
+            """
+            INSERT INTO outbox_event (event_uuid, event_type, aggregate_uuid)
+            VALUES (%s, %s, %s)
+            """,
+            [uuid.uuid4(), VERIFICATION_EVENT_TYPE, account_uuid],
+        )
     cursor.execute(
         """
         UPDATE idempotency_record
@@ -297,7 +304,7 @@ def _create_registration(cursor, data, key_hash):
     return RegistrationResult(account_uuid)
 
 
-def register_local_account(data, idempotency_key):
+def register_account(data, idempotency_key):
     canonical_request = _canonical_request(data)
     try:
         with transaction.atomic():
@@ -310,7 +317,9 @@ def register_local_account(data, idempotency_key):
                 return _create_registration(cursor, data, key_hash)
     except IntegrityError as exc:
         constraint = getattr(getattr(exc, "__cause__", None), "diag", None)
-        if getattr(constraint, "constraint_name", None) == "user_account_email_key":
+        if getattr(constraint, "constraint_name", None) in {
+            "user_account_email_key", "auth_identity_provider_provider_subject_key"
+        }:
             raise RegistrationConflictError(
                 "EMAIL_ALREADY_REGISTERED", "Ya existe una cuenta con ese correo."
             ) from exc

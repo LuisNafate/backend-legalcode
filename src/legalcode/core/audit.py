@@ -1,6 +1,8 @@
 import json
+import re
 from datetime import UTC
 from decimal import ROUND_HALF_UP, Decimal
+from hashlib import sha256
 from io import BytesIO
 from urllib.parse import urlencode
 from uuid import UUID, uuid5
@@ -14,7 +16,7 @@ from django.urls import reverse
 from django.utils import timezone
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema
-from pymongo.errors import PyMongoError
+from pymongo.errors import DuplicateKeyError, PyMongoError
 from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
 from rest_framework import serializers
@@ -218,6 +220,7 @@ def _audit_result(cursor, owner_id, identifier):
     }
     return {
         **_public_run(row),
+        "readmeSignals": snapshot.get("readme_evidence", {}).get("signals", []),
         "findings": [
             {
                 "status": finding["result_status"],
@@ -241,6 +244,10 @@ def _download_result(request, result):
 
 
 def _finish_run(owner, key, data):
+    data = dict(data)
+    evidence = _readme_evidence(data.pop("readme", ""))
+    if evidence:
+        data["readme_evidence"] = evidence
     canonical = json.dumps(data, sort_keys=True, ensure_ascii=False, default=str).encode()
     identifier = uuid5(owner.public_uuid, f"audit:{key}")
     with transaction.atomic(), connection.cursor() as cursor:
@@ -320,9 +327,13 @@ def _finish_run(owner, key, data):
             "summary": summary,
             "completed_at": moment,
         }
+        if evidence:
+            snapshot["readme_evidence"] = evidence
         checksum = snapshot["checksum"] = document_checksum(snapshot)
-        snapshots.update_one({"_id": object_id}, {"$setOnInsert": snapshot}, upsert=True)
-        registered_document(snapshots, (revision, str(object_id), checksum))
+        try:
+            snapshots.insert_one(snapshot)
+        except DuplicateKeyError:
+            registered_document(snapshots, (revision, str(object_id), checksum))
         cursor.execute(
             """
             INSERT INTO document_revision_registry(revision_uuid,entity_uuid,entity_type,
@@ -338,8 +349,8 @@ def _finish_run(owner, key, data):
             INSERT INTO audit_run(public_uuid,rcn_folio,project_id,initiated_by,
                 template_revision_uuid,snapshot_revision_uuid,snapshot_checksum,status,
                 global_status,compliance_score,compliant_count,warning_count,non_compliant_count,
-                started_at,completed_at)
-            VALUES (%s,%s,%s,%s,%s,%s,%s,'COMPLETED',%s,%s,%s,%s,%s,%s,%s)
+                started_at,completed_at,readme_sha256,prefill_extractor,extractor_version)
+            VALUES (%s,%s,%s,%s,%s,%s,%s,'COMPLETED',%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
             """,
             [
                 identifier,
@@ -356,6 +367,9 @@ def _finish_run(owner, key, data):
                 summary["non_compliant_count"],
                 moment,
                 moment,
+                evidence["sha256"] if evidence else None,
+                "RULES" if evidence else "NONE",
+                evidence["extractor_version"] if evidence else None,
             ],
         )
         cursor.execute(
@@ -368,6 +382,24 @@ def _finish_run(owner, key, data):
         return _audit_result(cursor, owner.pk, identifier)
 
 
+def _readme_evidence(readme):
+    if not readme.strip():
+        return None
+    patterns = {
+        "LICENSE_SECTION": r"^#{1,6}\s+(?:licen[cs]e|licencia)\b",
+        "PRIVACY_SECTION": r"^#{1,6}\s+(?:privacy|privacidad|aviso de privacidad)\b",
+        "SECURITY_SECTION": r"^#{1,6}\s+(?:security|seguridad)\b",
+        "HTTPS_LINK": r"\bhttps://[^\s)>]+",
+    }
+    return {
+        "sha256": sha256(readme.encode()).hexdigest(),
+        "extractor_version": "1",
+        "signals": [
+            name for name, rule in patterns.items() if re.search(rule, readme, re.I | re.M)
+        ],
+    }
+
+
 class AuditSerializer(serializers.Serializer):
     projectPublicId = serializers.UUIDField(required=False)
     projectName = serializers.CharField(max_length=120, required=False)
@@ -375,6 +407,8 @@ class AuditSerializer(serializers.Serializer):
     projectType = serializers.ChoiceField(choices=KINDS)
     templatePublicId = serializers.UUIDField()
     answers = serializers.DictField(child=serializers.CharField(max_length=36))
+    readme = serializers.CharField(max_length=20000, required=False, allow_blank=True,
+                                   trim_whitespace=False)
 
     def validate(self, data):
         if not data.get("projectPublicId") and not data.get("projectName"):
