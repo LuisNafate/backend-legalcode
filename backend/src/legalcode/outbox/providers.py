@@ -1,0 +1,65 @@
+import json
+from urllib.error import URLError
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
+
+from django.conf import settings
+from django.core.mail import EmailMessage, get_connection
+
+from legalcode.identity.verification import issue_verification_token
+
+
+class EmailProviderError(Exception):
+    pass
+
+
+def _verification_body(email, account_uuid, event_uuid):
+    token = issue_verification_token(email=email, account_uuid=account_uuid, event_uuid=event_uuid)
+    query = urlencode({"token": token})
+    origin = settings.LEGALCODE_FRONTEND_ORIGIN.rstrip("/")
+    return (
+        f"Abre este enlace para verificar tu cuenta de LegalCode:\n\n{origin}/#/verificar?{query}"
+    )
+
+
+class ConsoleEmailProvider:
+    def send_email_verification(self, *, email, account_uuid, event_uuid, idempotency_key):
+        if not settings.DEBUG:
+            raise EmailProviderError("El proveedor de consola solo está disponible en desarrollo.")
+        EmailMessage(
+            subject="Verifica tu correo en LegalCode",
+            body=_verification_body(email, account_uuid, event_uuid),
+            to=["dev-verification@example.test"],
+            headers={"Message-ID": f"<legalcode-verification-{idempotency_key}@example.test>"},
+            connection=get_connection("django.core.mail.backends.console.EmailBackend"),
+        ).send()
+
+
+class ResendEmailProvider:
+    def send_email_verification(self, *, email, account_uuid, event_uuid, idempotency_key):
+        if not settings.RESEND_API_KEY or not settings.RESEND_FROM_EMAIL:
+            raise EmailProviderError("Falta configurar el envío de correo.")
+        payload = json.dumps(
+            {
+                "from": settings.RESEND_FROM_EMAIL,
+                "to": [email],
+                "subject": "Verifica tu correo en LegalCode",
+                "text": _verification_body(email, account_uuid, event_uuid),
+            }
+        ).encode()
+        request = Request(
+            "https://api.resend.com/emails",
+            data=payload,
+            method="POST",
+            headers={
+                "Authorization": f"Bearer {settings.RESEND_API_KEY}",
+                "Content-Type": "application/json",
+                "Idempotency-Key": idempotency_key,
+            },
+        )
+        try:
+            with urlopen(request, timeout=10) as response:
+                if not 200 <= response.status < 300:
+                    raise EmailProviderError("No fue posible enviar el correo.")
+        except (URLError, TimeoutError):
+            raise EmailProviderError("No fue posible enviar el correo.") from None

@@ -1,0 +1,41 @@
+.admin-content-layout {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  margin: 24px 0;
+}
+
+.admin-content-layout .auth-form,
+.admin-content-preview {
+  border: 1px solid var(--line, #d5e4da);
+  border-radius: 18px;
+  padding: clamp(16px, 3vw, 28px);
+}
+
+.admin-content-layout :is(input, select, textarea) {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.admin-content-preview {
+  align-self: start;
+  background: var(--green-50);
+  overflow-wrap: anywhere;
+  position: sticky;
+  top: 90px;
+}
+
+.admin-content-preview h2 {
+  margin-top: 0;
+}
+
+@media (max-width: 760px) {
+  .admin-content-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-content-preview {
+    position: static;
+  }
+}
