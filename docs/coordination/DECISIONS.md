@@ -1,5 +1,10 @@
 # Registro de decisiones
 
+## ADR-020 - Despliegue web de mismo origen para el piloto
+
+- Decisión: empaquetar React y Django juntos para desplegar el piloto en un servicio web de Render. El mismo dominio conserva las cookies de sesión, la protección CSRF y la ruta de retorno de Google.
+- PostgreSQL, MongoDB, objetos y correo usan servicios externos. El DDL y los validadores se aplican explícitamente antes de iniciar el servicio.
+
 ## ADR-001 - Persistencia políglota v2.0
 
 - Fecha: 2026-11-01

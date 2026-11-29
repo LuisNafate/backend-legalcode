@@ -146,3 +146,37 @@ Las demás direcciones pueden registrarse por correo y contraseña.
 - Privacidad separa el seguimiento del titular y la cola de atención para
   administradores. La exportación JSON cubre los datos relacionales incluidos
   en la API. La cancelación requiere el flujo de supresión y restauración.
+
+## Despliegue web del piloto
+
+Clona las ramas `main` de backend, frontend y base de datos en carpetas hermanas
+`backend`, `frontend` y `database`. Desde su carpeta común, construye la imagen:
+
+```powershell
+docker build --platform linux/amd64 -f backend/Dockerfile -t ghcr.io/TU_CUENTA/legalcode:pilot .
+```
+
+Publica la imagen en un registro privado y elígela como **Existing Image** en
+un servicio web de Render. Usa `/api/v1/health/` para la comprobación HTTP.
+La imagen sirve React y Django desde un solo dominio. [Imágenes privadas en Render](https://render.com/docs/deploying-an-image).
+
+Configura en Render los valores de `.env.example` correspondientes a los
+servicios externos. Para Django usa `DJANGO_SECRET_KEY` e
+`IDEMPOTENCY_HMAC_KEY` aleatorios. Define `LEGALCODE_FRONTEND_ORIGIN`
+con la URL HTTPS exacta del servicio y registra esa misma URL, seguida de
+`/api/v1/identity/google/callback/`, en Google OAuth.
+
+Aplica las migraciones SQL de `database/postgres/migrations/draft` en orden y
+ejecuta el instalador de validadores de MongoDB antes de arrancar. Carga los
+documentos legales vigentes y fuentes, cursos y plantillas aprobados. El
+arranque de la imagen aplica la migración de sesiones de Django.
+
+Usa un bucket privado compatible con S3. Configura `LEGALCODE_OBJECT_BUCKET`,
+`LEGALCODE_OBJECT_ENDPOINT`, `AWS_REGION`, `AWS_ACCESS_KEY_ID` y
+`AWS_SECRET_ACCESS_KEY` en Render. Verifica el remitente en Resend y ejecuta
+`python src/manage.py process_email_verification_outbox --max-events 100`
+mediante un ejecutor programado con las mismas variables del backend. El
+servicio web gratuito puede suspenderse por inactividad.
+
+Antes de abrir el piloto, comprueba una cuenta de prueba, su correo de
+verificación, acceso con Google, una actividad y una descarga de constancia.
