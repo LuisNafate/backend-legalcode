@@ -6,6 +6,11 @@ import type {
   RegistrationInput,
 } from '../domain/auth'
 import { AuthError } from '../domain/auth'
+import {
+  AGE_DECLARATION_TEXT,
+  PRIMARY_PURPOSES_CONSENT_TEXT,
+  SIMPLIFIED_PRIVACY_NOTICE,
+} from '../domain/privacyNoticeText'
 import { createRegistrationAttemptTracker } from '../domain/registrationAttempt'
 import { AuthShell } from '../components/AuthShell'
 
@@ -40,7 +45,7 @@ export function RegisterPage({ adapter, google }: RegisterPageProps) {
   const [submitError, setSubmitError] = useState<VisibleError | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [submittedEmail, setSubmittedEmail] = useState<string | null>(null)
-  const [legalInfo, setLegalInfo] = useState<'terms' | 'privacy' | null>(null)
+  const [showTermsInfo, setShowTermsInfo] = useState(false)
   const attemptTracker = useRef(createRegistrationAttemptTracker())
 
   useEffect(() => {
@@ -69,7 +74,35 @@ export function RegisterPage({ adapter, google }: RegisterPageProps) {
     }))
   }
 
+  // Casilla única del Aviso (p. 5): confirma la lectura del Aviso Integral y concede todas
+  // las finalidades REQUIRED de la API. Las OPTIONAL conservan sus casillas propias.
+  const togglePrimaryPurposes = (checked: boolean) => {
+    if (!config) return
+    const required = config.purposes.filter((purpose) => purpose.required)
+    setForm((current) => ({
+      ...current,
+      acknowledgedPrivacyNoticeVersion: checked ? config.privacyNotice.version : null,
+      acceptedPurposes: [
+        ...current.acceptedPurposes.filter((accepted) =>
+          !required.some((purpose) => purpose.publicId === accepted.publicId)),
+        ...(checked ? required.map(({ publicId, code, version }) => ({ publicId, code, version })) : []),
+      ],
+    }))
+  }
+
+  const primaryPurposesAccepted = Boolean(config)
+    && form.acknowledgedPrivacyNoticeVersion === config?.privacyNotice.version
+    && (config?.purposes ?? []).filter((purpose) => purpose.required).every((purpose) =>
+      form.acceptedPurposes.some((accepted) => accepted.publicId === purpose.publicId))
+
   const sendRegistration = async () => {
+    if (!primaryPurposesAccepted) {
+      setSubmitError({
+        message: 'Debes consentir el tratamiento para las finalidades primarias necesarias.',
+        retryable: false,
+      })
+      return
+    }
     setSubmitError(null)
     setSubmitting(true)
     try {
@@ -181,7 +214,7 @@ export function RegisterPage({ adapter, google }: RegisterPageProps) {
               checked={form.ageOfMajorityDeclared}
               onChange={(event) => setForm({ ...form, ageOfMajorityDeclared: event.target.checked })}
             />
-            <span>Declaro que soy mayor de 18 años.</span>
+            <span>{AGE_DECLARATION_TEXT}</span>
           </label>
           <label className="check-row">
             <input
@@ -194,36 +227,48 @@ export function RegisterPage({ adapter, google }: RegisterPageProps) {
                 acceptedTermsVersion: event.target.checked ? config.terms.version : null,
               })}
             />
-            <span>Acepto los <button className="inline-link" type="button" onClick={(event) => { event.preventDefault(); setLegalInfo('terms') }}>{config.terms.title}</button> vigentes.</span>
-          </label>
-          <label className="check-row">
-            <input
-              aria-label={`Confirmar ${config.privacyNotice.title}`}
-              type="checkbox"
-              checked={form.acknowledgedPrivacyNoticeVersion === config.privacyNotice.version}
-              onChange={(event) => setForm({
-                ...form,
-                acknowledgedPrivacyNoticeVersion: event.target.checked ? config.privacyNotice.version : null,
-              })}
-            />
-            <span>Confirmo que leí el <button className="inline-link" type="button" onClick={(event) => { event.preventDefault(); setLegalInfo('privacy') }}>{config.privacyNotice.title}</button>.</span>
+            <span>Acepto los <button className="inline-link" type="button" onClick={(event) => { event.preventDefault(); setShowTermsInfo(true) }}>{config.terms.title}</button> vigentes.</span>
           </label>
         </fieldset>
 
+        <aside className="legal-summary" aria-labelledby="simplified-notice-title">
+          <div>
+            <strong id="simplified-notice-title">{SIMPLIFIED_PRIVACY_NOTICE.title}</strong>
+          </div>
+          <p>{SIMPLIFIED_PRIVACY_NOTICE.body}</p>
+          <p>
+            {SIMPLIFIED_PRIVACY_NOTICE.integralNoticeLead}{' '}
+            <a href={config.privacyNotice.url} target="_blank" rel="noopener noreferrer">
+              {config.privacyNotice.url}
+            </a>{' '}
+            {SIMPLIFIED_PRIVACY_NOTICE.contactLead}{' '}
+            <a href={`mailto:${SIMPLIFIED_PRIVACY_NOTICE.contactEmail}`}>
+              {SIMPLIFIED_PRIVACY_NOTICE.contactEmail}
+            </a>.
+          </p>
+        </aside>
+
         <fieldset>
-          <legend>Finalidades necesarias</legend>
-          <p className="fieldset-note">Sin estas finalidades no podemos crear ni operar tu cuenta.</p>
-          {requiredPurposes.map((purpose) => (
-            <label className="check-row" key={purpose.code}>
-              <input
-                aria-label={purpose.title}
-                type="checkbox"
-                checked={form.acceptedPurposes.some((accepted) => accepted.publicId === purpose.publicId)}
-                onChange={(event) => togglePurpose(purpose, event.target.checked)}
-              />
-              <span><strong>{purpose.title}.</strong> {purpose.description}</span>
-            </label>
-          ))}
+          <legend>Finalidades primarias</legend>
+          <label className="check-row">
+            <input
+              type="checkbox"
+              aria-describedby="primary-purposes-list"
+              checked={primaryPurposesAccepted}
+              onChange={(event) => togglePrimaryPurposes(event.target.checked)}
+            />
+            <span>{PRIMARY_PURPOSES_CONSENT_TEXT}</span>
+          </label>
+          {requiredPurposes.length > 0 ? (
+            <div className="fieldset-note" id="primary-purposes-list">
+              Esta casilla cubre:
+              <ul>
+                {requiredPurposes.map((purpose) => (
+                  <li key={purpose.publicId}>{purpose.description}</li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
         </fieldset>
 
         {optionalPurposes.length > 0 ? (
@@ -243,15 +288,14 @@ export function RegisterPage({ adapter, google }: RegisterPageProps) {
           </fieldset>
         ) : null}
 
-        {legalInfo ? (
+        {showTermsInfo ? (
           <aside className="legal-summary" aria-live="polite">
             <div>
-              <strong>{legalInfo === 'terms' ? config.terms.title : config.privacyNotice.title}</strong>
-              <button type="button" onClick={() => setLegalInfo(null)} aria-label="Cerrar información legal">Cerrar</button>
+              <strong>{config.terms.title}</strong>
+              <button type="button" onClick={() => setShowTermsInfo(false)} aria-label="Cerrar información legal">Cerrar</button>
             </div>
             <p>
-              Versión {legalInfo === 'terms' ? config.terms.version : config.privacyNotice.version}.{' '}
-              {legalInfo === 'terms' ? config.terms.summary : config.privacyNotice.summary}
+              Versión {config.terms.version}. {config.terms.summary}
             </p>
           </aside>
         ) : null}
