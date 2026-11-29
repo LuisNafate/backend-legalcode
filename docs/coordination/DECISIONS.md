@@ -56,3 +56,10 @@
 - Estado: Aceptada para la integración local
 - Decisión: Solo el propietario de la sesión puede iniciar, responder y consultar sus intentos. Django lee la revisión exacta de MongoDB y verifica el checksum antes de evaluar. PostgreSQL serializa respuestas, mantiene vidas y conserva las mejores estrellas.
 - Contrato: `POST /api/v1/learning/attempts/` recibe `coursePublicId` y `nodePublicId`. En maestría, el nodo es el UUID de la versión. `POST /api/v1/learning/attempts/{attempt_uuid}/answers/` recibe `questionPublicId` y una respuesta de opción, texto o pares. Ambas operaciones usan CSRF y `Idempotency-Key` UUID. Repetir la misma llave y payload no modifica progreso. `GET /api/v1/courses/{course_uuid}/nodes/{node_uuid}/result/` devuelve el último resultado cerrado del propietario o `204`.
+
+## ADR-010 - Emisión y descarga de constancias
+
+- Fecha: 2026-11-28
+- Estado: Aceptada para la integración local
+- Decisión: Una constancia válida por propietario y versión acreditada. Django genera folio, PDF y SHA-256, conserva el archivo en almacenamiento privado y autoriza la descarga con un enlace firmado de cinco minutos y sesión del propietario.
+- Contrato: `POST /api/v1/course-versions/{version_uuid}/certificate/` requiere sesión, CSRF y `Idempotency-Key` igual al UUID de esa versión. Devuelve la constancia emitida o existente, o `204` si aún no está disponible. `GET /api/v1/certificates/{certificate_uuid}/pdf/` descarga el PDF con firma y sesión. `GET /api/v1/certificates/{certificate_uuid}/verification/` devuelve folio, curso, versión, fecha y estado, sin nombre ni archivo.

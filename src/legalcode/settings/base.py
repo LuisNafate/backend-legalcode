@@ -74,3 +74,26 @@ EMAIL_VERIFICATION_PROVIDER = os.getenv(
 LEGALCODE_FRONTEND_ORIGIN = os.getenv("LEGALCODE_FRONTEND_ORIGIN", "http://localhost:5173")
 MONGO_URI = os.getenv("MONGO_URI", "")
 MONGO_DATABASE = os.getenv("MONGO_DATABASE", "legalcode")
+
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+    "private": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+        "OPTIONS": {
+            "location": os.getenv(
+                "LEGALCODE_PRIVATE_STORAGE_DIR", str(BACKEND_DIR / ".local/private")
+            )
+        },
+    },
+}
+if os.getenv("LEGALCODE_OBJECT_BUCKET"):
+    STORAGES["private"] = {
+        "BACKEND": "storages.backends.s3.S3Storage",
+        "OPTIONS": {
+            "bucket_name": os.getenv("LEGALCODE_OBJECT_BUCKET"),
+            "endpoint_url": os.getenv("LEGALCODE_OBJECT_ENDPOINT") or None,
+            "region_name": os.getenv("AWS_REGION") or None,
+            "default_acl": None,
+        },
+    }

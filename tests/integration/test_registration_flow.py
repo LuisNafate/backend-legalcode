@@ -418,6 +418,9 @@ class RegistrationFlowIntegrationTests(unittest.TestCase):
 
         key = uuid.uuid4()
         self.assertEqual(start(version_uuid).status_code, 409)
+        certificate_url = f"/api/v1/course-versions/{version_uuid}/certificate/"
+        self.assertEqual(client.post(certificate_url, {}, HTTP_IDEMPOTENCY_KEY=str(version_uuid),
+                                     format="json").status_code, 204)
         starting = start(level_uuid, key)
         self.assertEqual(starting.status_code, 200, starting.content)
         first = starting.json()
@@ -468,6 +471,7 @@ class RegistrationFlowIntegrationTests(unittest.TestCase):
         mastery = start(version_uuid).json()
         self.assertEqual(mastery["totalQuestions"], 20)
         self.assertEqual(complete(mastery)["status"], "PASSED")
+        self._check_certificate(client, certificate_url, version_uuid)
         self.assertEqual(start(level_uuid, key).json(), first)
         prompt = evaluation["nextPrompt"]
         for expected_lives in (1, 0):
@@ -481,6 +485,35 @@ class RegistrationFlowIntegrationTests(unittest.TestCase):
             prompt = outcome["nextPrompt"]
         self.assertEqual(outcome["result"]["status"], "FAILED")
         self.assertEqual(outcome["result"]["bestStars"], 5)
+
+    def _check_certificate(self, client, issue_url, version_uuid):
+        from tempfile import TemporaryDirectory
+
+        from django.test import override_settings
+        from rest_framework.test import APIClient
+
+        with TemporaryDirectory() as folder, override_settings(STORAGES={
+            "private": {"BACKEND": "django.core.files.storage.FileSystemStorage",
+                        "OPTIONS": {"location": folder}},
+        }):
+            headers = {"HTTP_IDEMPOTENCY_KEY": str(version_uuid)}
+            issued = client.post(issue_url, {}, format="json", **headers)
+            self.assertEqual(issued.status_code, 200, issued.content)
+            first = issued.json()
+            repeated = client.post(issue_url, {}, format="json", **headers).json()
+            self.assertEqual(first["publicId"], repeated["publicId"])
+            self.assertEqual(first["folio"], repeated["folio"])
+            download = first["downloadUrl"]
+            self.assertEqual(client.get(download.split("?")[0]).status_code, 404)
+            self.assertEqual(APIClient().get(download).status_code, 403)
+            pdf = client.get(download)
+            self.assertEqual(pdf.status_code, 200, pdf.content if not pdf.streaming else "")
+            self.assertEqual(pdf["Content-Type"], "application/pdf")
+            self.assertTrue(b"".join(pdf.streaming_content).startswith(b"%PDF"))
+            public = APIClient().get(f"/api/v1/certificates/{first['publicId']}/verification/")
+            self.assertEqual(public.json()["status"], "VALID")
+            self.assertNotIn("holderName", public.json())
+            self.assertNotIn("downloadUrl", public.json())
 
     def test_same_key_concurrently_creates_one_account_and_one_event(self):
         payload = self._payload()

@@ -1,6 +1,7 @@
 from django.urls import path
 
 from .catalog import CourseDetailView, CourseListView
+from .certificates import CertificateIssueView, CertificatePdfView, CertificateVerificationView
 from .glossary import GlossaryView
 from .learning import AttemptAnswerView, AttemptStartView, LatestResultView
 from .views import HealthView
@@ -15,4 +16,10 @@ urlpatterns = [
          AttemptAnswerView.as_view(), name="attempt-answer"),
     path("courses/<uuid:course_uuid>/nodes/<uuid:node_uuid>/result/",
          LatestResultView.as_view(), name="node-result"),
+    path("course-versions/<uuid:version_uuid>/certificate/",
+         CertificateIssueView.as_view(), name="certificate-issue"),
+    path("certificates/<uuid:certificate_uuid>/pdf/", CertificatePdfView.as_view(),
+         name="certificate-pdf"),
+    path("certificates/<uuid:certificate_uuid>/verification/",
+         CertificateVerificationView.as_view(), name="certificate-verification"),
 ]

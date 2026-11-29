@@ -23,6 +23,7 @@ idempotente, evidencia de privacidad y entrega de verificación mediante outbox.
 | Catálogo y ruta publicados | Implementados en lectura | `GET /api/v1/courses/` y `GET /api/v1/courses/{course_uuid}/` |
 | Glosario publicado | Implementado en lectura | `GET /api/v1/courses/{course_uuid}/glossary/` |
 | Simulador y maestría | Integrados | Intentos, respuestas y resultados definidos en ADR-009 |
+| Constancias | Integradas | Emisión por versión, descarga privada y verificación pública en ADR-010 |
 | Contrato para Frontend | Cerrado | `docs/frontend-registration-contract.md` |
 
 ## Arquitectura del hito
@@ -68,7 +69,7 @@ Rutas disponibles:
 El contrato normativo está en `docs/openapi/identity.v0.yaml` y las instrucciones
 para conectar el adaptador frontend en `docs/frontend-registration-contract.md`.
 
-Después de aplicar las migraciones de negocio `001` a `013`, registra el estado del modelo
+Después de aplicar las migraciones de negocio `001` a `014`, registra el estado del modelo
 no administrado y crea la tabla técnica de sesiones:
 
 ```powershell
@@ -92,6 +93,10 @@ de idempotencia por evento.
 
 El glosario requiere `MONGO_URI` y `MONGO_DATABASE` de una instancia con
 las publicaciones y revisiones correspondientes a PostgreSQL.
+
+Las constancias se guardan en `backend/.local/private` en desarrollo.
+Configura `LEGALCODE_OBJECT_BUCKET`, el endpoint opcional y las credenciales
+estándar de AWS para usar almacenamiento privado compatible con S3.
 
 ## Pruebas y verificación
 
