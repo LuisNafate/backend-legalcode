@@ -2,9 +2,11 @@ from dataclasses import dataclass
 
 from django.conf import settings
 from django.db import connection, transaction
+from django.utils import timezone
 from django.utils.module_loading import import_string
 
 from legalcode.identity.services import VERIFICATION_EVENT_TYPE
+from legalcode.identity.verification import VERIFICATION_LIFETIME
 
 from .providers import EmailProviderError
 
@@ -18,6 +20,7 @@ class ClaimedEvent:
     event_uuid: object
     aggregate_uuid: object
     lease_uuid: object
+    created_at: object
 
 
 def _claim_event():
@@ -33,6 +36,7 @@ def _claim_event():
                 event_uuid=event["event_uuid"],
                 aggregate_uuid=event["aggregate_uuid"],
                 lease_uuid=event["lease_uuid"],
+                created_at=event["created_at"],
             )
 
 
@@ -66,6 +70,9 @@ def process_one(provider=None):
     event = _claim_event()
     if event is None:
         return "idle"
+    if event.created_at + VERIFICATION_LIFETIME <= timezone.now():
+        _finish_event(event, True)
+        return "discarded"
 
     account = _pending_account(event)
     if account is None or account[0] is None or account[1] != "INACTIVE":

@@ -244,9 +244,58 @@ class RegistrationFlowIntegrationTests(unittest.TestCase):
         self.assertEqual(opened.json()["user"]["publicId"], account_uuid)
         self.assertEqual(login(payload["password"], success_key).json(), opened.json())
         self.assertEqual(client.get(url).json(), opened.json())
+        privacy_url = "/api/v1/privacy/requests/"
+        privacy_headers = {
+            "HTTP_X_CSRFTOKEN": client.cookies["csrftoken"].value,
+            "HTTP_IDEMPOTENCY_KEY": str(uuid.uuid4()),
+        }
+        privacy_payload = {"kind": "ACCESS", "detail": "Solicitud de prueba"}
+        privacy = client.post(privacy_url, privacy_payload, format="json", **privacy_headers)
+        self.assertEqual(privacy.status_code, 201, privacy.content)
+        self.assertEqual(privacy.json()["status"], "RECEIVED")
+        self.assertRegex(privacy.json()["folio"], r"^ARCO-\d{4}-\d{10}$")
+        repeated = client.post(privacy_url, privacy_payload, format="json", **privacy_headers)
+        self.assertEqual(repeated.json(), privacy.json())
+        changed = client.post(privacy_url, {**privacy_payload, "kind": "CANCEL"},
+                              format="json", **privacy_headers)
+        self.assertEqual(changed.status_code, 409)
+        self.assertEqual(client.get(privacy_url).json(), [privacy.json()])
+        self.assertEqual(APIClient().get(privacy_url).status_code, 403)
         self.assertEqual(APIClient().get("/api/v1/courses/").status_code, 403)
         self.assertEqual(client.get("/api/v1/courses/").json(), [])
         self.assertEqual(client.get(f"/api/v1/courses/{uuid.uuid4()}/").status_code, 404)
+        admin_url = "/api/v1/admin/accounts/"
+        self.assertEqual(client.get(admin_url).status_code, 403)
+        _, target, _ = self._post_registration(self._payload(), f"registration-{uuid.uuid4()}")
+        target_uuid = target["account_uuid"]
+        with self.psycopg.connect(**self.database_options) as database:
+            database.execute(
+                "UPDATE user_account SET status='ACTIVE' WHERE public_uuid=%s", (target_uuid,),
+            )
+            database.execute("""
+                INSERT INTO user_role (user_id, role_id)
+                SELECT user_account.id, role.id FROM user_account CROSS JOIN role
+                WHERE public_uuid=%s AND role.code='ADMIN'
+            """, (account_uuid,))
+        accounts = client.get(admin_url)
+        self.assertEqual(accounts.status_code, 200, accounts.content)
+        self.assertNotIn("id", accounts.json()[0])
+        deactivate = f"{admin_url}{target_uuid}/deactivate/"
+        self.assertEqual(client.post(deactivate, HTTP_IDEMPOTENCY_KEY=target_uuid).status_code, 403)
+        for _ in range(2):
+            disabled = client.post(deactivate, HTTP_IDEMPOTENCY_KEY=target_uuid,
+                                   HTTP_X_CSRFTOKEN=client.cookies["csrftoken"].value)
+            self.assertEqual(disabled.status_code, 204, disabled.content)
+        denied = client.post(f"{admin_url}{account_uuid}/deactivate/",
+                             HTTP_IDEMPOTENCY_KEY=account_uuid,
+                             HTTP_X_CSRFTOKEN=client.cookies["csrftoken"].value)
+        self.assertEqual(denied.status_code, 403)
+        with self.psycopg.connect(**self.database_options) as database:
+            self.assertEqual(database.execute(
+                "SELECT count(*) FROM admin_audit_log "
+                "WHERE entity_uuid=%s AND action='DEACTIVATE_ACCOUNT'",
+                (target_uuid,),
+            ).fetchone()[0], 1)
         self.assertEqual(client.delete(url).status_code, 403)
         for _ in range(2):
             self.assertEqual(client.delete(url, HTTP_X_CSRFTOKEN=client.cookies["csrftoken"].value)
@@ -396,6 +445,7 @@ class RegistrationFlowIntegrationTests(unittest.TestCase):
                             self.assertEqual(client.get(glossary_url).status_code, 503)
                             self._check_learning(client, course_uuid, level_uuid, version_uuid,
                                                  exercises[1]["revision_uuid"])
+                            self._check_audit(client, mongo, source)
                     finally:
                         mongo_client.drop_database(mongo_name)
         finally:
@@ -514,6 +564,75 @@ class RegistrationFlowIntegrationTests(unittest.TestCase):
             self.assertEqual(public.json()["status"], "VALID")
             self.assertNotIn("holderName", public.json())
             self.assertNotIn("downloadUrl", public.json())
+
+    def _check_audit(self, client, mongo, source):
+        from datetime import UTC, datetime
+
+        from bson import ObjectId
+        from rest_framework.test import APIClient
+
+        from legalcode.core.documents import document_checksum
+
+        with self.psycopg.connect(**self.database_options) as database:
+            source_uuid, source_revision = database.execute(
+                "SELECT public_uuid, revision FROM legal_source WHERE id=%s", (source,)
+            ).fetchone()
+        basis = [{"source_uuid": source_uuid, "revision": source_revision, "is_primary": True}]
+        options = [
+            {"id": choice, "text": choice, "result_status": status, "observation": "Prueba",
+             "recommendation": "Acción de prueba", "legal_basis": basis}
+            for choice, status in (("yes", "COMPLIANT"), ("no", "NON_COMPLIANT"))
+        ]
+        moment = datetime(2025, 1, 1, tzinfo=UTC)
+        template = {
+            "_id": ObjectId(), "revision_uuid": uuid.uuid4(), "revision": 1, "schema_version": 1,
+            "template_uuid": uuid.uuid4(), "version": 1, "status": "PUBLISHED",
+            "created_at": moment, "published_at": moment,
+            "effective_from": moment, "project_type": "WEB", "legal_basis": basis,
+            "questions": [
+                {"id": "initial", "position": 1, "text": "Pregunta uno", "options": options},
+                {"id": "followup", "position": 2, "text": "Pregunta dos", "options": options,
+                 "show_if": [{"question_id": "initial", "option_id": "yes"}]},
+            ],
+        }
+        template["checksum"] = document_checksum(template)
+        mongo.audit_template_versions.insert_one(template)
+        with self.psycopg.connect(**self.database_options) as database:
+            database.execute("""
+                INSERT INTO document_revision_registry(revision_uuid,entity_uuid,entity_type,
+                    mongo_collection,mongo_document_id,revision_no,schema_version,checksum)
+                VALUES (%s,%s,'AUDIT_TEMPLATE','audit_template_versions',%s,1,1,%s)
+            """, (template["revision_uuid"], template["template_uuid"], str(template["_id"]),
+                  template["checksum"]))
+            database.execute("INSERT INTO revision_legal_basis VALUES (%s,%s,true)",
+                             (template["revision_uuid"], source))
+            database.execute("UPDATE document_revision_registry SET status='PUBLISHED' "
+                             "WHERE revision_uuid=%s", (template["revision_uuid"],))
+        visible = client.get("/api/v1/audit/templates/WEB/")
+        self.assertEqual(visible.status_code, 200, visible.content)
+        self.assertNotIn(b"result_status", visible.content)
+        first, second = visible.json()["questions"]
+        url = "/api/v1/audit/runs/"
+        key = str(uuid.uuid4())
+        data = {"projectName": "Proyecto ficticio", "projectType": "WEB",
+                "templatePublicId": visible.json()["publicId"],
+                "answers": {first["publicId"]: first["options"][1]["publicId"]}}
+        hidden = {**data, "answers": {**data["answers"],
+                                      second["publicId"]: second["options"][0]["publicId"]}}
+        self.assertEqual(client.post(url, hidden, HTTP_IDEMPOTENCY_KEY=key,
+                                     format="json").status_code, 400)
+        response = client.post(url, data, HTTP_IDEMPOTENCY_KEY=key, format="json")
+        self.assertEqual(response.status_code, 201, response.content)
+        result = response.json()
+        self.assertEqual((result["status"], result["score"]), ("NON_COMPLIANT", 0))
+        replay = client.post(url, data, HTTP_IDEMPOTENCY_KEY=key, format="json").json()
+        self.assertEqual(replay["publicId"], result["publicId"])
+        self.assertEqual(len(client.get(url).json()), 1)
+        self.assertEqual(mongo.audit_run_snapshots.count_documents({}), 1)
+        self.assertEqual(APIClient().get(result["downloadUrl"]).status_code, 403)
+        report = client.get(result["downloadUrl"])
+        self.assertEqual(report.status_code, 200)
+        self.assertTrue(b"".join(report.streaming_content).startswith(b"%PDF"))
 
     def test_same_key_concurrently_creates_one_account_and_one_event(self):
         payload = self._payload()

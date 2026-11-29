@@ -24,6 +24,8 @@ idempotente, evidencia de privacidad y entrega de verificación mediante outbox.
 | Glosario publicado | Implementado en lectura | `GET /api/v1/courses/{course_uuid}/glossary/` |
 | Simulador y maestría | Integrados | Intentos, respuestas y resultados definidos en ADR-009 |
 | Constancias | Integradas | Emisión por versión, descarga privada y verificación pública en ADR-010 |
+| Auditor normativo | Integrado | Plantillas, dictamen, historial y reporte PDF en ADR-011 |
+| Privacidad | Recepción y seguimiento | Solicitudes propias y folios en ADR-012 |
 | Contrato para Frontend | Cerrado | `docs/frontend-registration-contract.md` |
 
 ## Arquitectura del hito
@@ -69,7 +71,7 @@ Rutas disponibles:
 El contrato normativo está en `docs/openapi/identity.v0.yaml` y las instrucciones
 para conectar el adaptador frontend en `docs/frontend-registration-contract.md`.
 
-Después de aplicar las migraciones de negocio `001` a `014`, registra el estado del modelo
+Después de aplicar las migraciones de negocio `001` a `016`, registra el estado del modelo
 no administrado y crea la tabla técnica de sesiones:
 
 ```powershell
@@ -88,8 +90,8 @@ python src/manage.py process_email_verification_outbox --max-events 100
 
 En desarrollo, el proveedor de consola imprime el correo con el enlace de
 activación. Ajusta `LEGALCODE_FRONTEND_ORIGIN` si Vite usa otra dirección.
-El envío real requiere configurar un proveedor de correo que admita una llave
-de idempotencia por evento.
+Para el envío real, selecciona `legalcode.outbox.providers.ResendEmailProvider`
+y configura `RESEND_API_KEY` y `RESEND_FROM_EMAIL` con un remitente verificado.
 
 El glosario requiere `MONGO_URI` y `MONGO_DATABASE` de una instancia con
 las publicaciones y revisiones correspondientes a PostgreSQL.

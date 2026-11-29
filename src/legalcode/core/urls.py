@@ -1,12 +1,23 @@
 from django.urls import path
 
+from .administration import AdminAccountsView, AdminDeactivateAccountView
+from .audit import AuditDetailView, AuditReportView, AuditRunsView, AuditTemplateView
 from .catalog import CourseDetailView, CourseListView
 from .certificates import CertificateIssueView, CertificatePdfView, CertificateVerificationView
 from .glossary import GlossaryView
 from .learning import AttemptAnswerView, AttemptStartView, LatestResultView
+from .privacy import PrivacyRequestsView
 from .views import HealthView
 
 urlpatterns = [
+    path("admin/accounts/", AdminAccountsView.as_view(), name="admin-accounts"),
+    path("admin/accounts/<uuid:account_uuid>/deactivate/",
+         AdminDeactivateAccountView.as_view(), name="admin-account-deactivate"),
+    path("privacy/requests/", PrivacyRequestsView.as_view(), name="privacy-requests"),
+    path("audit/templates/<str:kind>/", AuditTemplateView.as_view(), name="audit-template"),
+    path("audit/runs/", AuditRunsView.as_view(), name="audit-runs"),
+    path("audit/runs/<uuid:audit_uuid>/", AuditDetailView.as_view(), name="audit-detail"),
+    path("audit/runs/<uuid:audit_uuid>/pdf/", AuditReportView.as_view(), name="audit-report"),
     path("health/", HealthView.as_view(), name="health"),
     path("courses/", CourseListView.as_view(), name="course-list"),
     path("courses/<uuid:course_uuid>/", CourseDetailView.as_view(), name="course-detail"),
