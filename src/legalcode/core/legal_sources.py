@@ -91,7 +91,7 @@ def parse_sources(content):
     if not isinstance(data, list) or not data:
         return [], ["El archivo debe contener una lista JSON con al menos una fuente."]
 
-    rows, errors, seen = [], [], {}
+    rows, errors, seen, seen_ids = [], [], {}, {}
     for number, item in enumerate(data, start=1):
         if not isinstance(item, dict):
             errors.append(f"Fila {number}: debe ser un objeto JSON")
@@ -105,8 +105,14 @@ def parse_sources(content):
         summary = _text(item, "didacticSummary", problems, max_length=4000)
         excerpt = _text(item, "officialExcerpt", problems, required=False, max_length=1000)
         url = _text(item, "officialUrl", problems, max_length=2000)
-        if url and (urlsplit(url).scheme not in {"http", "https"} or not urlsplit(url).netloc):
-            problems.append("officialUrl: usa una URL http(s) completa")
+        if url:
+            try:
+                parts = urlsplit(url)
+                valid_url = parts.scheme in {"http", "https"} and bool(parts.hostname)
+            except ValueError:
+                valid_url = False
+            if not valid_url:
+                problems.append("officialUrl: usa una URL http(s) completa")
         retrieved = _date(item, "retrievedAt", problems)
         start = _date(item, "effectiveFrom", problems)
         end = _date(item, "effectiveTo", problems, required=False)
@@ -130,6 +136,11 @@ def parse_sources(content):
             if key in seen:
                 problems.append(f"el artículo ya aparece en la fila {seen[key]}")
             seen.setdefault(key, number)
+        identity = public_uuid or (stable_public_uuid(code, article) if code and article else None)
+        if identity:
+            first = seen_ids.setdefault((identity, revision), number)
+            if first != number:
+                problems.append(f"el publicId y la revisión ya aparecen en la fila {first}")
         if problems:
             errors.extend(f"{label}: {problem}" for problem in problems)
             continue

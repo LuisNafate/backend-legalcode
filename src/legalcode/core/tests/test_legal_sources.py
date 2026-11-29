@@ -66,6 +66,20 @@ class ParseSourcesTests(SimpleTestCase):
         self.assertEqual(rows, [])
         self.assertTrue(any("sustituye el texto de la plantilla" in error for error in errors))
 
+    def test_malformed_url_and_repeated_public_id_are_row_errors(self):
+        shared = "11111111-1111-4111-8111-111111111111"
+        content = json.dumps([
+            source(officialUrl="http://[::1"),
+            source(article="Artículo 20", publicId=shared),
+            source(article="Artículo 21", publicId=shared),
+        ])
+
+        rows, errors = parse_sources(content)
+
+        self.assertEqual([row.number for row in rows], [2])
+        self.assertIn("Fila 1 (LFDA · Artículo 13): officialUrl: usa una URL http(s)", errors[0])
+        self.assertIn("Fila 3 (LFDA · Artículo 21): el publicId y la revisión", errors[1])
+
     def test_rejects_non_list_or_invalid_json(self):
         self.assertIn("no es JSON válido", parse_sources("{")[1][0])
         self.assertIn("lista JSON", parse_sources("{}")[1][0])
