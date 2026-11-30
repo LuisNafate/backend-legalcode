@@ -206,3 +206,7 @@ servicio web gratuito puede suspenderse por inactividad.
 
 Antes de abrir el piloto, comprueba una cuenta de prueba, su correo de
 verificación, acceso con Google, una actividad y una descarga de constancia.
+
+## Licencia
+
+El código original de LegalCode se distribuye bajo la [licencia MIT](LICENSE). La marca, los documentos legales y los materiales de terceros conservan sus derechos y condiciones de uso.
