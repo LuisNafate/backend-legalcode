@@ -65,7 +65,21 @@ class ResendEmailProvider:
                 if not 200 <= response.status < 300:
                     raise EmailProviderError("No fue posible enviar el correo.")
         except HTTPError as exc:
-            logging.getLogger(__name__).warning("Resend: HTTP %d", exc.code)
+            detail = "sin código reconocido"
+            try:
+                body = exc.read(4096)
+                if body.strip() == b"error code: 1010":
+                    detail = "bloqueo 1010"
+                else:
+                    payload = json.loads(body)
+                    name = payload.get("name") if isinstance(payload, dict) else None
+                    if name in ("validation_error", "invalid_api_key", "restricted_api_key",
+                                "missing_api_key", "invalid_access", "invalid_from_address",
+                                "rate_limit_exceeded", "application_error"):
+                        detail = name
+            except (ValueError, OSError):
+                pass
+            logging.getLogger(__name__).warning("Resend: HTTP %d (%s)", exc.code, detail)
             raise EmailProviderError("Resend rechazó el envío.") from None
         except (URLError, TimeoutError) as exc:
             reason = getattr(exc, "reason", exc)
