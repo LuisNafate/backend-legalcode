@@ -161,6 +161,8 @@ Las demás direcciones pueden registrarse por correo y contraseña.
 
 ## Operación del piloto
 
+- [Aprovisionar el primer administrador](docs/admin-provisioning.md) con
+  `python src/manage.py provision_admin --email <correo>`.
 - [Editor e importación de ejercicios](docs/admin-content.md).
 - El perfil consulta estrellas, maestrías y logros del titular.
 - El auditor puede detectar señales en un README. Guarda el hash y las señales
