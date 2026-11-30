@@ -1,5 +1,6 @@
 import json
-from urllib.error import URLError
+import logging
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
@@ -25,6 +26,7 @@ def _verification_body(email, account_uuid, event_uuid):
 class ConsoleEmailProvider:
     def send_email_verification(self, *, email, account_uuid, event_uuid, idempotency_key):
         if not settings.DEBUG:
+            logging.getLogger(__name__).warning("Correo: Proveedor de consola deshabilitado en producción.")
             raise EmailProviderError("El proveedor de consola solo está disponible en desarrollo.")
         EmailMessage(
             subject="Verifica tu correo en LegalCode",
@@ -38,6 +40,7 @@ class ConsoleEmailProvider:
 class ResendEmailProvider:
     def send_email_verification(self, *, email, account_uuid, event_uuid, idempotency_key):
         if not settings.RESEND_API_KEY or not settings.RESEND_FROM_EMAIL:
+            logging.getLogger(__name__).warning("Correo: Falta RESEND_API_KEY o RESEND_FROM_EMAIL.")
             raise EmailProviderError("Falta configurar el envío de correo.")
         payload = json.dumps(
             {
@@ -54,6 +57,7 @@ class ResendEmailProvider:
             headers={
                 "Authorization": f"Bearer {settings.RESEND_API_KEY}",
                 "Content-Type": "application/json",
+                "User-Agent": "LegalCode/1.0",
                 "Idempotency-Key": idempotency_key,
             },
         )
@@ -61,5 +65,24 @@ class ResendEmailProvider:
             with urlopen(request, timeout=10) as response:
                 if not 200 <= response.status < 300:
                     raise EmailProviderError("No fue posible enviar el correo.")
-        except (URLError, TimeoutError):
+        except HTTPError as exc:
+            detail = "sin código reconocido"
+            try:
+                body = exc.read(4096)
+                if body.strip() == b"error code: 1010":
+                    detail = "bloqueo 1010"
+                else:
+                    payload = json.loads(body)
+                    name = payload.get("name") if isinstance(payload, dict) else None
+                    if name in ("validation_error", "invalid_api_key", "restricted_api_key",
+                                "missing_api_key", "invalid_access", "invalid_from_address",
+                                "rate_limit_exceeded", "application_error"):
+                        detail = name
+            except (ValueError, OSError):
+                pass
+            logging.getLogger(__name__).warning("Resend: HTTP %d (%s)", exc.code, detail)
+            raise EmailProviderError("Resend rechazó el envío.") from None
+        except (URLError, TimeoutError) as exc:
+            reason = getattr(exc, "reason", exc)
+            logging.getLogger(__name__).warning("Resend: conexión fallida (%s)", type(reason).__name__)
             raise EmailProviderError("No fue posible enviar el correo.") from None

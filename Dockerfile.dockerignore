@@ -1,6 +1,7 @@
 **
 !backend/
 !backend/pyproject.toml
+!backend/start-render.sh
 !backend/src/
 !backend/src/**
 !frontend/
