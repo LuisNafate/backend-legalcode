@@ -102,3 +102,5 @@ if os.getenv("LEGALCODE_OBJECT_BUCKET"):
             "default_acl": None,
         },
     }
+BREVO_API_KEY = os.getenv("BREVO_API_KEY", "")
+BREVO_FROM_EMAIL = os.getenv("BREVO_FROM_EMAIL", "")
