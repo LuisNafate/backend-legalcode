@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { LexExpresion, toLexExpression } from './LexExpresion'
 
 type Context = 'GLOBAL' | 'LEVEL' | 'MASTERY' | 'AUDITOR' | 'GLOSSARY'
 type Dialog = {
@@ -56,7 +57,7 @@ export function LexGuide({ context, coursePublicId }: { context: Context; course
         )}
         {result && !result.error && !dialog && <p>No hay ayuda publicada para esta sección.</p>}
         {dialog && <aside className="lex-note" data-expression={dialog.expression}>
-          <img src="/brand/lex-transparent.png" alt={dialog.altText} />
+          <LexExpresion expression={toLexExpression(dialog.expression)} alt={dialog.altText} />
           <div>
             <p>{dialog.message}</p>
             {dialog.options.map((option) => {

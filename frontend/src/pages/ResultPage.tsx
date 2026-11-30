@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { AuthSession } from '../domain/auth'
 import type { AttemptResult, LearningAdapter } from '../domain/learning'
 import { ErrorBlock, LearningShell, LoadingBlock } from '../components/LearningShell'
+import { LexExpresion } from '../components/LexExpresion'
 
 interface ResultPageProps {
   session: AuthSession
@@ -36,7 +37,7 @@ export function ResultPage({ session, adapter, coursePublicId, nodePublicId, onL
             <h1>{result.status === 'PASSED' ? 'El fundamento ya forma parte de tu ruta.' : 'Te quedaste sin vidas.'}</h1>
             <p>{result.status === 'PASSED' ? 'Tu mejor marca se conserva aunque vuelvas a practicar.' : 'El intento se reinicia con tres vidas y desde el primer reactivo.'}</p>
           </div>
-          <img src="/brand/lex-transparent.png" alt={result.status === 'PASSED' ? 'Lex celebra el nivel aprobado' : 'Lex anima a volver a intentarlo'} />
+          <LexExpresion expression={result.status === 'PASSED' ? 'COMPLIANT' : 'WARNING'} alt={result.status === 'PASSED' ? 'Lex celebra el nivel aprobado' : 'Lex anima a volver a intentarlo'} />
           <div className="result-strip">
             <div><span>Aciertos</span><strong>{result.correctAnswers}/{result.totalQuestions}</strong></div>
             <div><span>Errores</span><strong>{result.errors}</strong></div>

@@ -1,0 +1,113 @@
+.lex-expresion {
+  display: block;
+  overflow: visible;
+}
+
+.lex-expresion g,
+.lex-expresion image {
+  transform-box: view-box;
+}
+
+/* Sin animación, el párpado queda fuera del ojo y Lex se ve igual que en el manual. */
+.lex-expresion__parpado { transform: translateY(var(--lex-parpado)); }
+
+/* Mismo ritmo que el Lex de la portada; las piezas que siguen al cuerpo van unas décimas detrás. */
+@media (prefers-reduced-motion: no-preference) {
+  .lex-expresion {
+    --lex-suave: cubic-bezier(.37, 0, .63, 1);
+  }
+
+  .lex-expresion__flota { animation: lex-x-flota 1.8s var(--lex-suave) infinite alternate; }
+  .lex-expresion__balanceo { animation: lex-x-balanceo 2.8s var(--lex-suave) -1.4s infinite alternate; }
+  .lex-expresion__respira { animation: lex-x-respira 1.6s var(--lex-suave) infinite alternate; }
+  .lex-expresion__parpado { animation: lex-x-parpadea 5s linear .6s infinite; }
+  .lex-expresion__sigue-accesorio { animation: lex-x-sigue 1.8s var(--lex-suave) -3.3s infinite alternate; }
+  .lex-expresion__sigue-mano { animation: lex-x-sigue 1.8s var(--lex-suave) -3.35s infinite alternate; }
+
+  /* Pensando: la burbuja respira, como si la idea tomara forma. */
+  .lex-expresion--pensando .lex-expresion__accesorio { animation: lex-x-burbuja 1.1s var(--lex-suave) infinite alternate; }
+
+  /* Conforme: el escudo da un pequeño salto y la mano señala. */
+  .lex-expresion--conforme .lex-expresion__accesorio { animation: lex-x-escudo 2.4s var(--lex-suave) infinite; }
+  .lex-expresion--conforme .lex-expresion__mano { animation: lex-x-senala 0.9s var(--lex-suave) infinite alternate; }
+
+  /* Advertencia: la señal se tambalea, la mano se agita y las marcas de alarma parpadean. */
+  .lex-expresion--advertencia .lex-expresion__accesorio { animation: lex-x-tambalea .8s var(--lex-suave) infinite alternate; }
+  .lex-expresion--advertencia .lex-expresion__mano { animation: lex-x-agita 1.2s var(--lex-suave) infinite alternate; }
+  .lex-expresion--advertencia .lex-expresion__alerta { animation: lex-x-alerta .5s var(--lex-suave) infinite alternate; }
+
+  /* Inactivo: todo más lento y hondo; las «zZZ» suben y se desvanecen. */
+  .lex-expresion--inactivo .lex-expresion__flota { animation-duration: 2.6s; }
+  .lex-expresion--inactivo .lex-expresion__balanceo { animation-duration: 4s; }
+  .lex-expresion--inactivo .lex-expresion__respira { animation: lex-x-duerme 2.6s var(--lex-suave) infinite alternate; }
+  .lex-expresion--inactivo .lex-expresion__accesorio { animation: lex-x-zzz 2.8s linear infinite; }
+}
+
+@keyframes lex-x-flota {
+  from { transform: translateY(0); }
+  to { transform: translateY(-6px); }
+}
+
+@keyframes lex-x-balanceo {
+  from { transform: rotate(-1.2deg); }
+  to { transform: rotate(1.2deg); }
+}
+
+@keyframes lex-x-respira {
+  from { transform: scaleY(1); }
+  to { transform: scaleY(1.02); }
+}
+
+@keyframes lex-x-duerme {
+  from { transform: scaleY(1); }
+  to { transform: scaleY(1.035); }
+}
+
+@keyframes lex-x-sigue {
+  from { transform: translate(0, 1px); }
+  to { transform: translate(1px, -4px); }
+}
+
+/* Un parpadeo y, al final del ciclo, uno doble; cada cierre dura unos 100 ms. */
+@keyframes lex-x-parpadea {
+  0%, 42%, 46%, 88%, 92%, 96%, 100% { transform: translateY(var(--lex-parpado)); animation-timing-function: ease-in; }
+  44%, 90%, 94% { transform: translateY(0); animation-timing-function: ease-out; }
+}
+
+@keyframes lex-x-burbuja {
+  from { transform: scale(1); }
+  to { transform: scale(1.08) translateY(-2px); }
+}
+
+@keyframes lex-x-escudo {
+  0%, 55%, 100% { transform: scale(1) rotate(0deg); }
+  68% { transform: scale(1.12) rotate(-6deg); }
+  80% { transform: scale(.97) rotate(3deg); }
+  90% { transform: scale(1.03) rotate(-1deg); }
+}
+
+@keyframes lex-x-senala {
+  from { transform: rotate(-9deg); }
+  to { transform: rotate(7deg); }
+}
+
+@keyframes lex-x-tambalea {
+  from { transform: rotate(-7deg); }
+  to { transform: rotate(7deg); }
+}
+
+@keyframes lex-x-agita {
+  from { transform: rotate(-8deg); }
+  to { transform: rotate(6deg); }
+}
+
+@keyframes lex-x-alerta {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: .25; transform: scale(.85); }
+}
+
+@keyframes lex-x-zzz {
+  0% { opacity: 0; transform: translate(-4px, 6px) scale(.9); }
+  20%, 75% { opacity: 1; }
+  100% { opacity: 0; transform: translate(6px, -10px) scale(1.05); }
+}

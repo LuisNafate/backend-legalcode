@@ -78,7 +78,8 @@ button:focus-visible, input:focus-visible, a:focus-visible {
   font: 800 clamp(30px, 2.8vw, 36px)/1.02 "Bricolage Grotesque", sans-serif;
   letter-spacing: -.05em;
 }
-.auth-story img {
+.auth-story img,
+.auth-story .lex-figura {
   position: absolute;
   right: -3%;
   bottom: -18%;
@@ -315,7 +316,7 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 .continue-progress > div { grid-column: 1 / -1; height: 7px; overflow: hidden; border-radius: 99px; background: #cfe0d5; }
 .continue-progress i { display: block; height: 100%; border-radius: inherit; background: var(--green-700); }
 .lex-note { display: flex; align-items: end; overflow: hidden; border: 1px solid #e0e7e2; border-radius: 20px; background: #f8f8f5; }
-.lex-note img { width: 45%; max-height: 210px; object-fit: contain; object-position: bottom; }
+.lex-note img, .lex-note .lex-figura { width: 45%; max-height: 210px; object-fit: contain; object-position: bottom; }
 .lex-note div { padding: 20px 20px 24px 0; }
 .lex-note strong { font: 800 18px/1.2 "Bricolage Grotesque", sans-serif; }
 .lex-note p { margin: 8px 0 0; color: var(--muted); line-height: 1.45; }
@@ -355,7 +356,7 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 .course-path-progress i { display: block; height: 100%; background: var(--green-700); }
 .path-layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); align-items: start; gap: 34px; margin-top: 34px; }
 .glossary-callout { position: sticky; top: 20px; overflow: hidden; border-radius: 18px; background: #f1f6f2; }
-.glossary-callout img { display: block; width: 100%; height: 190px; object-fit: contain; object-position: bottom; }
+.glossary-callout img, .glossary-callout .lex-figura { display: block; width: 100%; height: 190px; object-fit: contain; object-position: bottom; }
 .glossary-callout div { padding: 22px; }
 .glossary-callout h2 { margin: 0 0 8px; font: 800 20px/1.1 "Bricolage Grotesque", sans-serif; }
 .glossary-callout p { margin: 0 0 16px; color: var(--muted); line-height: 1.45; }
@@ -384,7 +385,7 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 .glossary-list p { margin: 0; color: var(--muted); line-height: 1.5; }
 .glossary-list code { color: var(--green-700); font-size: 12px; }
 .lex-note--vertical { display: block; }
-.lex-note--vertical img { display: block; width: 100%; height: 210px; }
+.lex-note--vertical img, .lex-note--vertical .lex-figura { display: block; width: 100%; height: 210px; }
 .lex-note--vertical div { padding: 20px; }
 .empty-message { border: 1px dashed #bdcbc2; border-radius: 10px; padding: 16px; color: var(--muted); }
 
@@ -409,7 +410,7 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 .feedback-drawer { position: fixed; right: 0; bottom: 0; left: 0; display: grid; grid-template-columns: 90px minmax(0, 700px) auto; align-items: center; justify-content: center; gap: 24px; border-top: 1px solid; padding: 20px 28px; }
 .feedback-drawer--correct { border-color: #acd7bd; background: #e9f8ef; }
 .feedback-drawer--wrong { border-color: #f0b5a7; background: #fff0eb; }
-.feedback-drawer img { width: 90px; height: 90px; object-fit: contain; }
+.feedback-drawer img, .feedback-drawer .lex-figura { flex: none; width: 90px; height: 90px; object-fit: contain; }
 .feedback-drawer strong { font: 800 19px/1.1 "Bricolage Grotesque", sans-serif; }
 .feedback-drawer p { margin: 6px 0; line-height: 1.4; }
 .feedback-drawer code { font-size: 12px; }
@@ -420,7 +421,7 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 .result-copy > span { color: var(--green-700); font-weight: 800; }
 .result-copy h1 { max-width: 650px; margin: 12px 0; font: 800 36px/1.05 "Bricolage Grotesque", sans-serif; letter-spacing: -.04em; }
 .result-copy p { max-width: 590px; margin: 0; color: var(--muted); font-size: 17px; line-height: 1.5; }
-.result-page > img { width: 100%; max-height: 330px; object-fit: contain; object-position: bottom; }
+.result-page > img, .result-page > .lex-figura { width: 100%; max-height: 330px; object-fit: contain; object-position: bottom; }
 .result-strip { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid #dce8e0; background: white; }
 .result-strip div { display: grid; gap: 5px; padding: 20px 26px; }
 .result-strip div + div { border-left: 1px solid #e4eae6; }
@@ -468,7 +469,7 @@ button:focus-visible, input:focus-visible, a:focus-visible {
   .course-card__code { min-height: 100%; align-items: center; }
   .course-card h2, .course-card p { min-height: auto; }
   .glossary-callout { position: static; display: grid; grid-template-columns: 190px 1fr; }
-  .glossary-callout img { height: 100%; }
+  .glossary-callout img, .glossary-callout .lex-figura { height: 100%; }
   .result-page { grid-template-columns: 1fr 220px; }
 }
 
@@ -493,7 +494,7 @@ button:focus-visible, input:focus-visible, a:focus-visible {
   .course-path-header h1 { font-size: 28px; }
   .path-layout { gap: 22px; }
   .glossary-callout { display: flex; }
-  .glossary-callout img { width: 38%; height: 170px; }
+  .glossary-callout img, .glossary-callout .lex-figura { width: 38%; height: 170px; }
   .path-node { grid-template-columns: 44px 1fr; gap: 12px; padding: 16px; }
   .learning-path::before { left: 37px; }
   .path-node__number { width: 44px; height: 44px; }
@@ -507,12 +508,12 @@ button:focus-visible, input:focus-visible, a:focus-visible {
   .question-meta { font-size: 12px; }
   .exercise-submit { width: 100%; }
   .feedback-drawer { grid-template-columns: 62px 1fr; gap: 12px; padding: 16px; }
-  .feedback-drawer img { width: 62px; height: 62px; }
+  .feedback-drawer img, .feedback-drawer .lex-figura { width: 62px; height: 62px; }
   .feedback-drawer button { grid-column: 1 / -1; width: 100%; }
   .result-page { display: block; }
   .result-copy { padding: 34px 24px 0; }
   .result-copy h1 { font-size: 30px; }
-  .result-page > img { display: block; width: 70%; margin: auto; }
+  .result-page > img, .result-page > .lex-figura { display: block; width: 70%; margin: auto; }
   .result-strip { grid-template-columns: repeat(2, 1fr); }
   .result-strip div:nth-child(3) { border-left: 0; border-top: 1px solid #e4eae6; }
   .result-strip div:nth-child(4) { border-top: 1px solid #e4eae6; }

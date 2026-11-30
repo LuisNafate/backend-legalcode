@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { LearningAdapter, AttemptSnapshot, AnswerEvaluation } from '../domain/learning'
 import { ErrorBlock, LoadingBlock } from '../components/LearningShell'
 import { Brand } from '../components/Brand'
+import { LexExpresion } from '../components/LexExpresion'
 import { LexGuide } from '../components/LexGuide'
 
 interface ExercisePageProps {
@@ -142,7 +143,7 @@ export function ExercisePage({ adapter, coursePublicId, nodePublicId }: Exercise
       </main>
       {evaluation ? (
         <section className={`feedback-drawer feedback-drawer--${evaluation.correct ? 'correct' : 'wrong'}`} aria-live="assertive">
-          <img src="/brand/lex-transparent.png" alt={evaluation.correct ? 'Lex celebra el acierto' : 'Lex explica la corrección'} />
+          <LexExpresion expression={evaluation.correct ? 'COMPLIANT' : 'WARNING'} align="center" alt={evaluation.correct ? 'Lex celebra el acierto' : 'Lex explica la corrección'} />
           <div><strong>{evaluation.correct ? 'Correcto' : 'Revisemos este punto'}</strong><p>{evaluation.feedback}</p><code>{evaluation.legalReference}</code></div>
           <button type="button" onClick={continueFlow}>{evaluation.result ? 'Ver resultado' : 'Continuar'}</button>
         </section>

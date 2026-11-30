@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { AuthSession } from '../domain/auth'
 import type { CourseSummary, LearningAdapter } from '../domain/learning'
 import { ErrorBlock, LearningShell, LoadingBlock } from '../components/LearningShell'
+import { LexExpresion } from '../components/LexExpresion'
 import { LexGuide } from '../components/LexGuide'
 
 interface HomePageProps {
@@ -59,7 +60,7 @@ export function HomePage({ session, adapter, onLogout }: HomePageProps) {
                 <a className="primary-action button-link" href={`#/curso/${current?.publicId}`}>Continuar ruta</a>
               </section>
               <aside className="lex-note">
-                <img src="/brand/lex-transparent.png" alt="Lex, guía de LegalCode" />
+                <LexExpresion expression="GREETING" alt="Lex, guía de LegalCode" />
                 <div><strong>Antes de responder</strong><p>Abre el glosario del curso. Los términos aparecen con su referencia legal.</p></div>
               </aside>
             </div>

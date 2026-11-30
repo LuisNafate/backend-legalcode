@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { AuthSession } from '../domain/auth'
 import type { CourseDetail, LearningAdapter, LearningNode } from '../domain/learning'
 import { ErrorBlock, LearningShell, LoadingBlock } from '../components/LearningShell'
+import { LexExpresion } from '../components/LexExpresion'
 
 interface CoursePathPageProps {
   session: AuthSession
@@ -57,7 +58,7 @@ export function CoursePathPage({ session, adapter, coursePublicId, onLogout, cer
           </header>
           <div className="path-layout">
             <aside className="glossary-callout">
-              <img src="/brand/lex-transparent.png" alt="Lex consulta el glosario" />
+              <LexExpresion expression="THINKING" alt="Lex consulta el glosario" />
               <div><h2>Glosario previo</h2><p>Repasa los conceptos esenciales y su fundamento antes de iniciar.</p><a href={`#/curso/${course.publicId}/glosario`}>Abrir glosario</a></div>
             </aside>
             <section className="learning-path" aria-label="Niveles del curso">

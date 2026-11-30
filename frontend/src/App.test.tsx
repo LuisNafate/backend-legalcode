@@ -11,4 +11,5 @@ it('abre la portada pública y enlaza las rutas de acceso y registro', () => {
   expect(screen.getByRole('heading', { level: 1 }).textContent).toMatch(/Ética y ley/)
   expect(screen.getByRole('link', { name: 'Iniciar sesión' }).getAttribute('href')).toBe('#/acceso')
   expect(screen.getByRole('link', { name: 'Crear cuenta' }).getAttribute('href')).toBe('#/registro')
+  expect(screen.getByTestId('lex-animado').getAttribute('class')).toContain('landing__lex')
 })

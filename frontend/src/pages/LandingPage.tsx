@@ -1,4 +1,5 @@
 import { Brand } from '../components/Brand'
+import { LexAnimado } from '../components/LexAnimado'
 import './LandingPage.css'
 
 export function LandingPage() {
@@ -19,7 +20,7 @@ export function LandingPage() {
             <a href="#/acceso">Ya tengo una cuenta</a>
           </div>
         </section>
-        <img src="/brand/lex-transparent.png" alt="" width="440" height="440" />
+        <LexAnimado className="landing__lex" />
       </main>
     </div>
   )

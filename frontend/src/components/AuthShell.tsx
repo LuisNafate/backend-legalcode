@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Brand } from './Brand'
+import { LexExpresion } from './LexExpresion'
 
 interface AuthShellProps {
   children: ReactNode
@@ -17,7 +18,7 @@ export function AuthShell({ children, title, description }: AuthShellProps) {
           <p className="auth-story__statement">La ley también se aprende practicando.</p>
           <p>Casos breves, retroalimentación jurídica y una ruta clara para programar responsablemente.</p>
         </div>
-        <img src="/brand/lex-transparent.png" alt="Lex, dinosaurio verde con boina, lentes y portapapeles" />
+        <LexExpresion expression="GREETING" align="bottom-right" alt="Lex, dinosaurio verde con boina, lentes y portapapeles" />
       </aside>
       <main className="auth-main">
         <div className="auth-main__brand"><Brand /></div>

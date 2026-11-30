@@ -59,7 +59,7 @@
   padding-inline: 24px;
 }
 
-.landing__main img {
+.landing__lex {
   width: min(100%, 440px);
   height: auto;
   justify-self: center;
@@ -67,5 +67,5 @@
 
 @media (max-width: 730px) {
   .landing__main { grid-template-columns: 1fr; }
-  .landing__main img { max-width: 320px; }
+  .landing__lex { max-width: 320px; }
 }

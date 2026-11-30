@@ -1,0 +1,86 @@
+.lex-animado {
+  display: block;
+  overflow: visible;
+}
+
+.lex-animado g,
+.lex-animado image {
+  transform-box: view-box;
+}
+
+/* Puntos de giro, en coordenadas del dibujo original (1149 × 1368). */
+.lex-animado__flota,
+.lex-animado__balanceo,
+.lex-animado__respira { transform-origin: 574px 1100px; }
+.lex-animado__portapapeles-flota,
+.lex-animado__portapapeles { transform-origin: 215px 880px; }
+.lex-animado__mano-flota,
+.lex-animado__mano { transform-origin: 905px 866px; }
+
+/* Sin animación, el párpado queda fuera del ojo: Lex se ve igual que el PNG original. */
+.lex-animado__parpado { transform: translateY(-180px); }
+
+/* Curva senoidal: el movimiento acelera y frena sin cortes. Las capas que siguen al cuerpo
+   comparten su ciclo de 3.6 s, desfasado unas décimas, para que parezcan arrastradas por él. */
+@media (prefers-reduced-motion: no-preference) {
+  .lex-animado {
+    --lex-suave: cubic-bezier(.37, 0, .63, 1);
+  }
+
+  .lex-animado__flota { animation: lex-flota 1.8s var(--lex-suave) infinite alternate; }
+  .lex-animado__balanceo { animation: lex-balanceo 2.8s var(--lex-suave) -1.4s infinite alternate; }
+  .lex-animado__respira { animation: lex-respira 1.6s var(--lex-suave) infinite alternate; }
+  .lex-animado__parpado { animation: lex-parpadea 5s linear .6s infinite; }
+  .lex-animado__portapapeles-flota { animation: lex-sigue-izq 1.8s var(--lex-suave) -3.3s infinite alternate; }
+  .lex-animado__portapapeles { animation: lex-portapapeles 2.4s var(--lex-suave) -.6s infinite alternate; }
+  .lex-animado__mano-flota { animation: lex-sigue-der 1.8s var(--lex-suave) -3.35s infinite alternate; }
+  .lex-animado__mano { animation: lex-saluda 4.5s var(--lex-suave) .3s infinite; }
+}
+
+@keyframes lex-flota {
+  from { transform: translateY(0); }
+  to { transform: translateY(-30px); }
+}
+
+@keyframes lex-balanceo {
+  from { transform: rotate(-1.2deg); }
+  to { transform: rotate(1.2deg); }
+}
+
+@keyframes lex-respira {
+  from { transform: scaleY(1); }
+  to { transform: scaleY(1.02); }
+}
+
+@keyframes lex-sigue-izq {
+  from { transform: translate(0, 4px); }
+  to { transform: translate(-3px, -10px); }
+}
+
+@keyframes lex-sigue-der {
+  from { transform: translate(0, 4px); }
+  to { transform: translate(5px, -14px); }
+}
+
+@keyframes lex-portapapeles {
+  from { transform: rotate(-3deg); }
+  to { transform: rotate(2.5deg); }
+}
+
+/* Un parpadeo y, al final del ciclo, uno doble; cada cierre dura unos 100 ms. */
+@keyframes lex-parpadea {
+  0%, 42%, 46%, 88%, 92%, 96%, 100% { transform: translateY(-180px); animation-timing-function: ease-in; }
+  44%, 90%, 94% { transform: translateY(0); animation-timing-function: ease-out; }
+}
+
+/* Saludo amplio y, después, la mano se mece suave hasta el siguiente. */
+@keyframes lex-saluda {
+  0%, 100% { transform: rotate(0deg); }
+  7% { transform: rotate(-22deg); }
+  14% { transform: rotate(14deg); }
+  21% { transform: rotate(-18deg); }
+  28% { transform: rotate(10deg); }
+  36% { transform: rotate(-4deg); }
+  55% { transform: rotate(5deg); }
+  78% { transform: rotate(-4deg); }
+}

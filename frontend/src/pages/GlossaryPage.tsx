@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import type { AuthSession } from '../domain/auth'
 import type { CourseDetail, GlossaryEntry, LearningAdapter } from '../domain/learning'
 import { ErrorBlock, LearningShell, LoadingBlock } from '../components/LearningShell'
+import { LexExpresion } from '../components/LexExpresion'
 import { LexGuide } from '../components/LexGuide'
 
 interface GlossaryPageProps {
@@ -55,7 +56,7 @@ export function GlossaryPage({ session, adapter, coursePublicId, onLogout }: Glo
             </div>
             {import.meta.env.VITE_LEGALCODE_IDENTITY === 'http'
               ? <LexGuide context="GLOSSARY" coursePublicId={coursePublicId} />
-              : <aside className="lex-note lex-note--vertical"><img src="/brand/lex-transparent.png" alt="Lex presenta una recomendación" /><div><strong>Consejo de Lex</strong><p>No memorices solo la palabra: úsala para decidir qué debe hacer una interfaz.</p></div></aside>}
+              : <aside className="lex-note lex-note--vertical"><LexExpresion expression="THINKING" alt="Lex presenta una recomendación" /><div><strong>Consejo de Lex</strong><p>No memorices solo la palabra: úsala para decidir qué debe hacer una interfaz.</p></div></aside>}
           </div>
         )}
       </section>
