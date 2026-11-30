@@ -57,6 +57,7 @@ class ResendEmailProvider:
             headers={
                 "Authorization": f"Bearer {settings.RESEND_API_KEY}",
                 "Content-Type": "application/json",
+                "User-Agent": "LegalCode/1.0",
                 "Idempotency-Key": idempotency_key,
             },
         )
