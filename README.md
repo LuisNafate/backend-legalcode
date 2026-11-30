@@ -192,7 +192,9 @@ con la URL HTTPS exacta del servicio y registra esa misma URL, seguida de
 
 Aplica las migraciones SQL de `database/postgres/migrations/draft` en orden y
 ejecuta el instalador de validadores de MongoDB antes de arrancar. Carga los
-documentos legales vigentes y fuentes, cursos y plantillas aprobados. El
+documentos legales vigentes y fuentes, cursos y plantillas aprobados. Las
+fuentes legales se cargan con `python src/manage.py load_legal_sources`
+([instrucciones y plantilla](docs/legal-sources.md)). El
 arranque de la imagen aplica la migración de sesiones de Django.
 
 Usa un bucket privado compatible con S3. Configura `LEGALCODE_OBJECT_BUCKET`,

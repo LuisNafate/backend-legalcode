@@ -1,0 +1,29 @@
+[
+  {
+    "legalCode": "LFDA",
+    "article": "<Artículo y fracción, por ejemplo: Artículo 13>",
+    "didacticSummary": "<Resumen didáctico aprobado, en lenguaje claro>",
+    "officialExcerpt": "<Extracto textual del artículo, hasta 1000 caracteres (opcional)>",
+    "officialUrl": "<URL oficial consultada, por ejemplo la del DOF o la Cámara de Diputados>",
+    "retrievedAt": "<Fecha de consulta AAAA-MM-DD>",
+    "effectiveFrom": "<Fecha de vigencia de esta redacción AAAA-MM-DD>"
+  },
+  {
+    "legalCode": "LFPDPPP",
+    "article": "<Artículo>",
+    "didacticSummary": "<Resumen didáctico aprobado>",
+    "officialExcerpt": "<Extracto textual (opcional)>",
+    "officialUrl": "<URL oficial consultada>",
+    "retrievedAt": "<AAAA-MM-DD>",
+    "effectiveFrom": "<AAAA-MM-DD>"
+  },
+  {
+    "legalCode": "LFEA",
+    "article": "<Artículo>",
+    "didacticSummary": "<Resumen didáctico aprobado>",
+    "officialExcerpt": "<Extracto textual (opcional)>",
+    "officialUrl": "<URL oficial consultada>",
+    "retrievedAt": "<AAAA-MM-DD>",
+    "effectiveFrom": "<AAAA-MM-DD>"
+  }
+]
