@@ -1,5 +1,6 @@
 import json
-from urllib.error import URLError
+import logging
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
@@ -25,6 +26,7 @@ def _verification_body(email, account_uuid, event_uuid):
 class ConsoleEmailProvider:
     def send_email_verification(self, *, email, account_uuid, event_uuid, idempotency_key):
         if not settings.DEBUG:
+            logging.getLogger(__name__).warning("Correo: Proveedor de consola deshabilitado en producción.")
             raise EmailProviderError("El proveedor de consola solo está disponible en desarrollo.")
         EmailMessage(
             subject="Verifica tu correo en LegalCode",
@@ -38,6 +40,7 @@ class ConsoleEmailProvider:
 class ResendEmailProvider:
     def send_email_verification(self, *, email, account_uuid, event_uuid, idempotency_key):
         if not settings.RESEND_API_KEY or not settings.RESEND_FROM_EMAIL:
+            logging.getLogger(__name__).warning("Correo: Falta RESEND_API_KEY o RESEND_FROM_EMAIL.")
             raise EmailProviderError("Falta configurar el envío de correo.")
         payload = json.dumps(
             {
@@ -61,5 +64,10 @@ class ResendEmailProvider:
             with urlopen(request, timeout=10) as response:
                 if not 200 <= response.status < 300:
                     raise EmailProviderError("No fue posible enviar el correo.")
-        except (URLError, TimeoutError):
+        except HTTPError as exc:
+            logging.getLogger(__name__).warning("Resend: HTTP %d", exc.code)
+            raise EmailProviderError("Resend rechazó el envío.") from None
+        except (URLError, TimeoutError) as exc:
+            reason = getattr(exc, "reason", exc)
+            logging.getLogger(__name__).warning("Resend: conexión fallida (%s)", type(reason).__name__)
             raise EmailProviderError("No fue posible enviar el correo.") from None
