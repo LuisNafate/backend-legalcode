@@ -13,6 +13,7 @@ import {
 } from '../domain/privacyNoticeText'
 import { createRegistrationAttemptTracker } from '../domain/registrationAttempt'
 import { AuthShell } from '../components/AuthShell'
+import { PasswordField } from '../components/PasswordField'
 
 interface RegisterPageProps {
   adapter: RegistrationAdapter
@@ -217,21 +218,16 @@ export function RegisterPage({ adapter, google }: RegisterPageProps) {
             onChange={(event) => setForm({ ...form, email: event.target.value })}
           />
         </label>
-        {!google && <label>
-          Contraseña
-          <input
-            aria-describedby="password-help"
-            autoComplete="new-password"
-            name="password"
-            type="password"
-            minLength={12}
-            maxLength={128}
-            required
-            value={form.password}
-            onChange={(event) => setForm({ ...form, password: event.target.value })}
-          />
-          <span className="field-help" id="password-help">Usa al menos 12 caracteres.</span>
-        </label>}
+        {!google && <PasswordField
+          help="Usa al menos 12 caracteres."
+          autoComplete="new-password"
+          name="password"
+          minLength={12}
+          maxLength={128}
+          required
+          value={form.password}
+          onChange={(event) => setForm({ ...form, password: event.target.value })}
+        />}
 
         <fieldset>
           <legend>Confirmaciones necesarias</legend>

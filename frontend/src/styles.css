@@ -114,6 +114,27 @@ button:focus-visible, input:focus-visible, a:focus-visible {
   color: var(--ink);
 }
 .auth-form input:hover { border-color: #8eaa99; }
+.password-field { display: grid; gap: 8px; }
+.password-field label { font-weight: 700; }
+.password-field__control { position: relative; }
+.auth-form .password-field__control input { padding-right: 56px; }
+.password-field__control button {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--green-700);
+  cursor: pointer;
+}
+.password-field__control button:hover { background: var(--green-50); color: var(--green-900); }
+/* Edge agrega su propio botón para ver la contraseña; se oculta para no mostrar dos. */
+.password-field__control input::-ms-reveal { display: none; }
 .field-help, .fieldset-note { color: var(--muted); font-size: 14px; font-weight: 500; }
 .auth-form fieldset { display: grid; gap: 13px; margin: 4px 0 0; border: 0; padding: 20px; background: var(--green-50); border-radius: 16px; }
 .auth-form fieldset legend { float: left; width: 100%; margin-bottom: 2px; font: 800 18px/1.2 "Bricolage Grotesque", sans-serif; }
