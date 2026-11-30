@@ -86,3 +86,30 @@ class ResendEmailProvider:
             reason = getattr(exc, "reason", exc)
             logging.getLogger(__name__).warning("Resend: conexión fallida (%s)", type(reason).__name__)
             raise EmailProviderError("No fue posible enviar el correo.") from None
+
+class BrevoEmailProvider:
+    def send_email_verification(self, *, email, account_uuid, event_uuid, idempotency_key):
+        if not settings.BREVO_API_KEY or not settings.BREVO_FROM_EMAIL:
+            raise EmailProviderError("Falta configurar el remitente o la clave de Brevo.")
+        payload = {
+            "sender": {"name": "LegalCode", "email": settings.BREVO_FROM_EMAIL},
+            "to": [{"email": email}],
+            "subject": "Verifica tu correo en LegalCode",
+            "textContent": _verification_body(email, account_uuid, event_uuid),
+            "headers": {"idempotencyKey": str(event_uuid)},
+        }
+        request = Request(
+            "https://api.brevo.com/v3/smtp/email",
+            data=json.dumps(payload).encode(),
+            headers={"api-key": settings.BREVO_API_KEY, "Content-Type": "application/json",
+                     "Accept": "application/json", "User-Agent": "LegalCode/1.0"},
+        )
+        try:
+            with urlopen(request, timeout=10) as response:
+                if response.status != 201:
+                    raise EmailProviderError("Respuesta inesperada de Brevo.")
+        except HTTPError as exc:
+            logging.getLogger(__name__).warning("Brevo: HTTP %d", exc.code)
+            raise EmailProviderError("Brevo rechazo el envio.") from None
+        except (URLError, TimeoutError):
+            raise EmailProviderError("No fue posible conectar con Brevo.") from None
