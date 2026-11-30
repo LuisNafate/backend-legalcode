@@ -1,5 +1,6 @@
 import json
 import logging
+from html import escape
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
@@ -14,13 +15,55 @@ class EmailProviderError(Exception):
     pass
 
 
-def _verification_body(email, account_uuid, event_uuid):
+def _verification_url(email, account_uuid, event_uuid):
     token = issue_verification_token(email=email, account_uuid=account_uuid, event_uuid=event_uuid)
     query = urlencode({"token": token})
     origin = settings.LEGALCODE_FRONTEND_ORIGIN.rstrip("/")
-    return (
-        f"Abre este enlace para verificar tu cuenta de LegalCode:\n\n{origin}/#/verificar?{query}"
-    )
+    return f"{origin}/#/verificar?{query}"
+
+
+def _verification_body(email, account_uuid, event_uuid):
+    url = _verification_url(email, account_uuid, event_uuid)
+    return f"Abre este enlace para verificar tu cuenta de LegalCode:\n\n{url}"
+
+
+def _verification_html(url):
+    return f"""<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verifica tu correo en LegalCode</title>
+</head>
+<body style="margin:0;background:#f6f8ee;color:#142b23;font-family:Arial,sans-serif">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0"
+         style="background:#f6f8ee">
+    <tr><td align="center" style="padding:24px 12px">
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0"
+             style="max-width:520px;background:#fffef9;border:1px solid #d5e4da">
+        <tr><td style="padding:20px 24px;background:#142b23;color:#fffef9;
+                       font-size:22px;font-weight:bold">LegalCode</td></tr>
+        <tr><td style="padding:28px 24px;font-size:16px;line-height:1.5">
+          <h1 style="margin:0;font-size:26px;line-height:1.2">Verifica tu correo</h1>
+          <p style="margin:16px 0 24px">
+            Confirma tu dirección de correo para activar tu cuenta en LegalCode.
+          </p>
+          <table role="presentation" cellspacing="0" cellpadding="0">
+            <tr><td bgcolor="#245a42" style="border-radius:8px">
+              <a href="{escape(url, quote=True)}"
+                 style="display:inline-block;padding:14px 22px;color:#ffffff;
+                        font-weight:bold;text-decoration:none">Verificar mi correo</a>
+            </td></tr>
+          </table>
+          <p style="margin:24px 0 0;font-size:14px;color:#40564b">
+            Si no creaste una cuenta en LegalCode, puedes ignorar este correo.
+          </p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>"""
 
 
 class ConsoleEmailProvider:
@@ -91,11 +134,13 @@ class BrevoEmailProvider:
     def send_email_verification(self, *, email, account_uuid, event_uuid, idempotency_key):
         if not settings.BREVO_API_KEY or not settings.BREVO_FROM_EMAIL:
             raise EmailProviderError("Falta configurar el remitente o la clave de Brevo.")
+        url = _verification_url(email, account_uuid, event_uuid)
         payload = {
             "sender": {"name": "LegalCode", "email": settings.BREVO_FROM_EMAIL},
             "to": [{"email": email}],
             "subject": "Verifica tu correo en LegalCode",
-            "textContent": _verification_body(email, account_uuid, event_uuid),
+            "textContent": f"Abre este enlace para verificar tu cuenta de LegalCode:\n\n{url}",
+            "htmlContent": _verification_html(url),
             "headers": {"idempotencyKey": str(event_uuid)},
         }
         request = Request(
