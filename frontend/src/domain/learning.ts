@@ -143,6 +143,12 @@ export interface LearningAdapter {
   getCertificate(coursePublicId: string, holderName: string, versionId?: string): Promise<CertificateView | null>
 }
 
+export function courseStateLabel(course: CourseSummary) {
+  if (course.progressState === 'MASTERED') return 'Maestría acreditada'
+  if (course.progressState === 'IN_PROGRESS') return `${course.completedLevels} de ${course.totalLevels} niveles`
+  return 'Listo para comenzar'
+}
+
 export function starsForErrors(errors: number): 0 | 3 | 4 | 5 {
   if (errors === 0) return 5
   if (errors === 1) return 4

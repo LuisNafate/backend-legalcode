@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { AuthSession } from '../domain/auth'
-import type { CourseSummary, LearningAdapter } from '../domain/learning'
+import { courseStateLabel, type CourseSummary, type LearningAdapter } from '../domain/learning'
 import { ErrorBlock, LearningShell, LoadingBlock } from '../components/LearningShell'
 
 interface CourseCatalogPageProps {
@@ -8,12 +8,6 @@ interface CourseCatalogPageProps {
   adapter: LearningAdapter
   onLogout: () => Promise<void>
   simulated?: boolean
-}
-
-const stateLabel = (course: CourseSummary) => {
-  if (course.progressState === 'MASTERED') return 'Maestría acreditada'
-  if (course.progressState === 'IN_PROGRESS') return `${course.completedLevels} de ${course.totalLevels} niveles`
-  return 'Listo para comenzar'
 }
 
 export function CourseCatalogPage({ session, adapter, onLogout, simulated = true }: CourseCatalogPageProps) {
@@ -44,7 +38,7 @@ export function CourseCatalogPage({ session, adapter, onLogout, simulated = true
               <article className={`course-card course-card--${course.accent}`} key={course.publicId}>
                 <div className="course-card__code" aria-hidden="true">{course.legalCode}</div>
                 <div className="course-card__body">
-                  <div className="course-card__meta"><span>{stateLabel(course)}</span><small>Versión {course.activeVersion.versionNumber}</small></div>
+                  <div className="course-card__meta"><span>{courseStateLabel(course)}</span><small>Versión {course.activeVersion.versionNumber}</small></div>
                   <h2>{course.title}</h2>
                   <p>{course.description}</p>
                   <div className="course-card__progress">

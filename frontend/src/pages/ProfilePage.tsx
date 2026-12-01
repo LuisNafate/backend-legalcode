@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { LearningShell, LoadingBlock } from '../components/LearningShell'
 import type { AuthSession } from '../domain/auth'
 
-type Profile = {
+export type Profile = {
   levels: { course: string; version: number; publicId: string; title: string; stars: number }[]
   masteries: { course: string; version: number; publicId: string }[]
   achievements: { code: string; name: string; description: string }[]
