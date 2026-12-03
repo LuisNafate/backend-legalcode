@@ -11,6 +11,7 @@ from django.core.files.base import ContentFile
 from django.core.files.storage import storages
 from django.db import connection, transaction
 from django.http import FileResponse
+from django.shortcuts import render
 from django.urls import reverse
 from django.utils import timezone
 from drf_spectacular.types import OpenApiTypes
@@ -90,6 +91,45 @@ def verification_qr(identifier):
     drawing.add(QrCodeWidget(verification_url(identifier), barWidth=size, barHeight=size))
     svg = renderSVG.drawToString(drawing)
     return "data:image/svg+xml;base64," + b64encode(svg.encode("utf-8")).decode("ascii")
+
+
+MONTHS = (
+    "enero", "febrero", "marzo", "abril", "mayo", "junio",
+    "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre",
+)
+VERIFICATION_STATES = {
+    "VALID": {
+        "tone": "valid",
+        "title": "Constancia válida",
+        "detail": "Esta constancia fue emitida por LegalCode.",
+    },
+    "REPLACED": {
+        "tone": "replaced",
+        "title": "Constancia reemplazada",
+        "detail": "LegalCode emitió una constancia nueva para este curso. "
+                  "Pide a la persona titular la constancia vigente.",
+    },
+    "UNAVAILABLE": {
+        "tone": "unavailable",
+        "title": "Constancia no disponible",
+        "detail": "LegalCode retiró los datos de esta constancia.",
+    },
+}
+MISSING_STATE = {
+    "tone": "unavailable",
+    "title": "No encontramos esta constancia",
+    "detail": "El enlace no corresponde a ninguna constancia emitida por LegalCode.",
+}
+VERIFICATION_TEMPLATE = "core/certificate_verification.html"
+
+
+def issued_on(value):
+    local = value.astimezone(ZoneInfo("America/Mexico_City"))
+    return f"{local.day} de {MONTHS[local.month - 1]} de {local.year}"
+
+
+def wants_html(request):
+    return "text/html" in request.headers.get("Accept", "")
 
 
 def issue_certificate(owner, version_uuid):
@@ -297,8 +337,23 @@ class CertificateVerificationView(APIView):
         with connection.cursor() as cursor:
             cursor.execute(certificate_query() + " WHERE certificate.id=%s", [certificate_uuid])
             certificate = cursor.fetchone()
+        browser = wants_html(request)
         if certificate is None:
+            if browser:
+                return render(request, VERIFICATION_TEMPLATE, {"state": MISSING_STATE}, status=404)
             raise NotFound()
+        if browser:
+            return render(
+                request,
+                VERIFICATION_TEMPLATE,
+                {
+                    "state": VERIFICATION_STATES.get(certificate[2], MISSING_STATE),
+                    "folio": certificate[1],
+                    "course_title": certificate[4],
+                    "version_no": certificate[7],
+                    "issued_on": issued_on(certificate[8]),
+                },
+            )
         return Response(
             {
                 "folio": certificate[1],
