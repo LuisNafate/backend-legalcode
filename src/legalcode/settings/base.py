@@ -4,6 +4,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 SRC_DIR = Path(__file__).resolve().parents[2]
+PASSWORD_RESET_TIMEOUT = 30 * 60
 BACKEND_DIR = SRC_DIR.parent
 load_dotenv(BACKEND_DIR / ".env")
 

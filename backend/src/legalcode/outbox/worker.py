@@ -1,4 +1,10 @@
 from dataclasses import dataclass
+from urllib.parse import urlencode
+
+from django.contrib.auth.tokens import default_token_generator
+from legalcode.accounts.models import UserAccount
+from legalcode.identity.recovery import RESET_EVENT, account_stamp
+from .providers import BrevoEmailProvider
 
 from django.conf import settings
 from django.db import connection, transaction
@@ -23,10 +29,10 @@ class ClaimedEvent:
     created_at: object
 
 
-def _claim_event():
+def _claim_event(event_type=VERIFICATION_EVENT_TYPE):
     with transaction.atomic():
         with connection.cursor() as cursor:
-            cursor.execute("SELECT * FROM claim_outbox_event(%s)", [VERIFICATION_EVENT_TYPE])
+            cursor.execute("SELECT * FROM claim_outbox_event(%s)", [event_type])
             row = cursor.fetchone()
             if row is None:
                 return None
@@ -69,7 +75,10 @@ def build_email_provider():
 def process_one(provider=None):
     event = _claim_event()
     if event is None:
-        return "idle"
+        event = _claim_event(RESET_EVENT)
+        if event is None:
+            return "idle"
+        return process_reset(event)
     if event.created_at + VERIFICATION_LIFETIME <= timezone.now():
         _finish_event(event, True)
         return "discarded"
@@ -94,5 +103,24 @@ def process_one(provider=None):
         _finish_event(event, False, "PROVIDER_UNAVAILABLE")
         raise
 
+    _finish_event(event, True)
+    return "sent"
+
+def process_reset(event):
+    account = UserAccount.objects.filter(public_uuid=event.aggregate_uuid, status="ACTIVE").first()
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT payload->>'stamp' FROM outbox_event WHERE event_uuid=%s", [event.event_uuid])
+        stamp = cursor.fetchone()[0]
+    if (not account or not account.has_usable_password() or stamp != account_stamp(account)
+            or (timezone.now() - event.created_at).total_seconds() >= settings.PASSWORD_RESET_TIMEOUT):
+        _finish_event(event, True)
+        return "discarded"
+    query = urlencode({"account": account.public_uuid, "token": default_token_generator.make_token(account)})
+    url = settings.LEGALCODE_FRONTEND_ORIGIN.rstrip("/") + "/#/restablecer?" + query
+    try:
+        BrevoEmailProvider().send_password_reset(account.email, event.event_uuid, url)
+    except EmailProviderError:
+        _finish_event(event, False, "PROVIDER_UNAVAILABLE")
+        return "retry"
     _finish_event(event, True)
     return "sent"

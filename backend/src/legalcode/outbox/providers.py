@@ -132,16 +132,25 @@ class ResendEmailProvider:
 
 class BrevoEmailProvider:
     def send_email_verification(self, *, email, account_uuid, event_uuid, idempotency_key):
+        url = _verification_url(email, account_uuid, event_uuid)
+        self._send(email, event_uuid, "Verifica tu correo en LegalCode",
+                   f"Abre este enlace para verificar tu cuenta de LegalCode:\n\n{url}", _verification_html(url))
+
+    def send_password_reset(self, email, event_uuid, url):
+        subject = "Restablece tu contraseña de LegalCode"
+        body = "Usa este enlace en los próximos 30 minutos para elegir una nueva contraseña."
+        footer = "Si no solicitaste el cambio, puedes ignorar este correo."
+        html = (f'<h1>LegalCode</h1><p>{body}</p><p><a href="{escape(url, quote=True)}">'
+                f'Restablecer contraseña</a></p><p>{footer}</p>')
+        self._send(email, event_uuid, subject, f"{body}\n\n{url}\n\n{footer}", html)
+
+    def _send(self, email, event_uuid, subject, text, html):
         if not settings.BREVO_API_KEY or not settings.BREVO_FROM_EMAIL:
             raise EmailProviderError("Falta configurar el remitente o la clave de Brevo.")
-        url = _verification_url(email, account_uuid, event_uuid)
         payload = {
             "sender": {"name": "LegalCode", "email": settings.BREVO_FROM_EMAIL},
-            "to": [{"email": email}],
-            "subject": "Verifica tu correo en LegalCode",
-            "textContent": f"Abre este enlace para verificar tu cuenta de LegalCode:\n\n{url}",
-            "htmlContent": _verification_html(url),
-            "headers": {"idempotencyKey": str(event_uuid)},
+            "to": [{"email": email}], "subject": subject, "textContent": text,
+            "htmlContent": html, "headers": {"idempotencyKey": str(event_uuid)},
         }
         request = Request(
             "https://api.brevo.com/v3/smtp/email",
