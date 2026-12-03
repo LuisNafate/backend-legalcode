@@ -1,6 +1,7 @@
 #!/bin/sh
 set -eu
 
+python src/manage.py migrate core --noinput
 python src/manage.py migrate sessions --noinput
 
 case "${EMAIL_VERIFICATION_PROVIDER:-}" in

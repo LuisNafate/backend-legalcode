@@ -28,10 +28,12 @@ from rest_framework.views import APIView
 from legalcode.identity.sessions import LegalCodeSessionAuthentication
 
 SALT = "legalcode.certificate.pdf.v1"
-CERTIFICATE = """
+def certificate_query(*, include_pdf=False):
+    pdf_column = ", file.certificate_pdf_bytes" if include_pdf else ""
+    return f"""
 SELECT certificate.id, certificate.folio, certificate.status, certificate.holder_name,
        certificate.course_title, course.code, version.public_uuid, certificate.version_no,
-       certificate.issued_at, file.storage_key, file.sha256
+       certificate.issued_at, file.storage_key, file.sha256{pdf_column}
 FROM certificate JOIN course_version AS version ON version.id = certificate.course_version_id
 JOIN course ON course.id = version.course_id
 LEFT JOIN generated_document AS file
@@ -76,6 +78,11 @@ def certificate_pdf(*, holder, title, version, folio, issued_at, verification_ur
     return stream.getvalue()
 
 
+def verification_url(identifier):
+    origin = settings.LEGALCODE_FRONTEND_ORIGIN.rstrip("/")
+    return origin + reverse("certificate-verification", args=[identifier])
+
+
 def issue_certificate(owner, version_uuid):
     with transaction.atomic(), connection.cursor() as cursor:
         cursor.execute(
@@ -85,7 +92,7 @@ def issue_certificate(owner, version_uuid):
         if account is None:
             return None
         cursor.execute(
-            CERTIFICATE + " WHERE certificate.user_id=%s AND version.public_uuid=%s "
+            certificate_query() + " WHERE certificate.user_id=%s AND version.public_uuid=%s "
             "ORDER BY (certificate.status='VALID') DESC, certificate.issued_at DESC LIMIT 1",
             [owner, version_uuid],
         )
@@ -115,25 +122,27 @@ def issue_certificate(owner, version_uuid):
         local_issued = issued.astimezone(ZoneInfo("America/Mexico_City"))
         cursor.execute("SELECT nextval('certificate_folio_seq')")
         folio = f"LC-{local_issued.year}-{cursor.fetchone()[0]:06d}"
-        public_origin = settings.LEGALCODE_FRONTEND_ORIGIN.rstrip("/")
-        verification = public_origin + reverse("certificate-verification", args=[identifier])
         document = certificate_pdf(
             holder=account[0],
             title=title,
             version=version,
             folio=folio,
             issued_at=local_issued,
-            verification_url=verification,
+            verification_url=verification_url(identifier),
         )
         checksum = hashlib.sha256(document).hexdigest()
-        path = storages["private"].save(f"certificates/{identifier}.pdf", ContentFile(document))
+        path = f"certificates/{identifier}.pdf"
+        pdf_bytes = document
+        if settings.STORAGES["private"]["BACKEND"] != "django.core.files.storage.FileSystemStorage":
+            path = storages["private"].save(path, ContentFile(document))
+            pdf_bytes = None
         cursor.execute(
             """
             INSERT INTO generated_document(public_uuid,kind,storage_key,sha256,mime_type,
-                                           owner_user_id)
-            VALUES(%s,'CERTIFICATE',%s,%s,'application/pdf',%s) RETURNING id
+                                           owner_user_id,certificate_pdf_bytes)
+            VALUES(%s,'CERTIFICATE',%s,%s,'application/pdf',%s,%s) RETURNING id
             """,
-            [uuid4(), path, checksum, owner],
+            [uuid4(), path, checksum, owner, pdf_bytes],
         )
         (file_id,) = cursor.fetchone()
         cursor.execute(
@@ -157,7 +166,7 @@ def issue_certificate(owner, version_uuid):
                 file_id,
             ],
         )
-        cursor.execute(CERTIFICATE + " WHERE certificate.id=%s", [identifier])
+        cursor.execute(certificate_query() + " WHERE certificate.id=%s", [identifier])
         return cursor.fetchone()
 
 
@@ -223,20 +232,43 @@ class CertificatePdfView(APIView):
             raise NotFound()
         with connection.cursor() as cursor:
             cursor.execute(
-                CERTIFICATE + " WHERE certificate.id=%s AND certificate.user_id=%s "
+                certificate_query(include_pdf=True)
+                + " WHERE certificate.id=%s AND certificate.user_id=%s "
                 "AND certificate.status='VALID' ",
                 [certificate_uuid, request.user.pk],
             )
             certificate = cursor.fetchone()
         if certificate is None or certificate[9] is None:
             raise NotFound()
-        try:
-            with storages["private"].open(certificate[9], "rb") as stored:
-                document = stored.read()
-        except OSError:
-            return Response({"detail": "La constancia no está disponible."}, status=503)
+        if certificate[11] is not None:
+            document = bytes(certificate[11])
+        else:
+            try:
+                with storages["private"].open(certificate[9], "rb") as stored:
+                    document = stored.read()
+            except FileNotFoundError:
+                document = certificate_pdf(
+                    holder=certificate[3],
+                    title=certificate[4],
+                    version=certificate[7],
+                    folio=certificate[1],
+                    issued_at=certificate[8].astimezone(ZoneInfo("America/Mexico_City")),
+                    verification_url=verification_url(certificate[0]),
+                )
+            except OSError:
+                return Response({"detail": "La constancia no est\u00e1 disponible."}, status=503)
         if hashlib.sha256(document).hexdigest() != certificate[10]:
             return Response({"detail": "La constancia no está disponible."}, status=503)
+        if certificate[11] is None and settings.STORAGES["private"]["BACKEND"] == (
+            "django.core.files.storage.FileSystemStorage"
+        ):
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    "UPDATE generated_document SET certificate_pdf_bytes=%s "
+                    "WHERE storage_key=%s AND owner_user_id=%s AND deleted_at IS NULL "
+                    "AND certificate_pdf_bytes IS NULL AND sha256=%s",
+                    [document, certificate[9], request.user.pk, certificate[10]],
+                )
         return FileResponse(
             BytesIO(document),
             content_type="application/pdf",
@@ -253,7 +285,7 @@ class CertificateVerificationView(APIView):
     @extend_schema(responses={200: OpenApiTypes.OBJECT, 404: None})
     def get(self, request, certificate_uuid):
         with connection.cursor() as cursor:
-            cursor.execute(CERTIFICATE + " WHERE certificate.id=%s", [certificate_uuid])
+            cursor.execute(certificate_query() + " WHERE certificate.id=%s", [certificate_uuid])
             certificate = cursor.fetchone()
         if certificate is None:
             raise NotFound()
