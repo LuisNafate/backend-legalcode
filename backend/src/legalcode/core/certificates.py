@@ -1,4 +1,5 @@
 import hashlib
+from base64 import b64encode
 from io import BytesIO
 from urllib.parse import urlencode
 from uuid import uuid4
@@ -14,7 +15,7 @@ from django.urls import reverse
 from django.utils import timezone
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
-from reportlab.graphics import renderPDF
+from reportlab.graphics import renderPDF, renderSVG
 from reportlab.graphics.barcode.qr import QrCodeWidget
 from reportlab.graphics.shapes import Drawing
 from reportlab.lib.colors import HexColor
@@ -81,6 +82,14 @@ def certificate_pdf(*, holder, title, version, folio, issued_at, verification_ur
 def verification_url(identifier):
     origin = settings.LEGALCODE_FRONTEND_ORIGIN.rstrip("/")
     return origin + reverse("certificate-verification", args=[identifier])
+
+
+def verification_qr(identifier):
+    size = 128
+    drawing = Drawing(size, size)
+    drawing.add(QrCodeWidget(verification_url(identifier), barWidth=size, barHeight=size))
+    svg = renderSVG.drawToString(drawing)
+    return "data:image/svg+xml;base64," + b64encode(svg.encode("utf-8")).decode("ascii")
 
 
 def issue_certificate(owner, version_uuid):
@@ -208,6 +217,7 @@ class CertificateIssueView(APIView):
                 "courseVersionNumber": number,
                 "issuedAt": issued,
                 "downloadUrl": download,
+                "verificationQr": verification_qr(identifier),
             },
             headers={"Cache-Control": "no-store"},
         )
