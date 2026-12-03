@@ -1,0 +1,52 @@
+[
+  {
+    "term": "Acceso",
+    "definition": "Derecho a consultar los datos personales que tiene el responsable y a conocer las condiciones generales de su tratamiento.",
+    "article": "Artículo 22"
+  },
+  {
+    "term": "Aviso de privacidad",
+    "definition": "Documento que explica quién trata los datos, cuáles usa, con qué fines y cómo puede la persona titular ejercer sus derechos o limitar el uso y divulgación.",
+    "article": "Artículo 15"
+  },
+  {
+    "term": "Aviso simplificado",
+    "definition": "Modalidad que se proporciona cuando los datos se recaban por medios electrónicos u otros medios previstos en la ley. Debe indicar dónde consultar el aviso integral.",
+    "article": "Artículo 16"
+  },
+  {
+    "term": "Bloqueo",
+    "definition": "Periodo de conservación restringida que precede a la supresión de datos tras una cancelación. Durante ese lapso se conservan para atender responsabilidades del tratamiento previo.",
+    "article": "Artículo 24"
+  },
+  {
+    "term": "Cancelación",
+    "definition": "Derecho a solicitar que se retiren los datos personales de los registros del responsable. Cuando procede, el bloqueo antecede a la supresión.",
+    "article": "Artículo 24"
+  },
+  {
+    "term": "Confidencialidad",
+    "definition": "Deber de mantener en reserva los datos personales de quienes intervienen en su tratamiento. Continúa después de que termina su relación con el responsable.",
+    "article": "Artículo 20"
+  },
+  {
+    "term": "Derechos ARCO",
+    "definition": "Acceso, rectificación, cancelación y oposición. La persona titular o su representante legal puede ejercerlos de forma independiente.",
+    "article": "Artículo 21"
+  },
+  {
+    "term": "Medidas de seguridad",
+    "definition": "Controles administrativos, técnicos y físicos para proteger los datos frente a pérdidas, cambios o usos no autorizados. Se ajustan al riesgo y a la sensibilidad de la información.",
+    "article": "Artículo 18"
+  },
+  {
+    "term": "Rectificación",
+    "definition": "Derecho a pedir que se corrijan, completen o actualicen datos personales, como un domicilio registrado de forma incorrecta.",
+    "article": "Artículo 23"
+  },
+  {
+    "term": "Vulneración de seguridad",
+    "definition": "Incidente que compromete los datos personales. Si afecta significativamente los derechos patrimoniales o morales de las personas titulares, se les debe informar de inmediato.",
+    "article": "Artículo 19"
+  }
+]

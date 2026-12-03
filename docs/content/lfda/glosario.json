@@ -1,0 +1,52 @@
+[
+  {
+    "term": "Autoría",
+    "definition": "La persona física que crea una obra es su autora. Una empresa puede ser titular de derechos patrimoniales sobre el software sin convertirse en la persona que lo creó.",
+    "article": "Artículo 12"
+  },
+  {
+    "term": "Copia de respaldo",
+    "definition": "La persona usuaria legítima puede hacer la copia única prevista por la ley para sustituir una copia adquirida legalmente si se daña o se pierde. Debe destruir el respaldo cuando termine su derecho de uso.",
+    "article": "Artículo 105"
+  },
+  {
+    "term": "Derecho de autor",
+    "definition": "Reconocimiento que la ley concede a quien crea una obra protegida. Abarca facultades morales, ligadas a la autoría, y patrimoniales, ligadas a la explotación de la obra.",
+    "article": "Artículo 11"
+  },
+  {
+    "term": "Derechos morales",
+    "definition": "Facultades que nacen del vínculo entre la persona autora y su obra. Entre ellas está el reconocimiento de la autoría.",
+    "article": "Artículo 18"
+  },
+  {
+    "term": "Derechos patrimoniales",
+    "definition": "Facultades para explotar económicamente una obra o autorizar que otras personas la exploten, dentro de los límites legales y respetando los derechos morales.",
+    "article": "Artículo 24"
+  },
+  {
+    "term": "Divulgación",
+    "definition": "Dar a conocer una obra. La persona titular del derecho moral puede decidir si permite su divulgación, cómo se realiza o si la mantiene inédita.",
+    "article": "Artículo 21"
+  },
+  {
+    "term": "Ideas y métodos",
+    "definition": "Una idea o un método por sí mismos quedan fuera de la protección autoral. Su expresión en un programa original puede estudiarse por separado como obra.",
+    "article": "Artículo 14"
+  },
+  {
+    "term": "Programa de cómputo",
+    "definition": "Los programas de cómputo son una de las ramas de obras reconocidas por la ley. Un ejemplo es el código original de una aplicación.",
+    "article": "Artículo 13"
+  },
+  {
+    "term": "Reproducción de software",
+    "definition": "Hacer copias de un programa, por ejemplo al duplicar su código o su archivo ejecutable. La reproducción es una de las facultades que puede autorizar o prohibir el titular patrimonial.",
+    "article": "Artículo 106"
+  },
+  {
+    "term": "Software creado por empleados",
+    "definition": "Salvo que se pacte algo distinto, los derechos patrimoniales del programa y su documentación corresponden al empleador si se crearon en el ejercicio de las funciones del personal o siguiendo sus instrucciones.",
+    "article": "Artículo 103"
+  }
+]

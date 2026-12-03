@@ -1,4 +1,10 @@
+import json
+from functools import lru_cache
+from pathlib import Path
+from uuid import uuid5
+
 from bson import ObjectId
+from django.conf import settings
 from django.db import connection
 from drf_spectacular.utils import extend_schema
 from pymongo.errors import PyMongoError
@@ -16,12 +22,21 @@ from .documents import (
 )
 
 
+@lru_cache(maxsize=3)
+def _bundled_glossary(code):
+    path = Path(settings.BACKEND_DIR) / "docs" / "content" / code.lower() / "glosario.json"
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise DocumentUnavailable() from exc
+
+
 def published_glossary(course_uuid):
     with connection.cursor() as cursor:
         cursor.execute(
             """
             SELECT version.version_no, registry.revision_uuid, registry.mongo_document_id,
-                   registry.checksum
+                   registry.checksum, course.code
             FROM course JOIN course_version AS version ON version.course_id = course.id
             JOIN document_revision_registry AS registry
               ON registry.revision_uuid = version.publication_uuid
@@ -37,7 +52,7 @@ def published_glossary(course_uuid):
         if registry is None:
             return None
         mongo = mongo_database()
-        publication = registered_document(mongo.course_publications, registry[1:])
+        publication = registered_document(mongo.course_publications, registry[1:4])
         if (
             publication["course_uuid"] != course_uuid
             or publication["course_version"] != registry[0]
@@ -45,7 +60,17 @@ def published_glossary(course_uuid):
             raise DocumentUnavailable()
         revisions = publication["glossary_revision_uuids"]
         if not revisions:
-            return []
+            # A course-wide glossary can accompany immutable publications with no own terms.
+            code = registry[4]
+            return [
+                {
+                    "publicId": uuid5(course_uuid, f"glossary:{entry['term']}"),
+                    "term": entry["term"],
+                    "definition": entry["definition"],
+                    "legalReference": f"{code} · {entry['article']}",
+                }
+                for entry in _bundled_glossary(code)
+            ]
         cursor.execute(
             """
             SELECT revision_uuid, mongo_document_id, checksum

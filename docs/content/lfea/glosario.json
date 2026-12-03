@@ -1,0 +1,52 @@
+[
+  {
+    "term": "Autenticidad",
+    "definition": "Principio que permite atribuir el documento electrónico o mensaje de datos a quien lo firmó.",
+    "article": "Artículo 8"
+  },
+  {
+    "term": "Autoridad certificadora",
+    "definition": "Entidad facultada para emitir certificados digitales. El Servicio de Administración Tributaria figura entre las autoridades reconocidas en la ley.",
+    "article": "Artículo 23"
+  },
+  {
+    "term": "Certificado digital vigente",
+    "definition": "Certificado válido al momento de usar la firma electrónica avanzada. La ley exige que esté emitido u homologado conforme a sus disposiciones.",
+    "article": "Artículo 9"
+  },
+  {
+    "term": "Clave privada",
+    "definition": "Información que se usa para crear la firma electrónica avanzada y cuya generación debe quedar bajo control exclusivo del firmante.",
+    "article": "Artículo 9"
+  },
+  {
+    "term": "Equivalencia funcional",
+    "definition": "Principio por el cual la firma electrónica avanzada satisface el requisito de firma en soporte electrónico del mismo modo que la firma autógrafa en papel.",
+    "article": "Artículo 8"
+  },
+  {
+    "term": "Firma electrónica avanzada",
+    "definition": "Firma utilizable en documentos electrónicos y mensajes de datos. En los supuestos de la ley produce los efectos y tiene el valor probatorio de la firma autógrafa.",
+    "article": "Artículo 7"
+  },
+  {
+    "term": "Integridad",
+    "definition": "Principio que permite comprobar que el contenido siguió completo y sin alteraciones desde el momento de la firma.",
+    "article": "Artículo 8"
+  },
+  {
+    "term": "Neutralidad tecnológica",
+    "definition": "Principio que evita favorecer o excluir una tecnología en particular al emitir certificados digitales o al prestar servicios relacionados con la firma.",
+    "article": "Artículo 8"
+  },
+  {
+    "term": "No repudio",
+    "definition": "Principio que vincula la firma exclusivamente con su firmante y permite acreditar la autoría e integridad del documento firmado.",
+    "article": "Artículo 8"
+  },
+  {
+    "term": "Revocación del certificado",
+    "definition": "Retiro de vigencia que el titular debe solicitar a la autoridad certificadora si se comprometen sus datos de firma o su frase de seguridad y presume un posible uso indebido de su clave.",
+    "article": "Artículo 22"
+  }
+]

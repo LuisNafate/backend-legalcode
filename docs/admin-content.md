@@ -44,3 +44,11 @@ curso nueva y enlaza el glosario de su versión publicada anterior cuando existe
 Si una escritura documental se interrumpe, la versión permanece invisible hasta completar
 PostgreSQL. Repite con la misma llave y el mismo archivo para reutilizar los documentos
 ya escritos. Los candidatos abandonados se detectan con la reconciliación de documentos.
+
+## Glosarios de los cursos iniciales
+
+Cada curso incluye un glosario didáctico en `docs/content/<código>/glosario.json`.
+El endpoint del glosario comprueba primero el manifiesto publicado del curso y usa los términos
+incluidos en el despliegue si el manifiesto tiene la lista de revisiones de glosario vacía.
+Así las versiones ya publicadas reciben los términos sin volver a publicar el curso.
+Los manifiestos que enlazan revisiones propias siguen leyendo y verificando esas revisiones.
