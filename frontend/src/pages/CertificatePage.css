@@ -16,19 +16,20 @@
   gap: 12px;
   margin: 0 auto 18px;
 }
-.certificate-toolbar a.certificate-back { color: var(--ink-600, #3a4a41); }
+.certificate-toolbar .certificate-back {
+  min-height: 44px;
+  border-width: 1px;
+  border-color: #cad8cf;
+  border-radius: var(--radius-pill, 999px);
+  padding: 10px 20px;
+  font-size: 15px;
+}
+/* Toma la acción principal de la interfaz y solo ajusta la medida de la barra. */
 .certificate-toolbar .certificate-download {
   min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-  border: 0;
-  border-radius: var(--radius-pill, 999px);
-  background: var(--green-900);
   padding: 10px 20px;
-  color: var(--lime-300, #d7f35a);
-  font: 700 15px var(--font-body);
-  text-decoration: none;
-  cursor: pointer;
+  font-size: 15px;
+  font-weight: 700;
 }
 
 .certificate-loading { display: grid; min-height: 100svh; place-items: center; padding: 24px; }
@@ -126,16 +127,8 @@
   text-align: right;
 }
 
-.cert-brand { display: flex; align-items: center; gap: 0.891cqw; }
-.cert-brand__mark {
-  display: grid;
-  width: 3.206cqw; height: 3.206cqw;
-  place-items: center;
-  border-radius: 0.891cqw;
-  background: var(--green-700);
-  color: white;
-  font: 800 1.247cqw var(--font-display);
-}
+.cert-brand { display: flex; align-items: center; gap: 0.712cqw; }
+.cert-brand__mark { width: 2.85cqw; height: 2.85cqw; }
 .cert-brand__name {
   color: var(--green-900);
   font: 800 2.137cqw var(--font-display);
@@ -256,8 +249,8 @@
     text-align: left;
     margin-top: 24px;
   }
-  .cert-brand { gap: 10px; }
-  .cert-brand__mark { width: 40px; height: 40px; border-radius: 12px; font-size: 15px; }
+  .cert-brand { gap: 8px; }
+  .cert-brand__mark { width: 32px; height: 32px; }
   .cert-brand__name { font-size: 24px; }
   .cert-title { margin-top: 22px; font-size: 48px; }
   .cert-subtitle { margin-top: 4px; font-size: 22px; }

@@ -9,7 +9,9 @@
   --green-100: #d1fae2;
   --green-50: #ecfdf3;
   --green-500: #14b865;
+  --green-800: #0a5c37;
   --lime-300: #d7f35a;
+  --coral-700: #c1340f;
   --sun-300: #ffdf6b;
   --sun: #ffc21a;
   --coral: #ff5c39;
@@ -30,6 +32,7 @@
   --tracking-tight: -0.02em;
   --tracking-caps: 0.08em;
   --shadow-card: 0 1px 0 0 #e0e8e3, 0 8px 24px -12px rgba(13, 21, 17, .18);
+  --shadow-pop: 0 18px 40px -16px rgba(13, 21, 17, .35);
   --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --font-body: "Figtree", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
@@ -56,23 +59,21 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 }
 .skip-link:focus { top: 16px; }
 
+/* El logotipo del sistema de diseño: el ícono mide 1X, el texto 0.75X y
+   los separa 0.25X. Cambiar --brand-mark basta para toda la marca. */
 .brand {
+  --brand-mark: 35px;
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: calc(var(--brand-mark) * .25);
   color: var(--green-900);
-  font: 800 26px/1 "Bricolage Grotesque", sans-serif;
+  font: 800 calc(var(--brand-mark) * .75)/1 "Bricolage Grotesque", sans-serif;
+  letter-spacing: -.03em;
   text-decoration: none;
 }
 .brand__mark {
-  display: grid;
-  width: 44px;
-  height: 44px;
-  place-items: center;
-  border-radius: 13px;
-  background: var(--green-700);
-  color: white;
-  font-size: 16px;
+  width: var(--brand-mark);
+  height: var(--brand-mark);
 }
 
 .auth-shell { min-height: 100svh; display: grid; grid-template-columns: minmax(380px, .85fr) minmax(580px, 1.15fr); }
@@ -87,8 +88,7 @@ button:focus-visible, input:focus-visible, a:focus-visible {
   background: var(--green-900);
   color: white;
 }
-.auth-story .brand { color: white; }
-.auth-story .brand__mark { background: white; color: var(--green-900); }
+.auth-story .brand { color: var(--lime-300); }
 .auth-story__copy { position: relative; z-index: 1; max-width: 470px; margin-top: clamp(55px, 10vh, 110px); }
 .auth-story__copy p { max-width: 410px; color: #cce5d6; font-size: 18px; line-height: 1.55; }
 .auth-story__copy .auth-story__statement {
@@ -97,7 +97,8 @@ button:focus-visible, input:focus-visible, a:focus-visible {
   font: 800 clamp(30px, 2.8vw, 36px)/1.02 "Bricolage Grotesque", sans-serif;
   letter-spacing: -.05em;
 }
-.auth-story img,
+/* Solo la mascota se coloca al fondo; el ícono del logotipo no. */
+.auth-story img:not(.brand__mark),
 .auth-story .lex-figura {
   position: absolute;
   right: -3%;
@@ -175,21 +176,53 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 .legal-summary > div { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
 .legal-summary button { border: 0; background: transparent; color: var(--green-700); font-weight: 800; cursor: pointer; }
 .legal-summary p { margin: 9px 0 0; color: var(--muted); line-height: 1.5; }
-.primary-action, .google-action, .text-action {
+/* Acciones. La interfaz usa tres niveles y los mismos en todas las pantallas:
+   .primary-action    la acción principal de la pantalla, verde profundo con texto lima.
+   .secondary-action  la salida o la alternativa, con contorno.
+   .text-action       la acción discreta de una barra o una tarjeta, pastilla sin contorno.
+   Todas son pastillas, como el botón de la constancia.
+   Un enlace dentro de una frase sigue siendo un enlace subrayado. */
+.primary-action, .google-action, .secondary-action, .text-action {
   min-height: 50px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
   border: 0;
-  border-radius: 12px;
-  padding: 13px 20px;
+  border-radius: var(--radius-pill);
+  padding: 13px 22px;
   font-weight: 800;
   cursor: pointer;
 }
-.primary-action { background: var(--green-700); color: white; }
-.primary-action:hover { background: var(--green-900); }
+/* Verde de la marca con texto lima: la pastilla de la constancia, más clara. */
+.primary-action {
+  background: var(--green-700);
+  color: var(--lime-300);
+  text-decoration: none;
+  transition: background .12s ease-out;
+}
+.primary-action:hover { background: var(--green-800); }
+/* La portada y las pantallas de acceso conservan el botón sólido de antes. */
+.auth-shell .primary-action {
+  border-radius: 12px;
+  background: var(--green-700);
+  padding: 13px 20px;
+  color: white;
+}
+.auth-shell .primary-action:hover { background: var(--green-900); }
 .primary-action:disabled { cursor: wait; opacity: .65; }
-.google-action { display: flex; justify-content: space-between; border: 2px solid var(--line); background: white; color: var(--ink); }
+.secondary-action {
+  border: 1px solid #b9c9bf;
+  background: white;
+  color: var(--green-900);
+  text-decoration: none;
+}
+.secondary-action:hover { border-color: var(--green-700); background: var(--green-50); color: var(--green-700); }
+.secondary-action:disabled { color: var(--muted); cursor: not-allowed; opacity: .7; }
+.google-action { justify-content: space-between; border: 2px solid var(--line); background: white; color: var(--ink); }
 .google-action span { color: var(--muted); font-size: 13px; }
 .google-action:disabled { cursor: not-allowed; opacity: .72; }
-.forgot-link { justify-self: end; }
+.forgot-link { justify-self: end; margin-right: -16px; }
 .forgot-link:disabled { color: var(--muted); cursor: not-allowed; }
 .form-error { display: grid; gap: 10px; border-left: 5px solid var(--coral); background: #fff1ed; padding: 13px 15px; color: #81250f; font-weight: 700; }
 .form-error button { justify-self: start; border: 0; background: transparent; padding: 0; color: #81250f; font-weight: 800; text-decoration: underline; cursor: pointer; }
@@ -204,7 +237,17 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 .boot-state { display: grid; min-height: 100svh; place-items: center; color: var(--green-700); font-weight: 800; }
 .home-shell { min-height: 100svh; background: var(--paper); }
 .home-header { display: flex; max-width: 1200px; margin: auto; align-items: center; justify-content: space-between; padding: 24px 28px; }
-.text-action { min-height: 44px; background: transparent; color: var(--green-700); }
+.text-action {
+  min-height: 44px;
+  gap: 8px;
+  background: transparent;
+  padding: 11px 16px;
+  color: var(--green-700);
+  font-weight: 700;
+  text-decoration: none;
+}
+.text-action:hover { background: var(--green-50); color: var(--green-900); }
+.text-action:disabled { color: var(--muted); cursor: not-allowed; }
 .home-main { max-width: 1200px; margin: auto; padding: 55px 28px 100px; }
 .welcome-panel { display: grid; grid-template-columns: 1fr 340px; min-height: 520px; overflow: hidden; background: var(--green-100); border-radius: 30px; }
 .welcome-panel > div { align-self: center; padding: clamp(34px, 6vw, 82px); }
@@ -256,8 +299,7 @@ button:focus-visible, input:focus-visible, a:focus-visible {
   gap: 24px;
   padding: 0 clamp(18px, 3vw, 42px);
 }
-.learning-header .brand { font-size: 22px; }
-.learning-header .brand__mark { width: 38px; height: 38px; border-radius: 10px; }
+.learning-header .brand { --brand-mark: 30px; }
 .learning-header nav { display: flex; align-items: center; gap: 6px; }
 .learning-header nav a,
 .learning-header nav span {
@@ -275,18 +317,64 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 .learning-header nav span { color: #6a776f; }
 .learning-header nav small { font-size: 10px; font-weight: 600; }
 .account-actions { justify-self: end; display: flex; align-items: center; gap: 7px; }
+/* El avatar abre el panel de la cuenta; ahí viven privacidad, administración y salir.
+   Lleva el par de la marca al revés que en el sistema de diseño, porque aquí
+   el fondo de la barra es claro y el círculo tiene que ser la figura. */
+.account-menu { position: relative; }
 .account-avatar {
   display: grid;
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   place-items: center;
-  border: 1px solid #bfd0c5;
+  border: 0;
   border-radius: 50%;
-  background: white;
-  color: var(--green-900);
-  font-size: 12px;
-  font-weight: 800;
+  background: var(--green-900);
+  padding: 0;
+  color: var(--lime-300);
+  font: 800 13px var(--font-body);
+  text-decoration: none;
+  cursor: pointer;
 }
+.account-avatar:hover { background: var(--green-800); }
+.account-avatar[aria-expanded="true"] { background: var(--green-700); }
+.account-menu__panel {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 10px);
+  right: 0;
+  display: grid;
+  width: max-content;
+  min-width: 248px;
+  max-width: min(304px, calc(100vw - 32px));
+  gap: 4px;
+  border: 1px solid var(--ink-100);
+  border-radius: 20px;
+  background: var(--surface-card);
+  padding: 8px;
+  box-shadow: var(--shadow-pop);
+}
+.account-menu__who { display: grid; gap: 2px; margin: 0; padding: 10px 14px 12px; }
+.account-menu__who strong { font: 800 15px/1.25 var(--font-display); letter-spacing: var(--tracking-tight); }
+.account-menu__who span { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.account-menu__group { display: grid; gap: 2px; border-top: 1px solid var(--ink-50); padding-top: 6px; }
+.account-menu__item {
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  padding: 10px 14px;
+  color: #26332c;
+  font: 700 15px var(--font-body);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.account-menu__item:hover { background: var(--green-50); color: var(--green-900); }
+.account-menu__item[aria-current="page"] { background: #e6efe9; color: var(--green-900); }
+.account-menu__item--exit { margin-top: 2px; border-top: 1px solid var(--ink-50); border-radius: 0 0 12px 12px; color: var(--coral-700); }
+.account-menu__item--exit:hover { background: #fff1ed; color: var(--coral-700); }
 .learning-main {
   min-height: calc(100svh - 82px);
   border: 1px solid #e0e9e3;
@@ -297,15 +385,6 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 .learning-main > * { width: min(1100px, 100%); margin-inline: auto; }
 .mobile-nav { display: none; }
 .button-link { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
-.secondary-action {
-  min-height: 50px;
-  border: 1px solid #b9c9bf;
-  border-radius: 12px;
-  padding: 13px 20px;
-  background: white;
-  color: var(--green-900);
-  font-weight: 800;
-}
 .legal-code {
   color: var(--green-700);
   font-size: 13px;
@@ -329,7 +408,15 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 @keyframes spin { to { transform: rotate(360deg); } }
 .error-block { display: flex; align-items: center; justify-content: space-between; gap: 20px; border-left: 4px solid var(--coral); background: #fff3ef; padding: 14px 16px; color: #74240f; }
 .error-block p { margin: 0; }
-.error-block button { border: 0; background: transparent; color: inherit; font-weight: 800; text-decoration: underline; cursor: pointer; }
+.error-block .secondary-action {
+  min-height: 42px;
+  flex: none;
+  border-color: #e7bdae;
+  border-radius: var(--radius-pill);
+  padding: 9px 18px;
+  color: #74240f;
+}
+.error-block .secondary-action:hover { border-color: var(--coral); background: #ffe8e1; color: #74240f; }
 
 .lex-note { display: flex; align-items: end; overflow: hidden; border: 1px solid #e0e7e2; border-radius: 20px; background: #f8f8f5; }
 .lex-note img, .lex-note .lex-figura { width: 45%; max-height: 210px; object-fit: contain; object-position: bottom; }
@@ -360,7 +447,6 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 .course-card__progress span { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; text-align: right; }
 .course-card__footer { border-top: 1px solid #edf1ee; padding-top: 16px; }
 .course-card__footer span { color: #5b6b62; font-size: 13px; }
-.course-card__footer a { text-decoration: none; }
 
 .course-path-header { display: grid; grid-template-columns: 1fr 230px; align-items: end; gap: 40px; border-bottom: 1px solid #e3eae5; padding-bottom: 28px; }
 .course-path-header h1 { margin: 8px 0 10px; font: 800 32px/1.05 "Bricolage Grotesque", sans-serif; letter-spacing: -.035em; }
@@ -376,7 +462,7 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 .glossary-callout div { padding: 22px; }
 .glossary-callout h2 { margin: 0 0 8px; font: 800 20px/1.1 "Bricolage Grotesque", sans-serif; }
 .glossary-callout p { margin: 0 0 16px; color: var(--muted); line-height: 1.45; }
-.glossary-callout a { text-decoration: none; }
+.glossary-callout .text-action { margin-left: -16px; }
 .learning-path { position: relative; display: grid; gap: 14px; }
 .learning-path::before { position: absolute; top: 42px; bottom: 42px; left: 28px; width: 2px; background: #dce7e0; content: ""; }
 .path-node { position: relative; display: grid; grid-template-columns: 56px 1fr auto; align-items: center; gap: 18px; min-height: 126px; border: 1px solid #e1e9e4; border-radius: 16px; background: white; padding: 20px; }
@@ -389,7 +475,24 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 .path-node h3 { margin: 5px 0; font: 800 19px/1.1 "Bricolage Grotesque", sans-serif; }
 .path-node p { margin: 0; color: var(--muted); font-size: 14px; }
 .path-node__copy strong { display: block; margin-top: 9px; color: #9b7100; letter-spacing: 2px; }
-.path-node > a { min-width: 92px; text-align: center; text-decoration: none; }
+/* Acción de una fila de la ruta o del pie de una tarjeta de curso:
+   la misma pastilla discreta, a plomo con el borde de la tarjeta. */
+.path-node > a,
+.course-card__footer a {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: -14px;
+  border-radius: var(--radius-pill);
+  padding: 9px 14px;
+  color: var(--green-700);
+  font-weight: 800;
+  text-decoration: none;
+}
+.path-node > a:hover,
+.course-card__footer a:hover { background: var(--green-50); color: var(--green-900); }
+.path-node > a { min-width: 92px; }
 .locked-label { color: #6a746e; font-size: 13px; font-weight: 700; }
 
 .glossary-search { display: grid; max-width: 560px; gap: 8px; margin-bottom: 28px; font-weight: 700; }
@@ -468,9 +571,7 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 @media (max-width: 620px) {
   .learning-shell { padding: 0; }
   .learning-header { min-height: 56px; padding: 0 16px; }
-  .learning-header .brand { font-size: 20px; }
-  .learning-header .brand__mark { width: 34px; height: 34px; }
-  .account-actions .text-action { display: none; }
+  .learning-header .brand { --brand-mark: 27px; }
   .learning-main { min-height: calc(100svh - 56px); border: 0; border-radius: 0; padding: 28px 18px 88px; }
   .page-title-row { align-items: start; }
   .page-title-row > span { display: none; }

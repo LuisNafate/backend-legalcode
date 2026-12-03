@@ -24,12 +24,13 @@
   border-bottom: 1px solid #d7dfd2;
 }
 
-.landing__header nav a,
-.landing__actions > a:last-child {
-  color: inherit;
-  font-weight: 700;
-  text-underline-offset: .25em;
-}
+/* Las dos acciones de la portada usan la escala común, sobre su fondo claro. */
+.landing__header nav .text-action { color: #142b23; }
+.landing__header nav .text-action:hover { background: #e9efdb; color: var(--green-900); }
+.landing__actions .primary-action { border-radius: 12px; background: var(--green-700); padding: 13px 20px; color: white; }
+.landing__actions .primary-action:hover { background: var(--green-900); }
+.landing__actions .secondary-action { border-color: #d7dfd2; background: transparent; }
+.landing__actions .secondary-action:hover { border-color: var(--green-700); background: #e9efdb; }
 
 .landing__main {
   display: grid;

@@ -49,7 +49,7 @@ export function PasswordRecoveryPage({ confirm, query }: { confirm: boolean; que
         {error && <p role="alert">{error}</p>}
         <button className="primary-action" disabled={busy}>{busy ? 'Procesando…' : confirm ? 'Guardar contraseña' : 'Enviar enlace'}</button>
       </form>}
-    {confirm && !done && <p><a href="#/recuperar">Solicitar otro enlace</a></p>}
-    <a href="#/acceso">Volver al acceso</a>
+    {confirm && !done && <p><a className="text-action" href="#/recuperar">Solicitar otro enlace</a></p>}
+    <a className="secondary-action" href="#/acceso">Volver al acceso</a>
   </AuthShell>
 }

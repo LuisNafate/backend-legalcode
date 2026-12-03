@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import type { AuthSession } from '../domain/auth'
+import { AccountMenu } from './AccountMenu'
 import { Brand } from './Brand'
 
 interface LearningShellProps {
@@ -10,7 +11,6 @@ interface LearningShellProps {
 }
 
 export function LearningShell({ session, active, onLogout, children }: LearningShellProps) {
-  const initials = session.user.fullName.split(' ').slice(0, 2).map((part) => part[0]).join('').toUpperCase()
   const auditor = import.meta.env.VITE_LEGALCODE_IDENTITY === 'http'
     ? <a className={active === 'auditor' ? 'active' : ''} href="#/auditor">Auditor</a> : null
   return (
@@ -24,13 +24,7 @@ export function LearningShell({ session, active, onLogout, children }: LearningS
           {auditor}
         </nav>
         <div className="account-actions">
-          {auditor && session.user.role === 'ADMIN' && <a className="text-action" href="#/administracion">Administración</a>}
-          {auditor && session.user.role === 'ADMIN' && <a className="text-action" href="#/contenido">Contenido</a>}
-          {auditor && <a className="text-action" href="#/privacidad">Privacidad</a>}
-          {auditor
-            ? <a className="account-avatar" href="#/perfil" aria-label={`Perfil de ${session.user.fullName}`}>{initials}</a>
-            : <span className="account-avatar" aria-label={`Cuenta de ${session.user.fullName}`}>{initials}</span>}
-          <button className="text-action" type="button" onClick={onLogout}>Salir</button>
+          <AccountMenu session={session} active={active} accountRoutes={Boolean(auditor)} onLogout={onLogout} />
         </div>
       </header>
       <main id="main-content" className="learning-main">{children}</main>
@@ -51,7 +45,7 @@ export function ErrorBlock({ message, onRetry }: { message: string; onRetry: () 
   return (
     <div className="error-block" role="alert">
       <p>{message}</p>
-      <button type="button" onClick={onRetry}>Reintentar</button>
+      <button className="secondary-action" type="button" onClick={onRetry}>Reintentar</button>
     </div>
   )
 }

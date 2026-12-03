@@ -59,7 +59,7 @@ export function CoursePathPage({ session, adapter, coursePublicId, onLogout, cer
           <div className="path-layout">
             <aside className="glossary-callout">
               <LexExpresion expression="THINKING" alt="Lex consulta el glosario" />
-              <div><h2>Glosario previo</h2><p>Repasa los conceptos esenciales y su fundamento antes de iniciar.</p><a href={`#/curso/${course.publicId}/glosario`}>Abrir glosario</a></div>
+              <div><h2>Glosario previo</h2><p>Repasa los conceptos esenciales y su fundamento antes de iniciar.</p><a className="text-action" href={`#/curso/${course.publicId}/glosario`}>Abrir glosario</a></div>
             </aside>
             <section className="learning-path" aria-label="Niveles del curso">
               {course.levels.map((node) => <NodeCard key={node.publicId} course={course} node={node} certificates={certificates} />)}

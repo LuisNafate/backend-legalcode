@@ -113,7 +113,7 @@ function NextStepSection({ course, detail }: { course: CourseSummary; detail: Co
         </div>
         <div className="home-next__actions">
           <a className="primary-action button-link" href={step.href}>{step.action}</a>
-          {step.href !== route && <a href={route}>{course.progressState === 'MASTERED' ? 'Repasar curso' : 'Ver ruta'}</a>}
+          {step.href !== route && <a className="secondary-action" href={route}>{course.progressState === 'MASTERED' ? 'Repasar curso' : 'Ver ruta'}</a>}
         </div>
       </section>
       <aside className="home-lex" aria-label="Consejo de Lex">
@@ -122,7 +122,7 @@ function NextStepSection({ course, detail }: { course: CourseSummary; detail: Co
           <div>
             <strong>{step.lex.title}</strong>
             <p>{step.lex.text}</p>
-            <a href={`${route}/glosario`}>Abrir glosario</a>
+            <a className="text-action" href={`${route}/glosario`}>Abrir glosario</a>
           </div>
         </div>
         <LexGuide context="GLOBAL" coursePublicId={course.publicId} />
@@ -154,7 +154,7 @@ function CoursesSection({ courses }: { courses: CourseSummary[] }) {
     <section aria-labelledby="home-courses-title">
       <div className="home-heading">
         <h2 id="home-courses-title">Tus cursos</h2>
-        <a href="#/cursos">Ver todos</a>
+        <a className="text-action" href="#/cursos">Ver todos</a>
       </div>
       <ul className="home-courses">
         {courses.map((course) => {
