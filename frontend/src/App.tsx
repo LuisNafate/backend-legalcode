@@ -14,6 +14,7 @@ import { ExercisePage } from './pages/ExercisePage'
 import { GlossaryPage } from './pages/GlossaryPage'
 import { HomePage } from './pages/HomePage'
 import { LandingPage } from './pages/LandingPage'
+import { PasswordRecoveryPage } from './pages/PasswordRecoveryPage'
 import { LoginPage } from './pages/LoginPage'
 import { PrivacyPage } from './pages/PrivacyPage'
 import { ProfilePage } from './pages/ProfilePage'
@@ -81,6 +82,9 @@ export default function App() {
   if (route === 'portada') return <LandingPage />
   if (booting) return <div className="boot-state">Preparando LegalCode…</div>
   const [identityPath, search] = route.split('?')
+  if (identityPath === 'recuperar' || identityPath === 'restablecer') {
+    return <PasswordRecoveryPage key={route} confirm={identityPath === 'restablecer'} query={new URLSearchParams(search)} />
+  }
   if (identityPath === 'verificar') {
     const token = new URLSearchParams(search).get('token') ?? ''
     return <VerifyEmailPage key={token} token={token} />

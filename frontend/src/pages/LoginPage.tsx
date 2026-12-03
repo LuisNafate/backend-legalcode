@@ -42,7 +42,7 @@ export function LoginPage({ adapter, onAuthenticated, googleError }: LoginPagePr
           <input autoComplete="email" name="email" type="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
         </label>
         <PasswordField autoComplete="current-password" name="password" required value={password} onChange={(event) => setPassword(event.target.value)} />
-        <button className="forgot-link" disabled title="Se habilitará con el servicio de correo del backend" type="button">¿Olvidaste tu contraseña?</button>
+        <a className="forgot-link" href="#/recuperar">¿Olvidaste tu contraseña?</a>
         {(error || googleError) && <div className="form-error" role="alert">{error || googleError}</div>}
         <button className="primary-action" disabled={submitting} type="submit">
           {submitting ? 'Verificando…' : 'Iniciar sesión'}

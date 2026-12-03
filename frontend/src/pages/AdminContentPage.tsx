@@ -9,7 +9,7 @@ const types = {
   FILL_BLANK: 'Completar', MATCHING: 'Relacionar',
 }
 type Kind = keyof typeof types
-type Course = { publicId: string; title: string; sources: { publicId: string; article: string }[] }
+type Course = { prepared?: boolean; publicId: string; title: string; sources: { publicId: string; article: string }[] }
 type Issue = { line: string; field: string; message: string }
 type Editor = {
   level: number; levelTitle: string; type: Kind; prompt: string; options: string; right: string;
@@ -155,6 +155,29 @@ export function AdminContentPage({ session, onLogout }: { session: AuthSession; 
     }
   }
 
+  async function publishPrepared() {
+    if (!course || !window.confirm(`¿Publicar la primera versión de ${course.title} para estudiantes?`)) return
+    setBusy(true)
+    setError('')
+    setMessage('')
+    try {
+      const csrf = document.cookie.split('; ').find((part) => part.startsWith('csrftoken='))?.slice(10)
+      if (!csrf) throw new Error('Vuelve a iniciar sesión.')
+      const response = await fetch(`${url}${course.publicId}/prepared/`, {
+        method: 'POST', headers: { 'X-CSRFToken': csrf, 'Idempotency-Key': course.publicId },
+      })
+      if (!response.ok) throw new Error('No se pudo publicar el curso preparado. Puedes reintentar.')
+      const result = await response.json()
+      setMessage(`Versión ${result.version} publicada.`)
+      const list = await fetch(url)
+      if (list.ok) setCourses(await list.json())
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'No se pudo publicar.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
   return (
     <LearningShell session={session} active="administracion" onLogout={onLogout}>
       <h1>Editor de cursos</h1>
@@ -162,6 +185,9 @@ export function AdminContentPage({ session, onLogout }: { session: AuthSession; 
         <option value="">Selecciona un curso</option>
         {courses.map((item) => <option key={item.publicId} value={item.publicId}>{item.title}</option>)}
       </select></label>
+      {course?.prepared && <button type="button" disabled={busy} onClick={() => void publishPrepared()}>
+        Publicar curso preparado
+      </button>}
       {error && <p role="alert" className="form-error">{error}</p>}
       {message && <p role="status">{message}</p>}
       {issues.length > 0 && <section aria-label="Errores del lote">
