@@ -218,6 +218,8 @@
 }
 .cert-meta .cert-verify dd { font: 700 1.069cqw/1.3 var(--font-mono); white-space: normal; overflow-wrap: anywhere; }
 
+.cert-folio-link { color: inherit; text-decoration: inherit; }
+
 /* ---- Pantallas angostas: la hoja se apila ---- */
 @media screen and (max-width: 860px) {
   .certificate-page { padding: 0; }
@@ -290,12 +292,14 @@
 /* ---- Impresión / PDF: A4 horizontal ---- */
 @media print {
   @page { size: A4 landscape; margin: 0; }
+  body:has(.certificate-page), .certificate-page { min-height: 0; }
   .certificate-page { padding: 0; background: white; }
   .certificate-toolbar { display: none; }
   .certificate-sheet {
     container-type: size;
-    width: 100%;
-    aspect-ratio: 1123 / 794;
+    width: 297mm;
+    height: 209.9mm;
+    aspect-ratio: auto;
     min-height: 0;
     display: block;
     border: 0;

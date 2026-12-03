@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { AuthSession } from '../domain/auth'
 import type { CertificateView, LearningAdapter } from '../domain/learning'
 import { ErrorBlock, LoadingBlock } from '../components/LearningShell'
@@ -14,6 +14,7 @@ interface CertificatePageProps {
 export function CertificatePage({ session, adapter, coursePublicId, versionId }: CertificatePageProps) {
   const [certificate, setCertificate] = useState<CertificateView | null | undefined>(undefined)
   const [error, setError] = useState(false)
+  const lexImage = useRef<HTMLImageElement>(null)
   const [loadingAttempt, setLoadingAttempt] = useState(0)
 
   useEffect(() => {
@@ -33,13 +34,20 @@ export function CertificatePage({ session, adapter, coursePublicId, versionId }:
 
   const issuedAt = new Intl.DateTimeFormat('es-MX', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'America/Mexico_City' }).format(new Date(certificate.issuedAt))
 
+  const verificationUrl = certificate.downloadUrl
+    ? `/api/v1/certificates/${encodeURIComponent(certificate.publicId)}/verification/`
+    : undefined
+
+  async function savePdf() {
+    await Promise.all([document.fonts?.ready, lexImage.current?.decode().catch(() => undefined)])
+    window.print()
+  }
+
   return (
     <div className="certificate-page">
       <header className="certificate-toolbar">
         <a className="certificate-back" href={`#/curso/${coursePublicId}`}>Volver a la ruta</a>
-        {certificate.downloadUrl
-          ? <a className="certificate-download" href={certificate.downloadUrl}>Descargar PDF</a>
-          : <button className="certificate-download" type="button" onClick={() => window.print()}>Imprimir o guardar PDF</button>}
+        <button className="certificate-download" type="button" onClick={savePdf}>Guardar PDF</button>
       </header>
 
       <main className="certificate-sheet">
@@ -56,7 +64,7 @@ export function CertificatePage({ session, adapter, coursePublicId, versionId }:
           <path d="M0 10 18 0v20z" /><path d="M22 10 40 0v20z" /><path d="M44 10 62 0v20z" />
         </svg>
 
-        <img className="cert-lex" src="/brand/lex-transparent.png" alt="Lex, la mascota de LegalCode, con su portapapeles" />
+        <img ref={lexImage} className="cert-lex" src="/brand/lex-transparent.png" alt="Lex, la mascota de LegalCode, con su portapapeles" />
 
         <p className="cert-badge">
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -99,7 +107,9 @@ export function CertificatePage({ session, adapter, coursePublicId, versionId }:
             </div>
             <div>
               <dt>Folio</dt>
-              <dd className="cert-mono">{certificate.folio}</dd>
+              <dd className="cert-mono">
+                {verificationUrl ? <a className="cert-folio-link" href={verificationUrl}>{certificate.folio}</a> : certificate.folio}
+              </dd>
             </div>
             {certificate.verificationHashPreview && (
               <div className="cert-verify">
