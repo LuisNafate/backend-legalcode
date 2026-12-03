@@ -33,14 +33,14 @@ class CertificateStorageTests(SimpleTestCase):
     def download(self):
         cursor = MagicMock()
         cursor.fetchone.return_value = self.row
-        with patch.object(cert.connection, "cursor") as connect:
-            connect.return_value.__enter__.return_value = cursor
+        with patch.object(cert, "connection") as db:
+            db.cursor.return_value.__enter__.return_value = cursor
             response = cert.CertificatePdfView().get(self.request, self.identifier)
         return response, cursor
 
     def test_download_database_copy_without_filesystem(self):
         self.row[11] = memoryview(self.pdf)
-        with patch.object(cert, "storages", {}) as _:
+        with patch.object(cert, "storages", {}):
             response, _cursor = self.download()
         self.assertEqual(b"".join(response.streaming_content), self.pdf)
 
