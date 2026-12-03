@@ -11,6 +11,7 @@ RUN pnpm build
 FROM python:3.13-slim
 WORKDIR /app
 ENV PYTHONUNBUFFERED=1 DJANGO_SETTINGS_MODULE=legalcode.settings.production PORT=10000
+ENV LEGALCODE_COURSE_CONTENT_DIR=/app/docs/content
 COPY backend/pyproject.toml ./
 COPY backend/src ./src
 COPY docs/content /app/docs/content

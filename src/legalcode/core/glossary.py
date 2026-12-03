@@ -23,8 +23,7 @@ from .documents import (
 
 
 @lru_cache(maxsize=3)
-def _bundled_glossary(code):
-    path = Path(settings.BACKEND_DIR) / "docs" / "content" / code.lower() / "glosario.json"
+def _bundled_glossary(path: Path):
     try:
         return json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
@@ -69,7 +68,9 @@ def published_glossary(course_uuid):
                     "definition": entry["definition"],
                     "legalReference": f"{code} · {entry['article']}",
                 }
-                for entry in _bundled_glossary(code)
+                for entry in _bundled_glossary(
+                    settings.COURSE_CONTENT_DIR / code.lower() / "glosario.json"
+                )
             ]
         cursor.execute(
             """

@@ -8,6 +8,10 @@ PASSWORD_RESET_TIMEOUT = 30 * 60
 BACKEND_DIR = SRC_DIR.parent
 load_dotenv(BACKEND_DIR / ".env")
 
+COURSE_CONTENT_DIR = Path(
+    os.getenv("LEGALCODE_COURSE_CONTENT_DIR", str(BACKEND_DIR / "docs" / "content"))
+)
+
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "")
 DEBUG = False
 ALLOWED_HOSTS: list[str] = []
