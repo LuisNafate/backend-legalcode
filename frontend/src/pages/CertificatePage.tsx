@@ -13,7 +13,9 @@ interface CertificatePageProps {
 
 export function CertificatePage({ session, adapter, coursePublicId, versionId }: CertificatePageProps) {
   const [certificate, setCertificate] = useState<CertificateView | null | undefined>(undefined)
+  const [pdfError, setPdfError] = useState(false)
   const [error, setError] = useState(false)
+  const qrImage = useRef<HTMLImageElement>(null)
   const lexImage = useRef<HTMLImageElement>(null)
   const [loadingAttempt, setLoadingAttempt] = useState(0)
 
@@ -39,8 +41,17 @@ export function CertificatePage({ session, adapter, coursePublicId, versionId }:
     : undefined
 
   async function savePdf() {
-    await Promise.all([document.fonts?.ready, lexImage.current?.decode().catch(() => undefined)])
-    window.print()
+    setPdfError(false)
+    try {
+      await Promise.all([
+        document.fonts?.ready,
+        lexImage.current?.decode().catch(() => undefined),
+        qrImage.current?.decode(),
+      ])
+      window.print()
+    } catch {
+      setPdfError(true)
+    }
   }
 
   return (
@@ -49,6 +60,7 @@ export function CertificatePage({ session, adapter, coursePublicId, versionId }:
         <a className="certificate-back" href={`#/curso/${coursePublicId}`}>Volver a la ruta</a>
         <button className="certificate-download" type="button" onClick={savePdf}>Guardar PDF</button>
       </header>
+      {pdfError && <p className="cert-print-error" role="alert">No se cargó el código QR. Recarga la constancia y vuelve a intentarlo.</p>}
 
       <main className="certificate-sheet">
         <div className="cert-shape cert-shape--brand" aria-hidden="true" />
@@ -78,6 +90,12 @@ export function CertificatePage({ session, adapter, coursePublicId, versionId }:
         </div>
         <div className="cert-ring cert-ring--sun" aria-hidden="true" />
         <div className="cert-ring cert-ring--brand" aria-hidden="true" />
+
+        {verificationUrl && certificate.verificationQr && (
+          <a className="cert-print-qr" href={verificationUrl}>
+            <img ref={qrImage} src={certificate.verificationQr} alt="Código QR para verificar esta constancia" />
+          </a>
+        )}
 
         <div className="cert-body">
           <div className="cert-brand">

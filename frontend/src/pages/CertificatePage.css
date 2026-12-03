@@ -218,6 +218,7 @@
 }
 .cert-meta .cert-verify dd { font: 700 1.069cqw/1.3 var(--font-mono); white-space: normal; overflow-wrap: anywhere; }
 
+.cert-print-qr { display: none; }
 .cert-folio-link { color: inherit; text-decoration: inherit; }
 
 /* ---- Pantallas angostas: la hoja se apila ---- */
@@ -294,7 +295,16 @@
   @page { size: A4 landscape; margin: 0; }
   body:has(.certificate-page), .certificate-page { min-height: 0; }
   .certificate-page { padding: 0; background: white; }
-  .certificate-toolbar { display: none; }
+  .certificate-toolbar, .cert-print-error { display: none; }
+  .cert-print-qr {
+    display: block;
+    position: absolute;
+    left: 27%;
+    bottom: 5%;
+    width: 24mm;
+    background: white;
+  }
+  .cert-print-qr img { display: block; width: 100%; height: auto; }
   .certificate-sheet {
     container-type: size;
     width: 297mm;

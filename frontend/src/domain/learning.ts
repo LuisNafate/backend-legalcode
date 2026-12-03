@@ -113,6 +113,7 @@ export interface CertificateView {
   courseVersionNumber: number
   issuedAt: string
   verificationHashPreview?: string
+  verificationQr?: string
   downloadUrl?: string
 }
 
