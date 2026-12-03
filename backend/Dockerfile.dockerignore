@@ -16,3 +16,7 @@
 **/__pycache__/
 **/.env
 **/.env.*
+
+!docs/
+!docs/content/
+!docs/content/**

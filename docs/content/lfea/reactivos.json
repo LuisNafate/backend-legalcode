@@ -1,0 +1,642 @@
+[
+  {
+    "level": 1,
+    "levelTitle": "Validez y principios de la firma",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "¿Dónde puede utilizarse la firma electrónica avanzada según el artículo 7?",
+    "options": [
+      "Solo hojas impresas",
+      "Documentos electrónicos y mensajes de datos",
+      "Solo tarjetas de identificación"
+    ],
+    "answer": 2,
+    "correctFeedback": "Documentos electrónicos y mensajes de datos. La firma avanzada surte efectos equivalentes a la autógrafa en los supuestos previstos por la ley.",
+    "incorrectFeedback": "Consulta el artículo 7. La firma avanzada surte efectos equivalentes a la autógrafa en los supuestos previstos por la ley.",
+    "sourcePublicId": "708e3c46-7326-51b8-aea2-0d31eea75dd3",
+    "difficulty": "BASIC"
+  },
+  {
+    "level": 1,
+    "levelTitle": "Validez y principios de la firma",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "¿Qué efecto tiene la firma avanzada en los documentos previstos por la ley?",
+    "options": [
+      "Validez exclusiva dentro de la misma computadora",
+      "Equivalencia de efectos con la firma autógrafa",
+      "Validez solo si también hay una fotografía"
+    ],
+    "answer": 2,
+    "correctFeedback": "Equivalencia de efectos con la firma autógrafa. La firma avanzada surte efectos equivalentes a la autógrafa en los supuestos previstos por la ley.",
+    "incorrectFeedback": "Consulta el artículo 7. La firma avanzada surte efectos equivalentes a la autógrafa en los supuestos previstos por la ley.",
+    "sourcePublicId": "708e3c46-7326-51b8-aea2-0d31eea75dd3",
+    "difficulty": "BASIC"
+  },
+  {
+    "level": 1,
+    "levelTitle": "Validez y principios de la firma",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "¿Cuál es el criterio sobre el valor probatorio?",
+    "options": [
+      "Se reconoce el mismo valor conforme a las disposiciones aplicables",
+      "El digital prueba cualquier hecho sin revisión",
+      "El digital carece siempre de valor"
+    ],
+    "answer": 1,
+    "correctFeedback": "Se reconoce el mismo valor conforme a las disposiciones aplicables. La firma avanzada surte efectos equivalentes a la autógrafa en los supuestos previstos por la ley.",
+    "incorrectFeedback": "Consulta el artículo 7. La firma avanzada surte efectos equivalentes a la autógrafa en los supuestos previstos por la ley.",
+    "sourcePublicId": "708e3c46-7326-51b8-aea2-0d31eea75dd3",
+    "difficulty": "BASIC"
+  },
+  {
+    "level": 1,
+    "levelTitle": "Validez y principios de la firma",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "¿Qué principio vincula un documento con quien lo firmó?",
+    "options": [
+      "Neutralidad tecnológica",
+      "Autenticidad",
+      "Confidencialidad"
+    ],
+    "answer": 2,
+    "correctFeedback": "Autenticidad. Los principios permiten evaluar la atribución de la firma, la integridad del contenido y su equivalencia funcional, entre otras propiedades.",
+    "incorrectFeedback": "Consulta el artículo 8. Los principios permiten evaluar la atribución de la firma, la integridad del contenido y su equivalencia funcional, entre otras propiedades.",
+    "sourcePublicId": "008a56f0-26ff-55f6-91ae-86ab927f1fdf",
+    "difficulty": "BASIC"
+  },
+  {
+    "level": 1,
+    "levelTitle": "Validez y principios de la firma",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "¿Qué principio permite advertir alteraciones posteriores?",
+    "options": [
+      "Equivalencia funcional",
+      "Integridad",
+      "Neutralidad tecnológica"
+    ],
+    "answer": 2,
+    "correctFeedback": "Integridad. Los principios permiten evaluar la atribución de la firma, la integridad del contenido y su equivalencia funcional, entre otras propiedades.",
+    "incorrectFeedback": "Consulta el artículo 8. Los principios permiten evaluar la atribución de la firma, la integridad del contenido y su equivalencia funcional, entre otras propiedades.",
+    "sourcePublicId": "008a56f0-26ff-55f6-91ae-86ab927f1fdf",
+    "difficulty": "BASIC"
+  },
+  {
+    "level": 1,
+    "levelTitle": "Validez y principios de la firma",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "¿Qué principio evita favorecer una tecnología particular?",
+    "options": [
+      "Neutralidad tecnológica",
+      "No repudio",
+      "Autenticidad"
+    ],
+    "answer": 1,
+    "correctFeedback": "Neutralidad tecnológica. Los principios permiten evaluar la atribución de la firma, la integridad del contenido y su equivalencia funcional, entre otras propiedades.",
+    "incorrectFeedback": "Consulta el artículo 8. Los principios permiten evaluar la atribución de la firma, la integridad del contenido y su equivalencia funcional, entre otras propiedades.",
+    "sourcePublicId": "008a56f0-26ff-55f6-91ae-86ab927f1fdf",
+    "difficulty": "BASIC"
+  },
+  {
+    "level": 1,
+    "levelTitle": "Validez y principios de la firma",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "¿Qué principio expresa que se satisface el requisito de firma también en soporte electrónico?",
+    "options": [
+      "Equivalencia funcional",
+      "Confidencialidad",
+      "Neutralidad tecnológica"
+    ],
+    "answer": 1,
+    "correctFeedback": "Equivalencia funcional. Los principios permiten evaluar la atribución de la firma, la integridad del contenido y su equivalencia funcional, entre otras propiedades.",
+    "incorrectFeedback": "Consulta el artículo 8. Los principios permiten evaluar la atribución de la firma, la integridad del contenido y su equivalencia funcional, entre otras propiedades.",
+    "sourcePublicId": "008a56f0-26ff-55f6-91ae-86ab927f1fdf",
+    "difficulty": "BASIC"
+  },
+  {
+    "level": 1,
+    "levelTitle": "Validez y principios de la firma",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "¿Qué principio relaciona la autoría y la integridad con la firma exclusiva del firmante?",
+    "options": [
+      "Neutralidad tecnológica",
+      "Disponibilidad del archivo",
+      "No repudio"
+    ],
+    "answer": 3,
+    "correctFeedback": "No repudio. Los principios permiten evaluar la atribución de la firma, la integridad del contenido y su equivalencia funcional, entre otras propiedades.",
+    "incorrectFeedback": "Consulta el artículo 8. Los principios permiten evaluar la atribución de la firma, la integridad del contenido y su equivalencia funcional, entre otras propiedades.",
+    "sourcePublicId": "008a56f0-26ff-55f6-91ae-86ab927f1fdf",
+    "difficulty": "BASIC"
+  },
+  {
+    "level": 1,
+    "levelTitle": "Validez y principios de la firma",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "¿En qué estado debe encontrarse el certificado para usar la firma?",
+    "options": [
+      "Una copia impresa de la firma",
+      "Un certificado digital vigente",
+      "Un correo personal nuevo"
+    ],
+    "answer": 2,
+    "correctFeedback": "Un certificado digital vigente. Se requiere certificado vigente y clave privada generada bajo control exclusivo.",
+    "incorrectFeedback": "Consulta el artículo 9. Se requiere certificado vigente y clave privada generada bajo control exclusivo.",
+    "sourcePublicId": "a1331c3e-0698-5d49-b5a2-5e3daceb8fa5",
+    "difficulty": "BASIC"
+  },
+  {
+    "level": 1,
+    "levelTitle": "Validez y principios de la firma",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "¿Quién controla la generación de la clave privada?",
+    "options": [
+      "Acceso compartido del departamento",
+      "Control permanente del proveedor",
+      "Control exclusivo del titular"
+    ],
+    "answer": 3,
+    "correctFeedback": "Control exclusivo del titular. Se requiere certificado vigente y clave privada generada bajo control exclusivo.",
+    "incorrectFeedback": "Consulta el artículo 9. Se requiere certificado vigente y clave privada generada bajo control exclusivo.",
+    "sourcePublicId": "a1331c3e-0698-5d49-b5a2-5e3daceb8fa5",
+    "difficulty": "BASIC"
+  },
+  {
+    "level": 2,
+    "levelTitle": "Certificados y responsabilidades",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "¿Qué calidad deben tener las declaraciones para identificar al titular?",
+    "options": [
+      "Usar los datos de quien recibe la solicitud",
+      "Declarar solo su nombre de pila",
+      "Proporcionar datos completos y veraces"
+    ],
+    "answer": 3,
+    "correctFeedback": "Proporcionar datos completos y veraces. El titular acredita su identidad con veracidad, protege la clave, comunica cambios y pide revocación si sospecha uso indebido tras un compromiso.",
+    "incorrectFeedback": "Consulta el artículo 22. El titular acredita su identidad con veracidad, protege la clave, comunica cambios y pide revocación si sospecha uso indebido tras un compromiso.",
+    "sourcePublicId": "f1a0bd98-b686-5bc2-9434-1b083ae8bb18",
+    "difficulty": "BASIC"
+  },
+  {
+    "level": 2,
+    "levelTitle": "Certificados y responsabilidades",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "¿Qué debe mantenerse secreto?",
+    "options": [
+      "Su clave privada y sus datos de creación de firma",
+      "El texto público de la ley",
+      "El nombre de la autoridad certificadora"
+    ],
+    "answer": 1,
+    "correctFeedback": "Su clave privada y sus datos de creación de firma. El titular acredita su identidad con veracidad, protege la clave, comunica cambios y pide revocación si sospecha uso indebido tras un compromiso.",
+    "incorrectFeedback": "Consulta el artículo 22. El titular acredita su identidad con veracidad, protege la clave, comunica cambios y pide revocación si sospecha uso indebido tras un compromiso.",
+    "sourcePublicId": "f1a0bd98-b686-5bc2-9434-1b083ae8bb18",
+    "difficulty": "BASIC"
+  },
+  {
+    "level": 2,
+    "levelTitle": "Certificados y responsabilidades",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "¿Qué hacer si se sospecha uso indebido tras comprometer la clave?",
+    "options": [
+      "Revocación del certificado",
+      "Renovación automática sin informar",
+      "Publicación de la clave"
+    ],
+    "answer": 1,
+    "correctFeedback": "Revocación del certificado. El titular acredita su identidad con veracidad, protege la clave, comunica cambios y pide revocación si sospecha uso indebido tras un compromiso.",
+    "incorrectFeedback": "Consulta el artículo 22. El titular acredita su identidad con veracidad, protege la clave, comunica cambios y pide revocación si sospecha uso indebido tras un compromiso.",
+    "sourcePublicId": "f1a0bd98-b686-5bc2-9434-1b083ae8bb18",
+    "difficulty": "BASIC"
+  },
+  {
+    "level": 2,
+    "levelTitle": "Certificados y responsabilidades",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "¿A quién se comunican cambios en los datos de identificación?",
+    "options": [
+      "A la autoridad certificadora respectiva",
+      "Al fabricante del teclado",
+      "Solo a sus contactos personales"
+    ],
+    "answer": 1,
+    "correctFeedback": "A la autoridad certificadora respectiva. El titular acredita su identidad con veracidad, protege la clave, comunica cambios y pide revocación si sospecha uso indebido tras un compromiso.",
+    "incorrectFeedback": "Consulta el artículo 22. El titular acredita su identidad con veracidad, protege la clave, comunica cambios y pide revocación si sospecha uso indebido tras un compromiso.",
+    "sourcePublicId": "f1a0bd98-b686-5bc2-9434-1b083ae8bb18",
+    "difficulty": "BASIC"
+  },
+  {
+    "level": 2,
+    "levelTitle": "Certificados y responsabilidades",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "¿Qué información puede pedir el titular sobre el uso de su certificado?",
+    "options": [
+      "Las contraseñas del personal",
+      "Las claves privadas de otros titulares",
+      "Condiciones y límites de uso"
+    ],
+    "answer": 3,
+    "correctFeedback": "Condiciones y límites de uso. El titular recibe información sobre el uso del certificado y los procedimientos de generación, y tiene derecho al tratamiento confidencial de sus datos.",
+    "incorrectFeedback": "Consulta el artículo 21. El titular recibe información sobre el uso del certificado y los procedimientos de generación, y tiene derecho al tratamiento confidencial de sus datos.",
+    "sourcePublicId": "93d11014-974a-506e-a265-70a9d142f7e5",
+    "difficulty": "BASIC"
+  },
+  {
+    "level": 2,
+    "levelTitle": "Certificados y responsabilidades",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "¿Qué derecho protege la información entregada a la autoridad certificadora?",
+    "options": [
+      "Difusión pública automática",
+      "Distribución libre a proveedores",
+      "Tratamiento confidencial conforme a las disposiciones aplicables"
+    ],
+    "answer": 3,
+    "correctFeedback": "Tratamiento confidencial conforme a las disposiciones aplicables. El titular recibe información sobre el uso del certificado y los procedimientos de generación, y tiene derecho al tratamiento confidencial de sus datos.",
+    "incorrectFeedback": "Consulta el artículo 21. El titular recibe información sobre el uso del certificado y los procedimientos de generación, y tiene derecho al tratamiento confidencial de sus datos.",
+    "sourcePublicId": "93d11014-974a-506e-a265-70a9d142f7e5",
+    "difficulty": "BASIC"
+  },
+  {
+    "level": 2,
+    "levelTitle": "Certificados y responsabilidades",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "¿Sobre qué procedimiento técnico tiene derecho a ser informado el titular?",
+    "options": [
+      "La copia de otra clave privada",
+      "La eliminación de todo registro",
+      "Las características generales de esos procedimientos"
+    ],
+    "answer": 3,
+    "correctFeedback": "Las características generales de esos procedimientos. El titular recibe información sobre el uso del certificado y los procedimientos de generación, y tiene derecho al tratamiento confidencial de sus datos.",
+    "incorrectFeedback": "Consulta el artículo 21. El titular recibe información sobre el uso del certificado y los procedimientos de generación, y tiene derecho al tratamiento confidencial de sus datos.",
+    "sourcePublicId": "93d11014-974a-506e-a265-70a9d142f7e5",
+    "difficulty": "BASIC"
+  },
+  {
+    "level": 2,
+    "levelTitle": "Certificados y responsabilidades",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "¿Qué organismo fiscal reconoce la ley como autoridad certificadora?",
+    "options": [
+      "Una notaría elegida al azar",
+      "Una cámara empresarial local",
+      "Servicio de Administración Tributaria"
+    ],
+    "answer": 3,
+    "correctFeedback": "Servicio de Administración Tributaria. El SAT figura entre las autoridades certificadoras reconocidas por la ley.",
+    "incorrectFeedback": "Consulta el artículo 23. El SAT figura entre las autoridades certificadoras reconocidas por la ley.",
+    "sourcePublicId": "61d736d9-2de4-595a-9733-212f322d44b8",
+    "difficulty": "BASIC"
+  },
+  {
+    "level": 2,
+    "levelTitle": "Certificados y responsabilidades",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "¿Quién debe firmar cuando una comunicación entre dependencias requiere firma avanzada?",
+    "options": [
+      "De cualquier persona que capture el texto",
+      "Del proveedor de almacenamiento",
+      "Del servidor público facultado"
+    ],
+    "answer": 3,
+    "correctFeedback": "Del servidor público facultado. En las comunicaciones entre dependencias firma, cuando se requiere, el servidor público facultado.",
+    "incorrectFeedback": "Consulta el artículo 10. En las comunicaciones entre dependencias firma, cuando se requiere, el servidor público facultado.",
+    "sourcePublicId": "8014b263-34c2-579d-817a-b0b08b5d4637",
+    "difficulty": "BASIC"
+  },
+  {
+    "level": 2,
+    "levelTitle": "Certificados y responsabilidades",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "¿Qué deben manifestar los particulares cuando optan por el trámite electrónico ofrecido?",
+    "options": [
+      "Su autorización para compartir la clave privada",
+      "Su conformidad con realizar así el trámite completo",
+      "Su renuncia general a toda notificación"
+    ],
+    "answer": 2,
+    "correctFeedback": "Su conformidad con realizar así el trámite completo. El particular expresa su conformidad con tramitar electrónicamente desde el inicio hasta la conclusión.",
+    "incorrectFeedback": "Consulta el artículo 11. El particular expresa su conformidad con tramitar electrónicamente desde el inicio hasta la conclusión.",
+    "sourcePublicId": "f8831d0e-6165-5717-b0bd-a9304bde7fb3",
+    "difficulty": "BASIC"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "Una dependencia recibe un mensaje de datos firmado bajo la ley. ¿En qué soporte admite la ley esa firma?",
+    "options": [
+      "Solo tarjetas de identificación",
+      "Documentos electrónicos y mensajes de datos",
+      "Solo hojas impresas"
+    ],
+    "answer": 2,
+    "correctFeedback": "Documentos electrónicos y mensajes de datos. La firma avanzada surte efectos equivalentes a la autógrafa en los supuestos previstos por la ley.",
+    "incorrectFeedback": "Consulta el artículo 7. La firma avanzada surte efectos equivalentes a la autógrafa en los supuestos previstos por la ley.",
+    "sourcePublicId": "708e3c46-7326-51b8-aea2-0d31eea75dd3",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "Un área rechaza un documento únicamente porque la firma válida es electrónica. ¿Qué regla debe considerar?",
+    "options": [
+      "Validez solo si también hay una fotografía",
+      "Validez exclusiva dentro de la misma computadora",
+      "Equivalencia de efectos con la firma autógrafa"
+    ],
+    "answer": 3,
+    "correctFeedback": "Equivalencia de efectos con la firma autógrafa. La firma avanzada surte efectos equivalentes a la autógrafa en los supuestos previstos por la ley.",
+    "incorrectFeedback": "Consulta el artículo 7. La firma avanzada surte efectos equivalentes a la autógrafa en los supuestos previstos por la ley.",
+    "sourcePublicId": "708e3c46-7326-51b8-aea2-0d31eea75dd3",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "Dos documentos equivalentes cumplen las reglas aplicables, uno con firma autógrafa y otro con firma avanzada. ¿Cómo se compara su valor probatorio?",
+    "options": [
+      "El digital prueba cualquier hecho sin revisión",
+      "Se reconoce el mismo valor conforme a las disposiciones aplicables",
+      "El digital carece siempre de valor"
+    ],
+    "answer": 2,
+    "correctFeedback": "Se reconoce el mismo valor conforme a las disposiciones aplicables. La firma avanzada surte efectos equivalentes a la autógrafa en los supuestos previstos por la ley.",
+    "incorrectFeedback": "Consulta el artículo 7. La firma avanzada surte efectos equivalentes a la autógrafa en los supuestos previstos por la ley.",
+    "sourcePublicId": "708e3c46-7326-51b8-aea2-0d31eea75dd3",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "En una revisión interesa acreditar que el mensaje es atribuible a Ana. ¿Qué principio se examina?",
+    "options": [
+      "Neutralidad tecnológica",
+      "Confidencialidad",
+      "Autenticidad"
+    ],
+    "answer": 3,
+    "correctFeedback": "Autenticidad. Los principios permiten evaluar la atribución de la firma, la integridad del contenido y su equivalencia funcional, entre otras propiedades.",
+    "incorrectFeedback": "Consulta el artículo 8. Los principios permiten evaluar la atribución de la firma, la integridad del contenido y su equivalencia funcional, entre otras propiedades.",
+    "sourcePublicId": "008a56f0-26ff-55f6-91ae-86ab927f1fdf",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "El importe de una orden cambia después de firmarla. ¿Qué propiedad se pone en duda?",
+    "options": [
+      "Integridad",
+      "Neutralidad tecnológica",
+      "Equivalencia funcional"
+    ],
+    "answer": 1,
+    "correctFeedback": "Integridad. Los principios permiten evaluar la atribución de la firma, la integridad del contenido y su equivalencia funcional, entre otras propiedades.",
+    "incorrectFeedback": "Consulta el artículo 8. Los principios permiten evaluar la atribución de la firma, la integridad del contenido y su equivalencia funcional, entre otras propiedades.",
+    "sourcePublicId": "008a56f0-26ff-55f6-91ae-86ab927f1fdf",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "Una licitación de servicios de certificación pretende excluir tecnologías sin justificación. ¿Qué principio debe revisarse?",
+    "options": [
+      "Neutralidad tecnológica",
+      "No repudio",
+      "Autenticidad"
+    ],
+    "answer": 1,
+    "correctFeedback": "Neutralidad tecnológica. Los principios permiten evaluar la atribución de la firma, la integridad del contenido y su equivalencia funcional, entre otras propiedades.",
+    "incorrectFeedback": "Consulta el artículo 8. Los principios permiten evaluar la atribución de la firma, la integridad del contenido y su equivalencia funcional, entre otras propiedades.",
+    "sourcePublicId": "008a56f0-26ff-55f6-91ae-86ab927f1fdf",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "Un trámite pide firma y acepta una firma avanzada válida en el documento digital. ¿Qué principio ilustra?",
+    "options": [
+      "Equivalencia funcional",
+      "Neutralidad tecnológica",
+      "Confidencialidad"
+    ],
+    "answer": 1,
+    "correctFeedback": "Equivalencia funcional. Los principios permiten evaluar la atribución de la firma, la integridad del contenido y su equivalencia funcional, entre otras propiedades.",
+    "incorrectFeedback": "Consulta el artículo 8. Los principios permiten evaluar la atribución de la firma, la integridad del contenido y su equivalencia funcional, entre otras propiedades.",
+    "sourcePublicId": "008a56f0-26ff-55f6-91ae-86ab927f1fdf",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "Alguien desconoce la autoría de un documento cuya firma se atribuye exclusivamente a esa persona. ¿Qué principio resulta pertinente?",
+    "options": [
+      "Neutralidad tecnológica",
+      "Disponibilidad del archivo",
+      "No repudio"
+    ],
+    "answer": 3,
+    "correctFeedback": "No repudio. Los principios permiten evaluar la atribución de la firma, la integridad del contenido y su equivalencia funcional, entre otras propiedades.",
+    "incorrectFeedback": "Consulta el artículo 8. Los principios permiten evaluar la atribución de la firma, la integridad del contenido y su equivalencia funcional, entre otras propiedades.",
+    "sourcePublicId": "008a56f0-26ff-55f6-91ae-86ab927f1fdf",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "El certificado de Luis expiró ayer. ¿Qué requisito falta para firmar hoy bajo esta ley?",
+    "options": [
+      "Un correo personal nuevo",
+      "Un certificado digital vigente",
+      "Una copia impresa de la firma"
+    ],
+    "answer": 2,
+    "correctFeedback": "Un certificado digital vigente. Se requiere certificado vigente y clave privada generada bajo control exclusivo.",
+    "incorrectFeedback": "Consulta el artículo 9. Se requiere certificado vigente y clave privada generada bajo control exclusivo.",
+    "sourcePublicId": "a1331c3e-0698-5d49-b5a2-5e3daceb8fa5",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "Un proveedor propone generar la clave de su cliente y quedarse con una copia. ¿Qué criterio aplica?",
+    "options": [
+      "Acceso compartido del departamento",
+      "Control exclusivo del titular",
+      "Control permanente del proveedor"
+    ],
+    "answer": 2,
+    "correctFeedback": "Control exclusivo del titular. Se requiere certificado vigente y clave privada generada bajo control exclusivo.",
+    "incorrectFeedback": "Consulta el artículo 9. Se requiere certificado vigente y clave privada generada bajo control exclusivo.",
+    "sourcePublicId": "a1331c3e-0698-5d49-b5a2-5e3daceb8fa5",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "Una solicitante detecta información incompleta en la documentación con que se identifica. ¿Qué obligación debe atender?",
+    "options": [
+      "Proporcionar datos completos y veraces",
+      "Usar los datos de quien recibe la solicitud",
+      "Declarar solo su nombre de pila"
+    ],
+    "answer": 1,
+    "correctFeedback": "Proporcionar datos completos y veraces. El titular acredita su identidad con veracidad, protege la clave, comunica cambios y pide revocación si sospecha uso indebido tras un compromiso.",
+    "incorrectFeedback": "Consulta el artículo 22. El titular acredita su identidad con veracidad, protege la clave, comunica cambios y pide revocación si sospecha uso indebido tras un compromiso.",
+    "sourcePublicId": "f1a0bd98-b686-5bc2-9434-1b083ae8bb18",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "Una técnica de soporte pide que un usuario le envíe el archivo de clave privada. ¿Qué debe proteger el usuario?",
+    "options": [
+      "El texto público de la ley",
+      "El nombre de la autoridad certificadora",
+      "Su clave privada y sus datos de creación de firma"
+    ],
+    "answer": 3,
+    "correctFeedback": "Su clave privada y sus datos de creación de firma. El titular acredita su identidad con veracidad, protege la clave, comunica cambios y pide revocación si sospecha uso indebido tras un compromiso.",
+    "incorrectFeedback": "Consulta el artículo 22. El titular acredita su identidad con veracidad, protege la clave, comunica cambios y pide revocación si sospecha uso indebido tras un compromiso.",
+    "sourcePublicId": "f1a0bd98-b686-5bc2-9434-1b083ae8bb18",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "Alguien obtiene la clave y su frase de seguridad. ¿Qué pide el titular a la autoridad certificadora?",
+    "options": [
+      "Revocación del certificado",
+      "Renovación automática sin informar",
+      "Publicación de la clave"
+    ],
+    "answer": 1,
+    "correctFeedback": "Revocación del certificado. El titular acredita su identidad con veracidad, protege la clave, comunica cambios y pide revocación si sospecha uso indebido tras un compromiso.",
+    "incorrectFeedback": "Consulta el artículo 22. El titular acredita su identidad con veracidad, protege la clave, comunica cambios y pide revocación si sospecha uso indebido tras un compromiso.",
+    "sourcePublicId": "f1a0bd98-b686-5bc2-9434-1b083ae8bb18",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "Cambia un dato con el que se identificó la titular al solicitar su certificado. ¿A quién avisa?",
+    "options": [
+      "Al fabricante del teclado",
+      "Solo a sus contactos personales",
+      "A la autoridad certificadora respectiva"
+    ],
+    "answer": 3,
+    "correctFeedback": "A la autoridad certificadora respectiva. El titular acredita su identidad con veracidad, protege la clave, comunica cambios y pide revocación si sospecha uso indebido tras un compromiso.",
+    "incorrectFeedback": "Consulta el artículo 22. El titular acredita su identidad con veracidad, protege la clave, comunica cambios y pide revocación si sospecha uso indebido tras un compromiso.",
+    "sourcePublicId": "f1a0bd98-b686-5bc2-9434-1b083ae8bb18",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "Una persona necesita saber para qué trámites sirve su certificado. ¿Qué debe explicarle la autoridad emisora?",
+    "options": [
+      "Condiciones y límites de uso",
+      "Las claves privadas de otros titulares",
+      "Las contraseñas del personal"
+    ],
+    "answer": 1,
+    "correctFeedback": "Condiciones y límites de uso. El titular recibe información sobre el uso del certificado y los procedimientos de generación, y tiene derecho al tratamiento confidencial de sus datos.",
+    "incorrectFeedback": "Consulta el artículo 21. El titular recibe información sobre el uso del certificado y los procedimientos de generación, y tiene derecho al tratamiento confidencial de sus datos.",
+    "sourcePublicId": "93d11014-974a-506e-a265-70a9d142f7e5",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "Al tramitar un certificado se entregan datos identificativos. ¿Qué trato debe recibir esa información?",
+    "options": [
+      "Distribución libre a proveedores",
+      "Tratamiento confidencial conforme a las disposiciones aplicables",
+      "Difusión pública automática"
+    ],
+    "answer": 2,
+    "correctFeedback": "Tratamiento confidencial conforme a las disposiciones aplicables. El titular recibe información sobre el uso del certificado y los procedimientos de generación, y tiene derecho al tratamiento confidencial de sus datos.",
+    "incorrectFeedback": "Consulta el artículo 21. El titular recibe información sobre el uso del certificado y los procedimientos de generación, y tiene derecho al tratamiento confidencial de sus datos.",
+    "sourcePublicId": "93d11014-974a-506e-a265-70a9d142f7e5",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "Antes de activar su firma, una persona pregunta cómo se generan certificado y clave. ¿Qué puede solicitar?",
+    "options": [
+      "La eliminación de todo registro",
+      "La copia de otra clave privada",
+      "Las características generales de esos procedimientos"
+    ],
+    "answer": 3,
+    "correctFeedback": "Las características generales de esos procedimientos. El titular recibe información sobre el uso del certificado y los procedimientos de generación, y tiene derecho al tratamiento confidencial de sus datos.",
+    "incorrectFeedback": "Consulta el artículo 21. El titular recibe información sobre el uso del certificado y los procedimientos de generación, y tiene derecho al tratamiento confidencial de sus datos.",
+    "sourcePublicId": "93d11014-974a-506e-a265-70a9d142f7e5",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "Se comparan tres instituciones para identificar la que figura en el artículo 23. ¿Cuál corresponde?",
+    "options": [
+      "Una cámara empresarial local",
+      "Servicio de Administración Tributaria",
+      "Una notaría elegida al azar"
+    ],
+    "answer": 2,
+    "correctFeedback": "Servicio de Administración Tributaria. El SAT figura entre las autoridades certificadoras reconocidas por la ley.",
+    "incorrectFeedback": "Consulta el artículo 23. El SAT figura entre las autoridades certificadoras reconocidas por la ley.",
+    "sourcePublicId": "61d736d9-2de4-595a-9733-212f322d44b8",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "Una dependencia prepara una comunicación oficial que exige firma. ¿De quién se requiere la firma avanzada?",
+    "options": [
+      "Del proveedor de almacenamiento",
+      "Del servidor público facultado",
+      "De cualquier persona que capture el texto"
+    ],
+    "answer": 2,
+    "correctFeedback": "Del servidor público facultado. En las comunicaciones entre dependencias firma, cuando se requiere, el servidor público facultado.",
+    "incorrectFeedback": "Consulta el artículo 10. En las comunicaciones entre dependencias firma, cuando se requiere, el servidor público facultado.",
+    "sourcePublicId": "8014b263-34c2-579d-817a-b0b08b5d4637",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "Una entidad ofrece tramitar un expediente por medios electrónicos hasta su conclusión. ¿Qué debe expresar la persona?",
+    "options": [
+      "Su conformidad con realizar así el trámite completo",
+      "Su renuncia general a toda notificación",
+      "Su autorización para compartir la clave privada"
+    ],
+    "answer": 1,
+    "correctFeedback": "Su conformidad con realizar así el trámite completo. El particular expresa su conformidad con tramitar electrónicamente desde el inicio hasta la conclusión.",
+    "incorrectFeedback": "Consulta el artículo 11. El particular expresa su conformidad con tramitar electrónicamente desde el inicio hasta la conclusión.",
+    "sourcePublicId": "f8831d0e-6165-5717-b0bd-a9304bde7fb3",
+    "difficulty": "INTERMEDIATE"
+  }
+]

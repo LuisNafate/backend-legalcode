@@ -4,7 +4,7 @@ from .administration import AdminAccountsView, AdminDeactivateAccountView
 from .audit import AuditDetailView, AuditReportView, AuditRunsView, AuditTemplateView
 from .catalog import CourseDetailView, CourseListView
 from .certificates import CertificateIssueView, CertificatePdfView, CertificateVerificationView
-from .content_admin import AdminContentView
+from .content_admin import AdminContentView, PreparedCourseView
 from .glossary import GlossaryView
 from .learning import AttemptAnswerView, AttemptStartView, LatestResultView
 from .lex import LexDialogView
@@ -18,6 +18,7 @@ from .profile import ProfileProgressView
 from .views import HealthView
 
 urlpatterns = [
+    path("admin/content/<uuid:course_uuid>/prepared/", PreparedCourseView.as_view()),
     path("admin/content/", AdminContentView.as_view(), name="admin-content"),
     path("admin/accounts/", AdminAccountsView.as_view(), name="admin-accounts"),
     path("admin/accounts/<uuid:account_uuid>/deactivate/",

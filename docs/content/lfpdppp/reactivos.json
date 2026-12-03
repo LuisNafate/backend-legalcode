@@ -1,0 +1,642 @@
+[
+  {
+    "level": 1,
+    "levelTitle": "Avisos y protección de datos",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "¿Qué permite decidir un aviso de privacidad?",
+    "options": [
+      "Renunciar a derechos futuros",
+      "Tomar una decisión informada",
+      "Autorizar cualquier uso posterior"
+    ],
+    "answer": 2,
+    "correctFeedback": "Tomar una decisión informada. El aviso permite tomar decisiones informadas sobre el tratamiento.",
+    "incorrectFeedback": "Consulta el artículo 14. El aviso permite tomar decisiones informadas sobre el tratamiento.",
+    "sourcePublicId": "d1431af2-bdd0-5f81-a809-939e4bbc105f",
+    "difficulty": "BASIC"
+  },
+  {
+    "level": 1,
+    "levelTitle": "Avisos y protección de datos",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "¿Qué datos del responsable deben figurar en el aviso?",
+    "options": [
+      "Nombre de cada cliente",
+      "Identidad y domicilio del responsable",
+      "Inventario de computadoras"
+    ],
+    "answer": 2,
+    "correctFeedback": "Identidad y domicilio del responsable. El aviso identifica al responsable, los datos y los fines. Explica opciones para limitar usos, ejercer derechos y conocer cambios.",
+    "incorrectFeedback": "Consulta el artículo 15. El aviso identifica al responsable, los datos y los fines. Explica opciones para limitar usos, ejercer derechos y conocer cambios.",
+    "sourcePublicId": "483e27a0-42cd-53c3-b366-fa2626c607cd",
+    "difficulty": "BASIC"
+  },
+  {
+    "level": 1,
+    "levelTitle": "Avisos y protección de datos",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "¿Qué debe distinguir la descripción de los datos recabados?",
+    "options": [
+      "Cuáles de los datos son sensibles",
+      "Cuáles empleados imprimen la ficha",
+      "Cuáles archivos pesan más"
+    ],
+    "answer": 1,
+    "correctFeedback": "Cuáles de los datos son sensibles. El aviso identifica al responsable, los datos y los fines. Explica opciones para limitar usos, ejercer derechos y conocer cambios.",
+    "incorrectFeedback": "Consulta el artículo 15. El aviso identifica al responsable, los datos y los fines. Explica opciones para limitar usos, ejercer derechos y conocer cambios.",
+    "sourcePublicId": "483e27a0-42cd-53c3-b366-fa2626c607cd",
+    "difficulty": "BASIC"
+  },
+  {
+    "level": 1,
+    "levelTitle": "Avisos y protección de datos",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "¿Cómo se describen los fines del tratamiento?",
+    "options": [
+      "Solo el nombre del programa de registro",
+      "Los usos previstos e identificar aquellos que requieren consentimiento",
+      "Una autorización sin fines definidos"
+    ],
+    "answer": 2,
+    "correctFeedback": "Los usos previstos e identificar aquellos que requieren consentimiento. El aviso identifica al responsable, los datos y los fines. Explica opciones para limitar usos, ejercer derechos y conocer cambios.",
+    "incorrectFeedback": "Consulta el artículo 15. El aviso identifica al responsable, los datos y los fines. Explica opciones para limitar usos, ejercer derechos y conocer cambios.",
+    "sourcePublicId": "483e27a0-42cd-53c3-b366-fa2626c607cd",
+    "difficulty": "BASIC"
+  },
+  {
+    "level": 1,
+    "levelTitle": "Avisos y protección de datos",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "¿Qué debe indicar un aviso respecto de los derechos ARCO?",
+    "options": [
+      "Un permiso previo de los demás clientes",
+      "La contraseña de administración",
+      "Medios y procedimiento para ejercer sus derechos"
+    ],
+    "answer": 3,
+    "correctFeedback": "Medios y procedimiento para ejercer sus derechos. El aviso identifica al responsable, los datos y los fines. Explica opciones para limitar usos, ejercer derechos y conocer cambios.",
+    "incorrectFeedback": "Consulta el artículo 15. El aviso identifica al responsable, los datos y los fines. Explica opciones para limitar usos, ejercer derechos y conocer cambios.",
+    "sourcePublicId": "483e27a0-42cd-53c3-b366-fa2626c607cd",
+    "difficulty": "BASIC"
+  },
+  {
+    "level": 1,
+    "levelTitle": "Avisos y protección de datos",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "¿Qué información anticipa una modificación del aviso?",
+    "options": [
+      "Que el texto nunca cambiará",
+      "Cómo comunicará los cambios",
+      "Que deben pedir copia judicial"
+    ],
+    "answer": 2,
+    "correctFeedback": "Cómo comunicará los cambios. El aviso identifica al responsable, los datos y los fines. Explica opciones para limitar usos, ejercer derechos y conocer cambios.",
+    "incorrectFeedback": "Consulta el artículo 15. El aviso identifica al responsable, los datos y los fines. Explica opciones para limitar usos, ejercer derechos y conocer cambios.",
+    "sourcePublicId": "483e27a0-42cd-53c3-b366-fa2626c607cd",
+    "difficulty": "BASIC"
+  },
+  {
+    "level": 1,
+    "levelTitle": "Avisos y protección de datos",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "¿Qué acompaña al aviso simplificado en una app?",
+    "options": [
+      "Acceso al aviso integral",
+      "Acceso al expediente de otro cliente",
+      "Acceso a la consola interna"
+    ],
+    "answer": 1,
+    "correctFeedback": "Acceso al aviso integral. El momento y el formato del aviso dependen del canal de recolección. El aviso simplificado remite al integral.",
+    "incorrectFeedback": "Consulta el artículo 16. El momento y el formato del aviso dependen del canal de recolección. El aviso simplificado remite al integral.",
+    "sourcePublicId": "a3cd1553-a71a-57fd-a84b-467e7d0dff6c",
+    "difficulty": "BASIC"
+  },
+  {
+    "level": 1,
+    "levelTitle": "Avisos y protección de datos",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "¿Cuándo se entrega el aviso al recabar datos personalmente en papel si no se facilitó antes?",
+    "options": [
+      "En el momento de obtener los datos",
+      "Únicamente si ocurre una incidencia",
+      "Solo cuando termine el contrato"
+    ],
+    "answer": 1,
+    "correctFeedback": "En el momento de obtener los datos. El momento y el formato del aviso dependen del canal de recolección. El aviso simplificado remite al integral.",
+    "incorrectFeedback": "Consulta el artículo 16. El momento y el formato del aviso dependen del canal de recolección. El aviso simplificado remite al integral.",
+    "sourcePublicId": "a3cd1553-a71a-57fd-a84b-467e7d0dff6c",
+    "difficulty": "BASIC"
+  },
+  {
+    "level": 1,
+    "levelTitle": "Avisos y protección de datos",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "¿Qué clases de medidas protegen los datos?",
+    "options": [
+      "Combinar medidas técnicas, físicas y administrativas",
+      "Dejar la protección a cada cliente",
+      "Comprar únicamente más licencias"
+    ],
+    "answer": 1,
+    "correctFeedback": "Combinar medidas técnicas, físicas y administrativas. Las medidas físicas, técnicas y administrativas deben considerar el riesgo y la sensibilidad de los datos.",
+    "incorrectFeedback": "Consulta el artículo 18. Las medidas físicas, técnicas y administrativas deben considerar el riesgo y la sensibilidad de los datos.",
+    "sourcePublicId": "8f6fde27-971b-5b71-b1de-88ba88a2b10c",
+    "difficulty": "BASIC"
+  },
+  {
+    "level": 1,
+    "levelTitle": "Avisos y protección de datos",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "¿Qué orienta la intensidad de las medidas de seguridad?",
+    "options": [
+      "Solo la antigüedad del equipo",
+      "La sensibilidad y las posibles consecuencias para las personas",
+      "Únicamente el número de oficinas"
+    ],
+    "answer": 2,
+    "correctFeedback": "La sensibilidad y las posibles consecuencias para las personas. Las medidas físicas, técnicas y administrativas deben considerar el riesgo y la sensibilidad de los datos.",
+    "incorrectFeedback": "Consulta el artículo 18. Las medidas físicas, técnicas y administrativas deben considerar el riesgo y la sensibilidad de los datos.",
+    "sourcePublicId": "8f6fde27-971b-5b71-b1de-88ba88a2b10c",
+    "difficulty": "BASIC"
+  },
+  {
+    "level": 2,
+    "levelTitle": "Derechos de las personas titulares",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "¿A quién se informa una vulneración que afecta significativamente derechos de titulares?",
+    "options": [
+      "Solo el proveedor de internet",
+      "Solo los accionistas",
+      "Las personas titulares afectadas"
+    ],
+    "answer": 3,
+    "correctFeedback": "Las personas titulares afectadas. Una vulneración con impacto significativo en los derechos exige informar inmediatamente a las personas afectadas.",
+    "incorrectFeedback": "Consulta el artículo 19. Una vulneración con impacto significativo en los derechos exige informar inmediatamente a las personas afectadas.",
+    "sourcePublicId": "02d52238-6bdd-5c4b-92a0-9068c8e59ad2",
+    "difficulty": "BASIC"
+  },
+  {
+    "level": 2,
+    "levelTitle": "Derechos de las personas titulares",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "¿Para qué sirve avisar de una vulneración significativa?",
+    "options": [
+      "Eliminar el deber de investigar",
+      "Que las personas puedan defender sus derechos",
+      "Cancelar automáticamente todas las cuentas"
+    ],
+    "answer": 2,
+    "correctFeedback": "Que las personas puedan defender sus derechos. Una vulneración con impacto significativo en los derechos exige informar inmediatamente a las personas afectadas.",
+    "incorrectFeedback": "Consulta el artículo 19. Una vulneración con impacto significativo en los derechos exige informar inmediatamente a las personas afectadas.",
+    "sourcePublicId": "02d52238-6bdd-5c4b-92a0-9068c8e59ad2",
+    "difficulty": "BASIC"
+  },
+  {
+    "level": 2,
+    "levelTitle": "Derechos de las personas titulares",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "¿Cuánto dura el deber de confidencialidad del personal?",
+    "options": [
+      "Mantener la confidencialidad tras terminar la relación",
+      "Publicarlos si ya no trabaja ahí",
+      "Entregarlos a su nuevo empleador"
+    ],
+    "answer": 1,
+    "correctFeedback": "Mantener la confidencialidad tras terminar la relación. El deber de reserva continúa al terminar la relación con el responsable.",
+    "incorrectFeedback": "Consulta el artículo 20. El deber de reserva continúa al terminar la relación con el responsable.",
+    "sourcePublicId": "efd3590a-0f91-5621-86b7-28794dec4caf",
+    "difficulty": "BASIC"
+  },
+  {
+    "level": 2,
+    "levelTitle": "Derechos de las personas titulares",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "¿Quién puede ejercer los derechos ARCO?",
+    "options": [
+      "Solo el responsable del sistema",
+      "Cualquier conocido sin representación",
+      "La persona titular o su representante legal"
+    ],
+    "answer": 3,
+    "correctFeedback": "La persona titular o su representante legal. El titular o su representante puede ejercer cada derecho ARCO independientemente.",
+    "incorrectFeedback": "Consulta el artículo 21. El titular o su representante puede ejercer cada derecho ARCO independientemente.",
+    "sourcePublicId": "8d326528-ad30-5164-8a13-add6d9c78c80",
+    "difficulty": "BASIC"
+  },
+  {
+    "level": 2,
+    "levelTitle": "Derechos de las personas titulares",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "¿Qué orden deben seguir los derechos ARCO?",
+    "options": [
+      "Cada derecho puede ejercerse independientemente",
+      "Siempre se empieza por cancelación",
+      "La oposición excluye toda rectificación"
+    ],
+    "answer": 1,
+    "correctFeedback": "Cada derecho puede ejercerse independientemente. El titular o su representante puede ejercer cada derecho ARCO independientemente.",
+    "incorrectFeedback": "Consulta el artículo 21. El titular o su representante puede ejercer cada derecho ARCO independientemente.",
+    "sourcePublicId": "8d326528-ad30-5164-8a13-add6d9c78c80",
+    "difficulty": "BASIC"
+  },
+  {
+    "level": 2,
+    "levelTitle": "Derechos de las personas titulares",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "¿Qué derecho permite conocer los datos que conserva una empresa?",
+    "options": [
+      "Rectificación",
+      "Cancelación",
+      "Acceso"
+    ],
+    "answer": 3,
+    "correctFeedback": "Acceso. El acceso permite conocer la información propia y las condiciones de su tratamiento.",
+    "incorrectFeedback": "Consulta el artículo 22. El acceso permite conocer la información propia y las condiciones de su tratamiento.",
+    "sourcePublicId": "c1112eae-fc34-541a-ab16-00d90d76327a",
+    "difficulty": "BASIC"
+  },
+  {
+    "level": 2,
+    "levelTitle": "Derechos de las personas titulares",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "¿Qué derecho permite corregir un dato inexacto?",
+    "options": [
+      "Acceso exclusivamente",
+      "Rectificación",
+      "Oposición"
+    ],
+    "answer": 2,
+    "correctFeedback": "Rectificación. La rectificación corrige datos inexactos, incompletos o desactualizados.",
+    "incorrectFeedback": "Consulta el artículo 23. La rectificación corrige datos inexactos, incompletos o desactualizados.",
+    "sourcePublicId": "bcd74397-404b-5ff2-aa77-839dabae0283",
+    "difficulty": "BASIC"
+  },
+  {
+    "level": 2,
+    "levelTitle": "Derechos de las personas titulares",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "¿Qué etapa precede a la supresión por cancelación?",
+    "options": [
+      "Bloquear los datos antes de suprimirlos",
+      "Continuar su uso comercial",
+      "Publicar el expediente"
+    ],
+    "answer": 1,
+    "correctFeedback": "Bloquear los datos antes de suprimirlos. El bloqueo precede a la supresión. La rectificación o cancelación se comunica a terceros que aún tratan los datos transmitidos.",
+    "incorrectFeedback": "Consulta el artículo 24. El bloqueo precede a la supresión. La rectificación o cancelación se comunica a terceros que aún tratan los datos transmitidos.",
+    "sourcePublicId": "cf988395-9b5b-5ec1-a255-7903cb2e06f0",
+    "difficulty": "BASIC"
+  },
+  {
+    "level": 2,
+    "levelTitle": "Derechos de las personas titulares",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "¿Qué puede justificar conservar datos ante una solicitud de cancelación?",
+    "options": [
+      "La obligación legal aplicable a ese registro",
+      "La conveniencia de vender publicidad",
+      "El costo de responder correos"
+    ],
+    "answer": 1,
+    "correctFeedback": "La obligación legal aplicable a ese registro. Ciertas obligaciones legales o contractuales justifican conservar datos ante una solicitud de cancelación.",
+    "incorrectFeedback": "Consulta el artículo 25. Ciertas obligaciones legales o contractuales justifican conservar datos ante una solicitud de cancelación.",
+    "sourcePublicId": "f4231527-8436-5922-9c3a-0b8d4419de98",
+    "difficulty": "BASIC"
+  },
+  {
+    "level": 2,
+    "levelTitle": "Derechos de las personas titulares",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "¿A quién se comunica una rectificación si el tercero sigue tratando los datos transmitidos?",
+    "options": [
+      "Informar al tercero para que también lo rectifique",
+      "Esperar la siguiente venta",
+      "Dejar ambas direcciones como vigentes"
+    ],
+    "answer": 1,
+    "correctFeedback": "Informar al tercero para que también lo rectifique. El bloqueo precede a la supresión. La rectificación o cancelación se comunica a terceros que aún tratan los datos transmitidos.",
+    "incorrectFeedback": "Consulta el artículo 24. El bloqueo precede a la supresión. La rectificación o cancelación se comunica a terceros que aún tratan los datos transmitidos.",
+    "sourcePublicId": "cf988395-9b5b-5ec1-a255-7903cb2e06f0",
+    "difficulty": "BASIC"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "Una academia explica el uso de los datos antes de inscribir. ¿Qué propósito cumple?",
+    "options": [
+      "Renunciar a derechos futuros",
+      "Autorizar cualquier uso posterior",
+      "Tomar una decisión informada"
+    ],
+    "answer": 3,
+    "correctFeedback": "Tomar una decisión informada. El aviso permite tomar decisiones informadas sobre el tratamiento.",
+    "incorrectFeedback": "Consulta el artículo 14. El aviso permite tomar decisiones informadas sobre el tratamiento.",
+    "sourcePublicId": "d1431af2-bdd0-5f81-a809-939e4bbc105f",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "Una tienda indica su marca pero omite quién trata los datos y dónde localizarlo. ¿Qué debe completar?",
+    "options": [
+      "Identidad y domicilio del responsable",
+      "Inventario de computadoras",
+      "Nombre de cada cliente"
+    ],
+    "answer": 1,
+    "correctFeedback": "Identidad y domicilio del responsable. El aviso identifica al responsable, los datos y los fines. Explica opciones para limitar usos, ejercer derechos y conocer cambios.",
+    "incorrectFeedback": "Consulta el artículo 15. El aviso identifica al responsable, los datos y los fines. Explica opciones para limitar usos, ejercer derechos y conocer cambios.",
+    "sourcePublicId": "483e27a0-42cd-53c3-b366-fa2626c607cd",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "Una clínica pide antecedentes médicos y teléfono en la misma ficha. ¿Qué debe hacer explícito en el aviso?",
+    "options": [
+      "Cuáles archivos pesan más",
+      "Cuáles de los datos son sensibles",
+      "Cuáles empleados imprimen la ficha"
+    ],
+    "answer": 2,
+    "correctFeedback": "Cuáles de los datos son sensibles. El aviso identifica al responsable, los datos y los fines. Explica opciones para limitar usos, ejercer derechos y conocer cambios.",
+    "incorrectFeedback": "Consulta el artículo 15. El aviso identifica al responsable, los datos y los fines. Explica opciones para limitar usos, ejercer derechos y conocer cambios.",
+    "sourcePublicId": "483e27a0-42cd-53c3-b366-fa2626c607cd",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "Un gimnasio explica que recaba datos pero omite para qué. ¿Qué debe añadir?",
+    "options": [
+      "Los usos previstos e identificar aquellos que requieren consentimiento",
+      "Una autorización sin fines definidos",
+      "Solo el nombre del programa de registro"
+    ],
+    "answer": 1,
+    "correctFeedback": "Los usos previstos e identificar aquellos que requieren consentimiento. El aviso identifica al responsable, los datos y los fines. Explica opciones para limitar usos, ejercer derechos y conocer cambios.",
+    "incorrectFeedback": "Consulta el artículo 15. El aviso identifica al responsable, los datos y los fines. Explica opciones para limitar usos, ejercer derechos y conocer cambios.",
+    "sourcePublicId": "483e27a0-42cd-53c3-b366-fa2626c607cd",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "Una persona busca dónde corregir sus datos. ¿Qué información debería encontrar en el aviso?",
+    "options": [
+      "Un permiso previo de los demás clientes",
+      "Medios y procedimiento para ejercer sus derechos",
+      "La contraseña de administración"
+    ],
+    "answer": 2,
+    "correctFeedback": "Medios y procedimiento para ejercer sus derechos. El aviso identifica al responsable, los datos y los fines. Explica opciones para limitar usos, ejercer derechos y conocer cambios.",
+    "incorrectFeedback": "Consulta el artículo 15. El aviso identifica al responsable, los datos y los fines. Explica opciones para limitar usos, ejercer derechos y conocer cambios.",
+    "sourcePublicId": "483e27a0-42cd-53c3-b366-fa2626c607cd",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "Una editorial actualizará su política. ¿Qué debe haber explicado a sus lectores?",
+    "options": [
+      "Que el texto nunca cambiará",
+      "Que deben pedir copia judicial",
+      "Cómo comunicará los cambios"
+    ],
+    "answer": 3,
+    "correctFeedback": "Cómo comunicará los cambios. El aviso identifica al responsable, los datos y los fines. Explica opciones para limitar usos, ejercer derechos y conocer cambios.",
+    "incorrectFeedback": "Consulta el artículo 15. El aviso identifica al responsable, los datos y los fines. Explica opciones para limitar usos, ejercer derechos y conocer cambios.",
+    "sourcePublicId": "483e27a0-42cd-53c3-b366-fa2626c607cd",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "Una pantalla móvil presenta el aviso simplificado. ¿Qué enlace debe ofrecer?",
+    "options": [
+      "Acceso a la consola interna",
+      "Acceso al expediente de otro cliente",
+      "Acceso al aviso integral"
+    ],
+    "answer": 3,
+    "correctFeedback": "Acceso al aviso integral. El momento y el formato del aviso dependen del canal de recolección. El aviso simplificado remite al integral.",
+    "incorrectFeedback": "Consulta el artículo 16. El momento y el formato del aviso dependen del canal de recolección. El aviso simplificado remite al integral.",
+    "sourcePublicId": "a3cd1553-a71a-57fd-a84b-467e7d0dff6c",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "En recepción se llena por primera vez una ficha impresa. ¿Cuándo se da a conocer el aviso?",
+    "options": [
+      "En el momento de obtener los datos",
+      "Solo cuando termine el contrato",
+      "Únicamente si ocurre una incidencia"
+    ],
+    "answer": 1,
+    "correctFeedback": "En el momento de obtener los datos. El momento y el formato del aviso dependen del canal de recolección. El aviso simplificado remite al integral.",
+    "incorrectFeedback": "Consulta el artículo 16. El momento y el formato del aviso dependen del canal de recolección. El aviso simplificado remite al integral.",
+    "sourcePublicId": "a3cd1553-a71a-57fd-a84b-467e7d0dff6c",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "Un negocio ya instaló antivirus. ¿Qué plan cubre también el acceso al archivo físico y los procedimientos del personal?",
+    "options": [
+      "Dejar la protección a cada cliente",
+      "Combinar medidas técnicas, físicas y administrativas",
+      "Comprar únicamente más licencias"
+    ],
+    "answer": 2,
+    "correctFeedback": "Combinar medidas técnicas, físicas y administrativas. Las medidas físicas, técnicas y administrativas deben considerar el riesgo y la sensibilidad de los datos.",
+    "incorrectFeedback": "Consulta el artículo 18. Las medidas físicas, técnicas y administrativas deben considerar el riesgo y la sensibilidad de los datos.",
+    "sourcePublicId": "8f6fde27-971b-5b71-b1de-88ba88a2b10c",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "Una clínica compara riesgos de listas de citas e historiales. ¿Qué criterio debe usar?",
+    "options": [
+      "Solo la antigüedad del equipo",
+      "La sensibilidad y las posibles consecuencias para las personas",
+      "Únicamente el número de oficinas"
+    ],
+    "answer": 2,
+    "correctFeedback": "La sensibilidad y las posibles consecuencias para las personas. Las medidas físicas, técnicas y administrativas deben considerar el riesgo y la sensibilidad de los datos.",
+    "incorrectFeedback": "Consulta el artículo 18. Las medidas físicas, técnicas y administrativas deben considerar el riesgo y la sensibilidad de los datos.",
+    "sourcePublicId": "8f6fde27-971b-5b71-b1de-88ba88a2b10c",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "Una filtración compromete significativamente a clientes identificables. ¿Quién debe recibir aviso inmediato del responsable?",
+    "options": [
+      "Las personas titulares afectadas",
+      "Solo el proveedor de internet",
+      "Solo los accionistas"
+    ],
+    "answer": 1,
+    "correctFeedback": "Las personas titulares afectadas. Una vulneración con impacto significativo en los derechos exige informar inmediatamente a las personas afectadas.",
+    "incorrectFeedback": "Consulta el artículo 19. Una vulneración con impacto significativo en los derechos exige informar inmediatamente a las personas afectadas.",
+    "sourcePublicId": "02d52238-6bdd-5c4b-92a0-9068c8e59ad2",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "Tras una exposición de datos financieros, ¿qué busca posibilitar el aviso inmediato?",
+    "options": [
+      "Eliminar el deber de investigar",
+      "Que las personas puedan defender sus derechos",
+      "Cancelar automáticamente todas las cuentas"
+    ],
+    "answer": 2,
+    "correctFeedback": "Que las personas puedan defender sus derechos. Una vulneración con impacto significativo en los derechos exige informar inmediatamente a las personas afectadas.",
+    "incorrectFeedback": "Consulta el artículo 19. Una vulneración con impacto significativo en los derechos exige informar inmediatamente a las personas afectadas.",
+    "sourcePublicId": "02d52238-6bdd-5c4b-92a0-9068c8e59ad2",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "Una excolaboradora conserva datos que conoció en su puesto. ¿Qué obligación continúa?",
+    "options": [
+      "Publicarlos si ya no trabaja ahí",
+      "Mantener la confidencialidad tras terminar la relación",
+      "Entregarlos a su nuevo empleador"
+    ],
+    "answer": 2,
+    "correctFeedback": "Mantener la confidencialidad tras terminar la relación. El deber de reserva continúa al terminar la relación con el responsable.",
+    "incorrectFeedback": "Consulta el artículo 20. El deber de reserva continúa al terminar la relación con el responsable.",
+    "sourcePublicId": "efd3590a-0f91-5621-86b7-28794dec4caf",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "Una persona encarga su solicitud a quien acredita su representación. ¿Quién puede tramitarla?",
+    "options": [
+      "La persona titular o su representante legal",
+      "Cualquier conocido sin representación",
+      "Solo el responsable del sistema"
+    ],
+    "answer": 1,
+    "correctFeedback": "La persona titular o su representante legal. El titular o su representante puede ejercer cada derecho ARCO independientemente.",
+    "incorrectFeedback": "Consulta el artículo 21. El titular o su representante puede ejercer cada derecho ARCO independientemente.",
+    "sourcePublicId": "8d326528-ad30-5164-8a13-add6d9c78c80",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "Un portal obliga a solicitar acceso antes de corregir una fecha. ¿Qué regla debe aplicar?",
+    "options": [
+      "Cada derecho puede ejercerse independientemente",
+      "Siempre se empieza por cancelación",
+      "La oposición excluye toda rectificación"
+    ],
+    "answer": 1,
+    "correctFeedback": "Cada derecho puede ejercerse independientemente. El titular o su representante puede ejercer cada derecho ARCO independientemente.",
+    "incorrectFeedback": "Consulta el artículo 21. El titular o su representante puede ejercer cada derecho ARCO independientemente.",
+    "sourcePublicId": "8d326528-ad30-5164-8a13-add6d9c78c80",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "Un cliente desconoce qué información guarda una plataforma sobre él. ¿Qué derecho invoca?",
+    "options": [
+      "Rectificación",
+      "Cancelación",
+      "Acceso"
+    ],
+    "answer": 3,
+    "correctFeedback": "Acceso. El acceso permite conocer la información propia y las condiciones de su tratamiento.",
+    "incorrectFeedback": "Consulta el artículo 22. El acceso permite conocer la información propia y las condiciones de su tratamiento.",
+    "sourcePublicId": "c1112eae-fc34-541a-ab16-00d90d76327a",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "Un diploma contiene un apellido mal capturado en el expediente. ¿Qué solicita su titular?",
+    "options": [
+      "Oposición",
+      "Acceso exclusivamente",
+      "Rectificación"
+    ],
+    "answer": 3,
+    "correctFeedback": "Rectificación. La rectificación corrige datos inexactos, incompletos o desactualizados.",
+    "incorrectFeedback": "Consulta el artículo 23. La rectificación corrige datos inexactos, incompletos o desactualizados.",
+    "sourcePublicId": "bcd74397-404b-5ff2-aa77-839dabae0283",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "Una empresa acepta la cancelación y aún debe responder por el tratamiento anterior. ¿Qué procede?",
+    "options": [
+      "Bloquear los datos antes de suprimirlos",
+      "Continuar su uso comercial",
+      "Publicar el expediente"
+    ],
+    "answer": 1,
+    "correctFeedback": "Bloquear los datos antes de suprimirlos. El bloqueo precede a la supresión. La rectificación o cancelación se comunica a terceros que aún tratan los datos transmitidos.",
+    "incorrectFeedback": "Consulta el artículo 24. El bloqueo precede a la supresión. La rectificación o cancelación se comunica a terceros que aún tratan los datos transmitidos.",
+    "sourcePublicId": "cf988395-9b5b-5ec1-a255-7903cb2e06f0",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "Una norma obliga a conservar un registro específico. ¿Qué debe valorar la empresa?",
+    "options": [
+      "La conveniencia de vender publicidad",
+      "El costo de responder correos",
+      "La obligación legal aplicable a ese registro"
+    ],
+    "answer": 3,
+    "correctFeedback": "La obligación legal aplicable a ese registro. Ciertas obligaciones legales o contractuales justifican conservar datos ante una solicitud de cancelación.",
+    "incorrectFeedback": "Consulta el artículo 25. Ciertas obligaciones legales o contractuales justifican conservar datos ante una solicitud de cancelación.",
+    "sourcePublicId": "f4231527-8436-5922-9c3a-0b8d4419de98",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "Una empresa corrigió el domicilio que previamente envió a un proveedor que todavía lo usa. ¿Qué corresponde?",
+    "options": [
+      "Informar al tercero para que también lo rectifique",
+      "Dejar ambas direcciones como vigentes",
+      "Esperar la siguiente venta"
+    ],
+    "answer": 1,
+    "correctFeedback": "Informar al tercero para que también lo rectifique. El bloqueo precede a la supresión. La rectificación o cancelación se comunica a terceros que aún tratan los datos transmitidos.",
+    "incorrectFeedback": "Consulta el artículo 24. El bloqueo precede a la supresión. La rectificación o cancelación se comunica a terceros que aún tratan los datos transmitidos.",
+    "sourcePublicId": "cf988395-9b5b-5ec1-a255-7903cb2e06f0",
+    "difficulty": "INTERMEDIATE"
+  }
+]

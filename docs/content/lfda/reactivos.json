@@ -1,0 +1,602 @@
+[
+  {
+    "level": 1,
+    "levelTitle": "Autoría y obras protegidas",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "¿Qué dos dimensiones distingue la LFDA en el derecho de autor?",
+    "options": [
+      "Moral y patrimonial",
+      "Editorial y registral",
+      "Civil y fiscal"
+    ],
+    "answer": 1,
+    "correctFeedback": "Una dimensión protege el vínculo con la obra y la otra se relaciona con su explotación.",
+    "incorrectFeedback": "Revisa el artículo 11. Una dimensión protege el vínculo con la obra y la otra se relaciona con su explotación.",
+    "sourcePublicId": "b89b762b-3404-5622-a620-2db97887d8bd",
+    "difficulty": "BASIC"
+  },
+  {
+    "level": 1,
+    "levelTitle": "Autoría y obras protegidas",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "¿A quién identifica la LFDA como autor de una creación?",
+    "options": [
+      "A quien compró un ejemplar",
+      "A la persona física que la creó",
+      "A quien facilitó los materiales"
+    ],
+    "answer": 2,
+    "correctFeedback": "La autoría depende de la creación por una persona física.",
+    "incorrectFeedback": "Revisa el artículo 12. La autoría depende de la creación por una persona física.",
+    "sourcePublicId": "e9c6c009-e018-5100-994a-7a690e6d9a92",
+    "difficulty": "BASIC"
+  },
+  {
+    "level": 1,
+    "levelTitle": "Autoría y obras protegidas",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "¿Cuál aparece expresamente como rama de obras en la ley?",
+    "options": [
+      "Método para ordenar tareas",
+      "Nombre comercial aislado",
+      "Programa de cómputo"
+    ],
+    "answer": 3,
+    "correctFeedback": "Los programas de cómputo aparecen en la fracción XI.",
+    "incorrectFeedback": "Revisa el artículo 13. Los programas de cómputo aparecen en la fracción XI.",
+    "sourcePublicId": "ebc743ae-b7f9-5f31-95c5-e2fd1535f45f",
+    "difficulty": "BASIC"
+  },
+  {
+    "level": 1,
+    "levelTitle": "Autoría y obras protegidas",
+    "type": "TRUE_FALSE",
+    "prompt": "Una idea en sí misma es objeto de protección por derecho de autor.",
+    "options": [],
+    "answer": false,
+    "correctFeedback": "La ley excluye la idea en sí. Esto permite distinguirla de una obra que la expresa.",
+    "incorrectFeedback": "Revisa el artículo 14. La ley excluye la idea en sí. Esto permite distinguirla de una obra que la expresa.",
+    "sourcePublicId": "a87ce1fe-1f1b-5d30-b042-416fd80918f0",
+    "difficulty": "BASIC"
+  },
+  {
+    "level": 1,
+    "levelTitle": "Autoría y obras protegidas",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "¿Qué pasa con la protección de una obra por el solo hecho de publicarla en una revista?",
+    "options": [
+      "Expira al venderse la revista",
+      "Se conserva",
+      "Pasa automáticamente a la revista"
+    ],
+    "answer": 2,
+    "correctFeedback": "La aparición en un medio no extingue por sí misma la protección.",
+    "incorrectFeedback": "Revisa el artículo 15. La aparición en un medio no extingue por sí misma la protección.",
+    "sourcePublicId": "7e80d482-5153-50ca-9919-fc355cb9f706",
+    "difficulty": "BASIC"
+  },
+  {
+    "level": 1,
+    "levelTitle": "Autoría y obras protegidas",
+    "type": "TRUE_FALSE",
+    "prompt": "La ley reconoce la rama musical aunque la obra carezca de letra.",
+    "options": [],
+    "answer": true,
+    "correctFeedback": "La fracción II comprende obras musicales con o sin letra.",
+    "incorrectFeedback": "Revisa el artículo 13. La fracción II comprende obras musicales con o sin letra.",
+    "sourcePublicId": "ebc743ae-b7f9-5f31-95c5-e2fd1535f45f",
+    "difficulty": "BASIC"
+  },
+  {
+    "level": 1,
+    "levelTitle": "Autoría y obras protegidas",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "¿Cuál de estos elementos figura entre las exclusiones?",
+    "options": [
+      "Un formato en blanco para llenarse",
+      "Un cuento original",
+      "Una fotografía original"
+    ],
+    "answer": 1,
+    "correctFeedback": "El artículo 14 excluye los formularios en blanco.",
+    "incorrectFeedback": "Revisa el artículo 14. El artículo 14 excluye los formularios en blanco.",
+    "sourcePublicId": "a87ce1fe-1f1b-5d30-b042-416fd80918f0",
+    "difficulty": "BASIC"
+  },
+  {
+    "level": 1,
+    "levelTitle": "Autoría y obras protegidas",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "¿En qué rama encaja una película original?",
+    "options": [
+      "Fotográfica exclusivamente",
+      "Cinematográfica y audiovisual",
+      "Programas de cómputo"
+    ],
+    "answer": 2,
+    "correctFeedback": "Las obras cinematográficas y demás audiovisuales se ubican en la fracción IX.",
+    "incorrectFeedback": "Revisa el artículo 13. Las obras cinematográficas y demás audiovisuales se ubican en la fracción IX.",
+    "sourcePublicId": "ebc743ae-b7f9-5f31-95c5-e2fd1535f45f",
+    "difficulty": "BASIC"
+  },
+  {
+    "level": 1,
+    "levelTitle": "Autoría y obras protegidas",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "¿Cuál de estos textos está excluido por su carácter oficial?",
+    "options": [
+      "Un estudio original sobre una ley",
+      "Una novela inspirada en un juicio",
+      "El texto legislativo oficial de una ley"
+    ],
+    "answer": 3,
+    "correctFeedback": "La exclusión alcanza el texto legislativo oficial.",
+    "incorrectFeedback": "Revisa el artículo 14. La exclusión alcanza el texto legislativo oficial.",
+    "sourcePublicId": "a87ce1fe-1f1b-5d30-b042-416fd80918f0",
+    "difficulty": "BASIC"
+  },
+  {
+    "level": 1,
+    "levelTitle": "Autoría y obras protegidas",
+    "type": "TRUE_FALSE",
+    "prompt": "Comprar un ejemplar convierte al comprador en autor de la obra.",
+    "options": [],
+    "answer": false,
+    "correctFeedback": "La autoría corresponde a quien creó la obra, con independencia de quién compre una copia.",
+    "incorrectFeedback": "Revisa el artículo 12. La autoría corresponde a quien creó la obra, con independencia de quién compre una copia.",
+    "sourcePublicId": "e9c6c009-e018-5100-994a-7a690e6d9a92",
+    "difficulty": "BASIC"
+  },
+  {
+    "level": 2,
+    "levelTitle": "Derechos morales, patrimoniales y software",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "¿Quién tiene originalmente los derechos morales sobre una obra?",
+    "options": [
+      "La primera tienda en venderla",
+      "La persona que la creó",
+      "Quien financió su difusión"
+    ],
+    "answer": 2,
+    "correctFeedback": "La titularidad moral original corresponde a la persona autora.",
+    "incorrectFeedback": "Revisa el artículo 18. La titularidad moral original corresponde a la persona autora.",
+    "sourcePublicId": "30758d3a-9049-533b-81ef-cd103da105f2",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 2,
+    "levelTitle": "Derechos morales, patrimoniales y software",
+    "type": "TRUE_FALSE",
+    "prompt": "La persona autora puede renunciar a su derecho moral.",
+    "options": [],
+    "answer": false,
+    "correctFeedback": "El derecho moral es irrenunciable.",
+    "incorrectFeedback": "Revisa el artículo 19. El derecho moral es irrenunciable.",
+    "sourcePublicId": "7a377827-d766-53ac-bc1c-324ad7464831",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 2,
+    "levelTitle": "Derechos morales, patrimoniales y software",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "Antes de compartir un cuento por primera vez, ¿qué puede decidir su autora como facultad moral?",
+    "options": [
+      "Mantenerlo inédito",
+      "Transferir a quien lo lea la calidad de autor",
+      "Exigir que toda copia tenga un precio"
+    ],
+    "answer": 1,
+    "correctFeedback": "La persona titular puede decidir si divulga su obra y de qué forma.",
+    "incorrectFeedback": "Revisa el artículo 21. La persona titular puede decidir si divulga su obra y de qué forma.",
+    "sourcePublicId": "91127ee5-2abb-54ba-aebb-d05dcb77bab7",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 2,
+    "levelTitle": "Derechos morales, patrimoniales y software",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "¿Qué facultad invoca una autora que pide publicar con seudónimo?",
+    "options": [
+      "La de fijar regalías",
+      "La relativa a la atribución de su obra",
+      "La de conservar la propiedad del papel"
+    ],
+    "answer": 2,
+    "correctFeedback": "La ley permite disponer la divulgación con seudónimo.",
+    "incorrectFeedback": "Revisa el artículo 21. La ley permite disponer la divulgación con seudónimo.",
+    "sourcePublicId": "91127ee5-2abb-54ba-aebb-d05dcb77bab7",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 2,
+    "levelTitle": "Derechos morales, patrimoniales y software",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "¿Qué dimensión comprende autorizar la explotación de una obra?",
+    "options": [
+      "Moral",
+      "Registral",
+      "Patrimonial"
+    ],
+    "answer": 3,
+    "correctFeedback": "Autorizar la explotación es una facultad patrimonial.",
+    "incorrectFeedback": "Revisa el artículo 24. Autorizar la explotación es una facultad patrimonial.",
+    "sourcePublicId": "dcb487ed-72b2-5848-96da-733582227211",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 2,
+    "levelTitle": "Derechos morales, patrimoniales y software",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "¿Qué debe hacerse con una copia de respaldo cuando termina el derecho de uso del programa?",
+    "options": [
+      "Destruirla",
+      "Venderla junto con el manual",
+      "Publicarla para que otros la usen"
+    ],
+    "answer": 1,
+    "correctFeedback": "La ley exige destruir la copia de respaldo cuando termina el derecho de uso.",
+    "incorrectFeedback": "Revisa el artículo 105. La ley exige destruir la copia de respaldo cuando termina el derecho de uso.",
+    "sourcePublicId": "2a46e559-697d-5428-a3a3-7f6df9630f3c",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 2,
+    "levelTitle": "Derechos morales, patrimoniales y software",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "Un editor altera una ilustración de forma que daña la reputación de su autora. ¿Qué facultad se relaciona con el caso?",
+    "options": [
+      "Elegir el precio del ejemplar",
+      "Exigir respeto a la integridad de la obra",
+      "Recibir el papel en que se imprimió"
+    ],
+    "answer": 2,
+    "correctFeedback": "La facultad de integridad permite oponerse a alteraciones en los términos del artículo 21.",
+    "incorrectFeedback": "Revisa el artículo 21. La facultad de integridad permite oponerse a alteraciones en los términos del artículo 21.",
+    "sourcePublicId": "91127ee5-2abb-54ba-aebb-d05dcb77bab7",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 2,
+    "levelTitle": "Derechos morales, patrimoniales y software",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "¿Qué facultad patrimonial resulta pertinente cuando alguien quiere adaptar un programa de cómputo?",
+    "options": [
+      "Exigir que cambie la autoría original",
+      "Aprobar el registro de un nombre comercial",
+      "Autorizar o prohibir la adaptación"
+    ],
+    "answer": 3,
+    "correctFeedback": "El artículo 106 incluye la adaptación del programa entre las facultades del titular.",
+    "incorrectFeedback": "Revisa el artículo 106. El artículo 106 incluye la adaptación del programa entre las facultades del titular.",
+    "sourcePublicId": "cec1fac3-68b7-5bf0-9299-ff87fe8d32ae",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 2,
+    "levelTitle": "Derechos morales, patrimoniales y software",
+    "type": "TRUE_FALSE",
+    "prompt": "Una autorización de explotación elimina por sí sola la titularidad moral de la autora.",
+    "options": [],
+    "answer": false,
+    "correctFeedback": "La ley dispone que la explotación se ejerce respetando la titularidad de los derechos morales.",
+    "incorrectFeedback": "Revisa el artículo 24. La ley dispone que la explotación se ejerce respetando la titularidad de los derechos morales.",
+    "sourcePublicId": "dcb487ed-72b2-5848-96da-733582227211",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 2,
+    "levelTitle": "Derechos morales, patrimoniales y software",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "Si a un músico le atribuyen una canción ajena, ¿qué puede hacer como facultad moral?",
+    "options": [
+      "Apropiarse de la canción por figurar como autor",
+      "Oponerse a esa atribución",
+      "Renunciar a su autoría sobre todas sus canciones"
+    ],
+    "answer": 2,
+    "correctFeedback": "La ley prevé oponerse a una atribución falsa.",
+    "incorrectFeedback": "Revisa el artículo 21. La ley prevé oponerse a una atribución falsa.",
+    "sourcePublicId": "91127ee5-2abb-54ba-aebb-d05dcb77bab7",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "Una editorial negocia una autorización de explotación y debe reconocer el vínculo personal de la autora con su obra. ¿Qué par de derechos interviene?",
+    "options": [
+      "Fiscal y administrativo",
+      "Laboral y registral",
+      "Patrimonial y moral"
+    ],
+    "answer": 3,
+    "correctFeedback": "La autorización se relaciona con el patrimonio y el vínculo personal con el derecho moral.",
+    "incorrectFeedback": "Revisa el artículo 11. La autorización se relaciona con el patrimonio y el vínculo personal con el derecho moral.",
+    "sourcePublicId": "b89b762b-3404-5622-a620-2db97887d8bd",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "Una estudiante escribe una narración en un equipo prestado. ¿Quién es la persona autora?",
+    "options": [
+      "La estudiante que escribió la narración",
+      "La persona dueña del equipo",
+      "La persona que pagó la electricidad"
+    ],
+    "answer": 1,
+    "correctFeedback": "Lo determinante para la autoría es quién crea la narración.",
+    "incorrectFeedback": "Revisa el artículo 12. Lo determinante para la autoría es quién crea la narración.",
+    "sourcePublicId": "e9c6c009-e018-5100-994a-7a690e6d9a92",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "Un equipo crea una colección de fotografías. ¿Qué rama está expresamente contemplada para las fotografías?",
+    "options": [
+      "Arquitectónica",
+      "Fotográfica",
+      "Radiofónica"
+    ],
+    "answer": 2,
+    "correctFeedback": "La fotografía aparece como rama en la fracción XII.",
+    "incorrectFeedback": "Revisa el artículo 13. La fotografía aparece como rama en la fracción XII.",
+    "sourcePublicId": "ebc743ae-b7f9-5f31-95c5-e2fd1535f45f",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "Un equipo propone un sistema de puntuación sin desarrollar una obra que lo exprese. ¿Qué indica la LFDA sobre ese sistema en sí?",
+    "options": [
+      "Se protege como obra musical",
+      "Se protege como obra audiovisual",
+      "Está entre los elementos excluidos"
+    ],
+    "answer": 3,
+    "correctFeedback": "La ley incluye los sistemas en las exclusiones del artículo 14.",
+    "incorrectFeedback": "Revisa el artículo 14. La ley incluye los sistemas en las exclusiones del artículo 14.",
+    "sourcePublicId": "a87ce1fe-1f1b-5d30-b042-416fd80918f0",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "TRUE_FALSE",
+    "prompt": "Un cuento se transmite por radio. La transmisión extingue por sí sola la protección del cuento.",
+    "options": [],
+    "answer": false,
+    "correctFeedback": "Difundirla por radio no hace que la obra pierda protección por ese solo hecho.",
+    "incorrectFeedback": "Revisa el artículo 15. Difundirla por radio no hace que la obra pierda protección por ese solo hecho.",
+    "sourcePublicId": "7e80d482-5153-50ca-9919-fc355cb9f706",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "Una poeta quiere que su obra se divulgue sin mostrar su identidad. ¿Qué opción contempla el artículo 21?",
+    "options": [
+      "Atribuirla forzosamente a quien imprime",
+      "Divulgarla de forma anónima",
+      "Declararla de dominio público por esa decisión"
+    ],
+    "answer": 2,
+    "correctFeedback": "Elegir el anonimato es una facultad vinculada a la atribución.",
+    "incorrectFeedback": "Revisa el artículo 21. Elegir el anonimato es una facultad vinculada a la atribución.",
+    "sourcePublicId": "91127ee5-2abb-54ba-aebb-d05dcb77bab7",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "TRUE_FALSE",
+    "prompt": "Publicar una novela convierte a la editorial en titular originaria de los derechos morales.",
+    "options": [],
+    "answer": false,
+    "correctFeedback": "La titularidad moral originaria corresponde a la persona creadora.",
+    "incorrectFeedback": "Revisa el artículo 18. La titularidad moral originaria corresponde a la persona creadora.",
+    "sourcePublicId": "30758d3a-9049-533b-81ef-cd103da105f2",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "Pasan años sin que una ilustradora ejerza su derecho moral. ¿Qué característica resulta pertinente?",
+    "options": [
+      "Es imprescriptible",
+      "Es renunciable cuando lo decide el editor",
+      "Es embargable al pasar cierto tiempo"
+    ],
+    "answer": 1,
+    "correctFeedback": "La imprescriptibilidad impide perder el derecho moral por el mero paso del tiempo.",
+    "incorrectFeedback": "Revisa el artículo 19. La imprescriptibilidad impide perder el derecho moral por el mero paso del tiempo.",
+    "sourcePublicId": "7a377827-d766-53ac-bc1c-324ad7464831",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "Una fotógrafa concede a una revista permiso de explotación para una edición. ¿Qué facultad ejerce al autorizarla?",
+    "options": [
+      "La de exigir reconocimiento autoral",
+      "Una facultad patrimonial",
+      "La de oponerse a que le atribuyan una obra ajena"
+    ],
+    "answer": 2,
+    "correctFeedback": "La autorización de explotación se ubica en el derecho patrimonial.",
+    "incorrectFeedback": "Revisa el artículo 24. La autorización de explotación se ubica en el derecho patrimonial.",
+    "sourcePublicId": "dcb487ed-72b2-5848-96da-733582227211",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "Una persona adquiere los derechos patrimoniales de un cuento. ¿Qué puede adquirir según el artículo 25?",
+    "options": [
+      "La condición de creadora del cuento",
+      "La titularidad moral por esa sola adquisición",
+      "La titularidad patrimonial"
+    ],
+    "answer": 3,
+    "correctFeedback": "El artículo admite titularidad patrimonial de quien adquiere el derecho.",
+    "incorrectFeedback": "Revisa el artículo 25. El artículo admite titularidad patrimonial de quien adquiere el derecho.",
+    "sourcePublicId": "34e5b10f-7f85-5f91-8284-64f2e512cb1c",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "TRUE_FALSE",
+    "prompt": "Un ensayo original que analiza una ley y el texto de la ley reciben necesariamente el mismo trato por mencionar los mismos artículos.",
+    "options": [],
+    "answer": false,
+    "correctFeedback": "El texto legislativo oficial está excluido. El ensayo puede protegerse por su aporte original.",
+    "incorrectFeedback": "Revisa el artículo 14. El texto legislativo oficial está excluido. El ensayo puede protegerse por su aporte original.",
+    "sourcePublicId": "a87ce1fe-1f1b-5d30-b042-416fd80918f0",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "Una publicación presenta una obra original sin el crédito que su creadora quiere exigir. ¿Qué facultad se relaciona directamente con su petición?",
+    "options": [
+      "La fijación de un precio público",
+      "El reconocimiento de su autoría",
+      "El derecho a adquirir los ejemplares"
+    ],
+    "answer": 2,
+    "correctFeedback": "El reconocimiento de la autoría está entre las facultades morales.",
+    "incorrectFeedback": "Revisa el artículo 21. El reconocimiento de la autoría está entre las facultades morales.",
+    "sourcePublicId": "91127ee5-2abb-54ba-aebb-d05dcb77bab7",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "Una empleada desarrolla software como parte de sus funciones. En ausencia de pacto distinto, ¿a quién corresponden los derechos patrimoniales del programa y su documentación?",
+    "options": [
+      "Al primer usuario",
+      "Al equipo de soporte que lo instala",
+      "Al empleador"
+    ],
+    "answer": 3,
+    "correctFeedback": "El artículo 103 establece esa regla para software creado en el ejercicio de las funciones o por instrucciones del empleador.",
+    "incorrectFeedback": "Revisa el artículo 103. El artículo 103 establece esa regla para software creado en el ejercicio de las funciones o por instrucciones del empleador.",
+    "sourcePublicId": "b76e2c91-b989-56ec-86af-2bb6cd98d435",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "¿Qué distingue la regla sobre noticias en el artículo 14?",
+    "options": [
+      "Excluye el contenido informativo y distingue su forma de expresión",
+      "Protege como obra cada hecho informado",
+      "Excluye toda forma de expresar la noticia"
+    ],
+    "answer": 1,
+    "correctFeedback": "La ley separa el contenido de la noticia de la forma en que se expresa.",
+    "incorrectFeedback": "Revisa el artículo 14. La ley separa el contenido de la noticia de la forma en que se expresa.",
+    "sourcePublicId": "a87ce1fe-1f1b-5d30-b042-416fd80918f0",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "Una editorial dice que el derecho moral se cede automáticamente con la venta de la obra. ¿Qué característica contradice esa afirmación?",
+    "options": [
+      "Es renovable cada año",
+      "Es inalienable",
+      "Es exclusivo de obras publicadas"
+    ],
+    "answer": 2,
+    "correctFeedback": "El carácter inalienable impide tratar el derecho moral como transferible.",
+    "incorrectFeedback": "Revisa el artículo 19. El carácter inalienable impide tratar el derecho moral como transferible.",
+    "sourcePublicId": "7a377827-d766-53ac-bc1c-324ad7464831",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "TRUE_FALSE",
+    "prompt": "Una persona autora quiere revisar y modificar su propio texto. ¿El artículo 21 menciona la modificación como facultad moral?",
+    "options": [],
+    "answer": true,
+    "correctFeedback": "La fracción IV reconoce la facultad de modificar la propia obra.",
+    "incorrectFeedback": "Revisa el artículo 21. La fracción IV reconoce la facultad de modificar la propia obra.",
+    "sourcePublicId": "91127ee5-2abb-54ba-aebb-d05dcb77bab7",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "Un dibujo se publica en un periódico. ¿Cuál es la conclusión sobre esa publicación por sí sola?",
+    "options": [
+      "El dibujo conserva su protección",
+      "El público adquiere toda titularidad patrimonial",
+      "El periódico se vuelve autor del dibujo"
+    ],
+    "answer": 1,
+    "correctFeedback": "La publicación en un periódico no elimina por sí sola la protección.",
+    "incorrectFeedback": "Revisa el artículo 15. La publicación en un periódico no elimina por sí sola la protección.",
+    "sourcePublicId": "7e80d482-5153-50ca-9919-fc355cb9f706",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "¿Qué tres posibles titulares patrimoniales menciona el artículo 25?",
+    "options": [
+      "Impresor, distribuidor o lector",
+      "Autor, heredero o adquirente",
+      "Editor, reseñista o comprador de un ejemplar"
+    ],
+    "answer": 2,
+    "correctFeedback": "La ley enumera a la persona autora, heredera o adquirente del derecho.",
+    "incorrectFeedback": "Revisa el artículo 25. La ley enumera a la persona autora, heredera o adquirente del derecho.",
+    "sourcePublicId": "34e5b10f-7f85-5f91-8284-64f2e512cb1c",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "TRUE_FALSE",
+    "prompt": "En el marco de los límites legales, la explotación exclusiva y el permiso para que otras personas exploten la obra son facultades patrimoniales.",
+    "options": [],
+    "answer": true,
+    "correctFeedback": "El artículo 24 comprende ejercer la explotación o autorizarla a otras personas.",
+    "incorrectFeedback": "Revisa el artículo 24. El artículo 24 comprende ejercer la explotación o autorizarla a otras personas.",
+    "sourcePublicId": "dcb487ed-72b2-5848-96da-733582227211",
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "level": 0,
+    "levelTitle": "",
+    "type": "MULTIPLE_CHOICE",
+    "prompt": "Una licencia concede a un usuario legítimo permiso para realizar dos copias. ¿Qué artículo permite atender al número autorizado por la licencia?",
+    "options": [
+      "El artículo 105",
+      "El artículo 12",
+      "El artículo 18"
+    ],
+    "answer": 1,
+    "correctFeedback": "El artículo 105 permite al usuario legítimo hacer el número de copias autorizado por el titular en la licencia.",
+    "incorrectFeedback": "Revisa el artículo 105. El artículo 105 permite al usuario legítimo hacer el número de copias autorizado por el titular en la licencia.",
+    "sourcePublicId": "2a46e559-697d-5428-a3a3-7f6df9630f3c",
+    "difficulty": "INTERMEDIATE"
+  }
+]

@@ -13,6 +13,7 @@ WORKDIR /app
 ENV PYTHONUNBUFFERED=1 DJANGO_SETTINGS_MODULE=legalcode.settings.production PORT=10000
 COPY backend/pyproject.toml ./
 COPY backend/src ./src
+COPY docs/content /app/docs/content
 RUN pip install --no-cache-dir . && useradd --system --uid 10001 legalcode
 COPY --from=frontend /build/dist /app/web
 USER legalcode

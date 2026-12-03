@@ -5,6 +5,8 @@ import json
 from collections import Counter
 from datetime import UTC
 from uuid import uuid5
+from pathlib import Path
+from django.core.management import call_command, CommandError
 
 from bson import ObjectId
 from django.db import connection, transaction
@@ -496,17 +498,22 @@ class AdminContentView(APIView):
     def get(self, request):
         with connection.cursor() as cursor:
             _require_admin(cursor, request.user.pk)
-            cursor.execute("SELECT public_uuid,code,title FROM course ORDER BY title")
+            cursor.execute("""
+                SELECT public_uuid,code,title,NOT EXISTS (
+                    SELECT 1 FROM course_version v WHERE v.course_id=course.id AND v.status='PUBLISHED'
+                ) FROM course ORDER BY title
+            """)
             courses = [
                 {
                     "publicId": uuid,
                     "title": title,
+                    "prepared": unpublished and code in PREPARED,
                     "sources": [
                         {"publicId": source[1], "article": source[3]}
                         for source in _sources(cursor, code).values()
                     ],
                 }
-                for uuid, code, title in cursor.fetchall()
+                for uuid, code, title, unpublished in cursor.fetchall()
             ]
         return Response(courses, headers={"Cache-Control": "no-store"})
 
@@ -526,3 +533,33 @@ class AdminContentView(APIView):
             return Response({"detail": str(exc)}, status=exc.http_status)
         except (DocumentUnavailable, PyMongoError):
             return Response({"detail": "La publicación documental no está disponible."}, status=503)
+
+PREPARED = {"LFEA", "LFPDPPP"}
+
+
+class PreparedCourseView(APIView):
+    authentication_classes = [LegalCodeSessionAuthentication]
+
+    @extend_schema(request=None, responses={200: OpenApiTypes.OBJECT, 201: OpenApiTypes.OBJECT})
+    def post(self, request, course_uuid):
+        with transaction.atomic(), connection.cursor() as cursor:
+            _require_admin(cursor, request.user.pk)
+            cursor.execute("SELECT id, code FROM course WHERE public_uuid=%s FOR UPDATE", [course_uuid])
+            course = cursor.fetchone()
+            if not course or course[1] not in PREPARED:
+                raise NotFound()
+            cursor.execute("SELECT public_uuid FROM course_version WHERE course_id=%s "
+                           "AND status='PUBLISHED' ORDER BY version_no DESC LIMIT 1", [course[0]])
+            existing = cursor.fetchone()
+            if existing:
+                return Response(_publication(cursor, existing[0]))
+            folder = Path("docs/content") / course[1].lower()
+            try:
+                call_command("load_legal_sources", str(folder / "fuentes.json"), uploaded_by=request.user.email)
+                data = {"coursePublicId": course_uuid, "format": "JSON",
+                        "content": (folder / "reactivos.json").read_text(encoding="utf-8")}
+                result = _publish(request, data)
+            except (CommandError, OSError, DocumentUnavailable, PyMongoError) as exc:
+                from rest_framework.exceptions import APIException
+                raise APIException("No se pudo cargar el material preparado.") from exc
+            return Response(result, status=201)

@@ -1,0 +1,66 @@
+[
+  {
+    "legalCode": "LFEA",
+    "article": "Artículo 7",
+    "didacticSummary": "La firma avanzada surte efectos equivalentes a la autógrafa en los supuestos previstos por la ley.",
+    "officialUrl": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFEA.pdf",
+    "retrievedAt": "2026-12-03",
+    "effectiveFrom": "2012-07-07"
+  },
+  {
+    "legalCode": "LFEA",
+    "article": "Artículo 8",
+    "didacticSummary": "Los principios permiten evaluar la atribución de la firma, la integridad del contenido y su equivalencia funcional, entre otras propiedades.",
+    "officialUrl": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFEA.pdf",
+    "retrievedAt": "2026-12-03",
+    "effectiveFrom": "2012-07-07"
+  },
+  {
+    "legalCode": "LFEA",
+    "article": "Artículo 9",
+    "didacticSummary": "Se requiere certificado vigente y clave privada generada bajo control exclusivo.",
+    "officialUrl": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFEA.pdf",
+    "retrievedAt": "2026-12-03",
+    "effectiveFrom": "2012-07-07"
+  },
+  {
+    "legalCode": "LFEA",
+    "article": "Artículo 10",
+    "didacticSummary": "En las comunicaciones entre dependencias firma, cuando se requiere, el servidor público facultado.",
+    "officialUrl": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFEA.pdf",
+    "retrievedAt": "2026-12-03",
+    "effectiveFrom": "2012-07-07"
+  },
+  {
+    "legalCode": "LFEA",
+    "article": "Artículo 11",
+    "didacticSummary": "El particular expresa su conformidad con tramitar electrónicamente desde el inicio hasta la conclusión.",
+    "officialUrl": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFEA.pdf",
+    "retrievedAt": "2026-12-03",
+    "effectiveFrom": "2012-07-07"
+  },
+  {
+    "legalCode": "LFEA",
+    "article": "Artículo 21",
+    "didacticSummary": "El titular recibe información sobre el uso del certificado y los procedimientos de generación, y tiene derecho al tratamiento confidencial de sus datos.",
+    "officialUrl": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFEA.pdf",
+    "retrievedAt": "2026-12-03",
+    "effectiveFrom": "2012-07-07"
+  },
+  {
+    "legalCode": "LFEA",
+    "article": "Artículo 22",
+    "didacticSummary": "El titular acredita su identidad con veracidad, protege la clave, comunica cambios y pide revocación si sospecha uso indebido tras un compromiso.",
+    "officialUrl": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFEA.pdf",
+    "retrievedAt": "2026-12-03",
+    "effectiveFrom": "2012-07-07"
+  },
+  {
+    "legalCode": "LFEA",
+    "article": "Artículo 23",
+    "didacticSummary": "El SAT figura entre las autoridades certificadoras reconocidas por la ley.",
+    "officialUrl": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFEA.pdf",
+    "retrievedAt": "2026-12-03",
+    "effectiveFrom": "2012-07-07"
+  }
+]
