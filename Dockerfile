@@ -12,13 +12,13 @@ FROM python:3.13-slim
 WORKDIR /app
 ENV PYTHONUNBUFFERED=1 DJANGO_SETTINGS_MODULE=legalcode.settings.production PORT=10000
 ENV LEGALCODE_COURSE_CONTENT_DIR=/app/docs/content
-COPY backend/pyproject.toml ./
-COPY backend/src ./src
+COPY pyproject.toml ./
+COPY src ./src
 COPY docs/content /app/docs/content
 RUN pip install --no-cache-dir . \
     && useradd --system --uid 10001 legalcode \
     && install -d -m 0700 -o legalcode /app/.local/private
 COPY --from=frontend /build/dist /app/web
-COPY backend/start-render.sh /app/start-render.sh
+COPY start-render.sh /app/start-render.sh
 USER legalcode
 CMD ["/bin/sh", "/app/start-render.sh"]

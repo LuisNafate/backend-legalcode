@@ -1,9 +1,8 @@
 **
-!backend/
-!backend/pyproject.toml
-!backend/start-render.sh
-!backend/src/
-!backend/src/**
+!pyproject.toml
+!start-render.sh
+!src/
+!src/**
 !frontend/
 !frontend/index.html
 !frontend/package.json
@@ -15,6 +14,7 @@
 !frontend/src/
 !frontend/src/**
 **/__pycache__/
+**/*.egg-info/
 **/.env
 **/.env.*
 

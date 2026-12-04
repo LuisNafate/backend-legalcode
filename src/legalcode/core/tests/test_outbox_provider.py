@@ -24,6 +24,7 @@ class ResendProviderTests(SimpleTestCase):
         email.send_email_verification(**args)
         first, second = (call.args[0] for call in send.call_args_list)
         self.assertEqual(first.get_header("Idempotency-key"), str(event_id))
+        self.assertEqual(first.get_header("User-agent"), "LegalCode/1.0")
         self.assertEqual(first.data, second.data)
         data = json.loads(first.data)
         self.assertEqual(data["to"], ["recipient@example.test"])

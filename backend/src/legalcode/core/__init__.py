@@ -1,1 +1,0 @@
-"""Capacidades transversales sin persistencia."""

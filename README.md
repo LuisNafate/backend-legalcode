@@ -173,11 +173,12 @@ Las demás direcciones pueden registrarse por correo y contraseña.
 
 ## Despliegue web del piloto
 
-Clona las ramas `main` de backend, frontend y base de datos en carpetas hermanas
-`backend`, `frontend` y `database`. Desde su carpeta común, construye la imagen:
+El workflow del repositorio frontend copia su `main` en `frontend/` de este
+repositorio; no edites esa carpeta a mano. Desde la raíz de este repositorio,
+construye la imagen:
 
 ```powershell
-docker build --platform linux/amd64 -f backend/Dockerfile -t ghcr.io/TU_CUENTA/legalcode:pilot .
+docker build --platform linux/amd64 -t ghcr.io/TU_CUENTA/legalcode:pilot .
 ```
 
 Publica la imagen en un registro privado y elígela como **Existing Image** en
