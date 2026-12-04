@@ -91,7 +91,7 @@ it('con movimiento reducido el póster queda en su estado final y la cinta sin c
 
 it('el póster se puede saltar y la cinta se pausa y se reinicia', () => {
   render(<LandingPage />)
-  const destino = document.getElementById('como-funciona') as HTMLElement
+  const destino = document.getElementById('cierre') as HTMLElement
   destino.scrollIntoView = vi.fn()
   fireEvent.click(screen.getByRole('link', { name: 'Saltar la animación' }))
   expect(document.activeElement).toBe(destino)

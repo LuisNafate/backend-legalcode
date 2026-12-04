@@ -1,12 +1,14 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { useMovimientoReducido } from './piezas'
 
-const CURVA = 'M-900 440 C-300 20 100 720 700 400 S1400 10 2100 380 S2900 650 3500 220'
+// Curva del prompt aplanada para un divisor horizontal (viewBox 1600×300).
+const CURVA = 'M-900 170 C-300 50 100 250 700 150 S1400 40 2100 140 S2900 230 3500 90'
 const MENSAJE = 'ÉTICA Y LEY EN TU CÓDIGO.'
 const HUECO = '      ' // seis espacios: lugar del sello entre repeticiones
 const FRASE = MENSAJE + HUECO
 const REPETICIONES = 14
 const BASE = .9
+const UNIDADES_POR_SEGUNDO = 60 // mitad de 120: el texto mide la mitad y conserva el ritmo visual
 
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n))
 const modulo = (n: number, m: number) => ((n % m) + m) % m
@@ -67,7 +69,7 @@ export function CintaCurva() {
         const deseada = clamp(BASE + .5 * delta, -4, 5)
         const factor = Math.abs(deseada - BASE) > Math.abs(s.velocidad - BASE) ? .12 : .03
         s.velocidad += (deseada - s.velocidad) * (1 - (1 - factor) ** (dt * 60))
-        s.offset += 120 * s.velocidad * dt
+        s.offset += UNIDADES_POR_SEGUNDO * s.velocidad * dt
         colocar()
       }
       programar()
@@ -122,18 +124,18 @@ export function CintaCurva() {
   }
 
   return (
-    <section className="cinta-curva on-dark" aria-labelledby={`${id}-titulo`}>
+    <section className="cinta-curva" aria-labelledby={`${id}-titulo`}>
       <h2 id={`${id}-titulo`} className="sr-only">{MENSAJE}</h2>
-      <svg className="cinta-curva__svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+      <svg className="cinta-curva__svg" viewBox="0 0 1600 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
         <path ref={camino} id={id} d={CURVA} className="cinta-curva__banda" />
         <text ref={medidor} className="cinta-curva__texto cinta-curva__medidor">{FRASE}</text>
-        <text className="cinta-curva__texto" dy="33">
+        <text className="cinta-curva__texto" dy="15">
           <textPath ref={texto} href={`#${id}`}>{FRASE.repeat(REPETICIONES)}</textPath>
         </text>
         {Array.from({ length: REPETICIONES }, (_, i) => (
           <g key={i} ref={(nodo) => { sellos.current[i] = nodo }} className="cinta-curva__sello" style={{ display: 'none' }}>
-            <circle r="46" />
-            <g transform="translate(-18 -18) scale(1.5)">
+            <circle r="22" />
+            <g transform="translate(-9 -9) scale(.75)">
               <path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" />
               <path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" />
               <path d="M7 21h10" /><path d="M12 3v18" /><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2" />

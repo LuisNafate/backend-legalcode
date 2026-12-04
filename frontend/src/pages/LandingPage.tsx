@@ -33,6 +33,7 @@ function saltar(evento: MouseEvent<HTMLAnchorElement>, id: string) {
 export function LandingPage() {
   return (
     <div className="landing">
+      <div className="landing__fondo" aria-hidden="true"><i /><i /><i /><i /></div>
       <a className="skip-link" href="#contenido" onClick={(evento) => saltar(evento, 'contenido')}>Saltar al contenido</a>
       <header className="landing__header">
         <div className="landing__ancho landing__barra">
@@ -68,7 +69,7 @@ export function LandingPage() {
           </div>
         </section>
 
-        <PosterLex despues="como-funciona" />
+        <CintaCurva />
 
         <section id="como-funciona" className="landing__seccion" tabIndex={-1} aria-labelledby="titulo-recorrido">
           <div className="landing__ancho">
@@ -96,8 +97,6 @@ export function LandingPage() {
           </div>
         </section>
 
-        <CintaCurva />
-
         <section id="leyes" className="landing__seccion landing__seccion--suave" tabIndex={-1} aria-labelledby="titulo-leyes">
           <div className="landing__ancho">
             <p className="eyebrow">Cursos del piloto</p>
@@ -116,7 +115,9 @@ export function LandingPage() {
           </div>
         </section>
 
-        <section className="cierre on-dark" aria-labelledby="titulo-cierre">
+        <PosterLex despues="cierre" />
+
+        <section id="cierre" tabIndex={-1} className="cierre on-dark" aria-labelledby="titulo-cierre">
           <div className="landing__ancho cierre__contenido">
             <h2 id="titulo-cierre">Tu código ya toma decisiones legales. Aprende a tomarlas bien.</h2>
             <a className="cierre__accion button-link" href="#/registro">Crear mi cuenta</a>
