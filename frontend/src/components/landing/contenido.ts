@@ -115,15 +115,3 @@ export const hallazgosDemo: { estado: EstadoDictamen; ley: LeyCodigo; linea: num
   { estado: 'WARNING', ley: 'LFPDPPP', linea: 2, texto: 'Trata datos de salud, pero no describe medidas de seguridad. Revisa el artículo 18.' },
   { estado: 'NON_COMPLIANT', ley: 'LFDA', linea: 11, texto: 'Adapta un programa ajeno sin indicar la autorización del titular. Revisa el artículo 106.' },
 ]
-
-// Casos para la cinta curva: reactivos publicados, con la respuesta correcta y su artículo.
-export const casos: { ley: LeyCodigo; caso: string; respuesta: string; articulo: string }[] = [
-  { ley: 'LFPDPPP', caso: 'Una clínica pide antecedentes médicos y teléfono en la misma ficha. ¿Qué debe hacer explícito en el aviso?', respuesta: 'Cuáles de los datos son sensibles.', articulo: 'Art. 15 LFPDPPP' },
-  { ley: 'LFDA', caso: 'Una empleada desarrolla software como parte de sus funciones. Sin pacto distinto, ¿de quién son los derechos patrimoniales?', respuesta: 'Del empleador.', articulo: 'Art. 103 LFDA' },
-  { ley: 'LFEA', caso: 'Una técnica de soporte pide que un usuario le envíe el archivo de su clave privada. ¿Qué debe proteger el usuario?', respuesta: 'Su clave privada y sus datos de creación de firma.', articulo: 'Art. 22 LFEA' },
-  { ley: 'LFPDPPP', caso: 'Una filtración compromete significativamente a clientes identificables. ¿Quién debe recibir aviso inmediato?', respuesta: 'Las personas titulares afectadas.', articulo: 'Art. 19 LFPDPPP' },
-  { ley: 'LFDA', caso: 'Alguien quiere adaptar un programa de cómputo ajeno. ¿Qué facultad del titular entra en juego?', respuesta: 'Autorizar o prohibir la adaptación.', articulo: 'Art. 106 LFDA' },
-  { ley: 'LFEA', caso: 'El certificado de Luis expiró ayer. ¿Qué requisito le falta para firmar hoy?', respuesta: 'Un certificado digital vigente.', articulo: 'Art. 9 LFEA' },
-]
-
-export const citasCinta = ['Art. 14 LFPDPPP', 'Art. 15 LFPDPPP', 'Art. 16 LFPDPPP', 'Art. 18 LFPDPPP', 'Art. 19 LFPDPPP', 'Art. 103 LFDA', 'Art. 105 LFDA', 'Art. 106 LFDA', 'Art. 7 LFEA', 'Art. 9 LFEA', 'Art. 21 LFEA', 'Art. 22 LFEA']
