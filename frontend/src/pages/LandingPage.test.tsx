@@ -29,7 +29,7 @@ it('la demo marca la respuesta correcta, muestra la retroalimentación y permite
   fireEvent.click(comprobar)
 
   expect(screen.getByText('Respuesta correcta.')).toBeTruthy()
-  expect(screen.getByTestId('lex-expresion').getAttribute('data-expression')).toBe('COMPLIANT')
+  expect(within(document.querySelector('.demo-ejercicio__lex') as HTMLElement).getByTestId('lex-expresion').getAttribute('data-expression')).toBe('COMPLIANT')
   const reintentar = screen.getByRole('button', { name: 'Intentar de nuevo' })
   expect(document.activeElement).toBe(reintentar)
 
@@ -58,10 +58,11 @@ it('el auditor escanea el README y muestra cada hallazgo con estado, ley y líne
 it('con movimiento reducido el código y el dictamen aparecen completos al instante', () => {
   movimiento(true)
   render(<LandingPage />)
-  expect(screen.getByText('Art. 15 LFPDPPP')).toBeTruthy()
+  const codigo = screen.getByRole('figure', { name: 'Ejemplo de código y el artículo que lo regula' })
+  expect(within(codigo).getByText('Art. 15 LFPDPPP')).toBeTruthy()
 
   fireEvent.click(screen.getByRole('button', { name: 'LFDA' }))
-  expect(screen.getByText('Art. 103 LFDA')).toBeTruthy()
+  expect(within(codigo).getByText('Art. 103 LFDA')).toBeTruthy()
   expect(screen.getByRole('button', { name: 'LFDA' }).getAttribute('aria-pressed')).toBe('true')
 
   fireEvent.click(screen.getByRole('button', { name: 'Auditar README de ejemplo' }))
@@ -77,4 +78,30 @@ it('los enlaces de secciones se desplazan sin cambiar la ruta del hash', () => {
   expect(seccion.scrollIntoView).toHaveBeenCalled()
   expect(document.activeElement).toBe(seccion)
   expect(window.location.hash).toBe('')
+})
+
+it('las tarjetas de casos se voltean y solo la cara visible queda disponible', () => {
+  render(<LandingPage />)
+  const caso = screen.getAllByRole('listitem').find((li) => li.className.startsWith('caso')) as HTMLElement
+  const [frente, reverso] = caso.querySelectorAll<HTMLElement>('.caso__cara')
+  expect(reverso.getAttribute('aria-hidden')).toBe('true')
+
+  fireEvent.click(within(caso).getByRole('button', { name: 'Ver la respuesta del caso 1' }))
+  expect(caso.className).toContain('caso--volteada')
+  expect(frente.getAttribute('aria-hidden')).toBe('true')
+  expect(reverso.getAttribute('aria-hidden')).toBe('false')
+  expect(within(caso).getByRole('button', { name: 'Ocultar la respuesta del caso 1' })).toBeTruthy()
+})
+
+it('la órbita y la cinta se pueden pausar, y cada planeta lleva al curso de su ley', () => {
+  render(<LandingPage />)
+  fireEvent.click(screen.getByRole('button', { name: 'Pausar órbita' }))
+  expect(document.querySelector('.orbita')?.className).toContain('orbita--pausada')
+  fireEvent.click(screen.getByRole('button', { name: 'Pausar' }))
+  expect(document.querySelector('.cinta')?.className).toContain('cinta--pausada')
+
+  const tarjeta = document.getElementById('ley-lfda') as HTMLElement
+  tarjeta.scrollIntoView = vi.fn()
+  fireEvent.click(screen.getByRole('button', { name: /^LFDA: Ley Federal del Derecho de Autor/ }))
+  expect(document.activeElement).toBe(tarjeta)
 })

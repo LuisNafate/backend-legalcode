@@ -16,6 +16,7 @@
 }
 .a11y-disparador:hover { border-color: var(--green-700); }
 @media (max-width: 900px) { .a11y-disparador { bottom: 84px; } }
+@media (max-width: 520px) { .a11y-disparador { right: 8px; min-height: 40px; padding: 8px 12px; font-size: .85rem; } }
 /* La retroalimentación del ejercicio ocupa el borde inferior: el botón sube bajo la barra superior. */
 body:has(.feedback-drawer) .a11y-disparador { top: 76px; bottom: auto; }
 @media print { .a11y-disparador { display: none; } }
@@ -23,6 +24,8 @@ body:has(.feedback-drawer) .a11y-disparador { top: 76px; bottom: auto; }
 .a11y-panel {
   width: min(440px, calc(100% - 32px));
   max-height: calc(100svh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   margin: auto 16px 16px auto;
   border: 1px solid var(--ink-100);
   border-radius: 20px;
@@ -33,7 +36,8 @@ body:has(.feedback-drawer) .a11y-disparador { top: 76px; bottom: auto; }
 }
 .a11y-panel::backdrop { background: rgb(0 0 0 / .35); }
 .a11y-panel__contenido { display: grid; gap: 20px; padding: 20px 24px 24px; }
-.a11y-panel__cabeza { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+/* «Cerrar» queda siempre a la vista aunque el panel se desplace. */
+.a11y-panel__cabeza { position: sticky; top: -20px; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: -20px -24px 0; background: var(--ink-0); padding: 20px 24px 12px; }
 .a11y-panel h2 { margin: 0; font: 800 1.4rem var(--font-display); }
 .a11y-grupo { margin: 0; border: 0; padding: 0; }
 .a11y-grupo legend { margin-bottom: 10px; padding: 0; font-weight: 800; }
@@ -72,9 +76,12 @@ body:has(.feedback-drawer) .a11y-disparador { top: 76px; bottom: auto; }
 .barra-voz__boton[aria-pressed="true"] { border-color: var(--sky-700); background: var(--sky-100); }
 
 /* Tamaño del texto: escala toda la interfaz, como el zoom del navegador (WCAG 1.4.4). */
-:root[data-texto="125"] body { zoom: 1.25; }
-:root[data-texto="150"] body { zoom: 1.5; }
-:root[data-texto="200"] body { zoom: 2; }
+/* El panel y su botón quedan fuera del zoom para caber siempre en pantalla; crecen solo a 1.25. */
+:root[data-texto="125"] #root > :not(.a11y-disparador, .a11y-panel) { zoom: 1.25; }
+:root[data-texto="150"] #root > :not(.a11y-disparador, .a11y-panel) { zoom: 1.5; }
+:root[data-texto="200"] #root > :not(.a11y-disparador, .a11y-panel) { zoom: 2; }
+:root:not([data-texto="100"]) .a11y-disparador { zoom: 1.25; }
+:root:not([data-texto="100"]) .a11y-panel { zoom: 1.25; max-height: calc((100svh - 32px) / 1.25); }
 
 /* Espaciado del criterio WCAG 1.4.12. */
 :root[data-espaciado="amplio"] body * { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important; }

@@ -1,11 +1,13 @@
-import type { MouseEvent } from 'react'
+import { Fragment, type CSSProperties, type MouseEvent } from 'react'
 import { Brand } from '../components/Brand'
 import { fileCheck, Glifo, scale, shieldCheck } from '../components/glifos'
-import { LexAnimado } from '../components/LexAnimado'
 import { leyes, type LeyCodigo } from '../components/landing/contenido'
 import { DemoAuditor } from '../components/landing/DemoAuditor'
 import { DemoEjercicio } from '../components/landing/DemoEjercicio'
 import { HeroCodigo } from '../components/landing/HeroCodigo'
+import { CintaCasos, CintaCitas } from '../components/landing/CintaCasos'
+import { Orbita } from '../components/landing/Orbita'
+import { LexExpresion } from '../components/LexExpresion'
 import { LeyChip } from '../components/landing/piezas'
 import { Recorrido } from '../components/landing/Recorrido'
 import './LandingPage.css'
@@ -13,19 +15,25 @@ import './LandingPage.css'
 const glifoLey: Record<LeyCodigo, typeof scale> = { LFPDPPP: shieldCheck, LFDA: scale, LFEA: fileCheck }
 
 const secciones = [
+  { id: 'casos', etiqueta: 'Casos' },
   { id: 'como-funciona', etiqueta: 'Cómo funciona' },
   { id: 'pruebalo', etiqueta: 'Pruébalo' },
   { id: 'auditor', etiqueta: 'Auditor' },
-  { id: 'leyes', etiqueta: 'Leyes' },
 ]
 
-/** Las rutas viven en el hash: los saltos internos se desplazan sin cambiarlo. */
-function saltar(evento: MouseEvent<HTMLAnchorElement>, id: string) {
-  evento.preventDefault()
+const titular = 'Ética y ley, escritas en el idioma del código.'.split(' ')
+
+function irA(id: string) {
   const destino = document.getElementById(id)
   if (!destino) return
   destino.scrollIntoView({ block: 'start' })
   destino.focus({ preventScroll: true })
+}
+
+/** Las rutas viven en el hash: los saltos internos se desplazan sin cambiarlo. */
+function saltar(evento: MouseEvent<HTMLAnchorElement>, id: string) {
+  evento.preventDefault()
+  irA(id)
 }
 
 export function LandingPage() {
@@ -50,20 +58,40 @@ export function LandingPage() {
         <section className="landing__ancho hero" aria-labelledby="landing-title">
           <div className="hero__texto">
             <p className="eyebrow">Ética y ley para quien escribe software</p>
-            <h1 id="landing-title">Ética y ley, escritas en el idioma del código.</h1>
+            <h1 id="landing-title" className="titular">{titular.map((palabra, i) => (
+              <Fragment key={i}>
+                <span className={palabra === 'código.' ? 'titular__codigo' : undefined} style={{ '--i': i } as CSSProperties}>{palabra}</span>{' '}
+              </Fragment>
+            ))}</h1>
             <p className="hero__bajada">Aprende privacidad, derechos de autor y firma electrónica con casos de proyectos reales. Cada respuesta cita el artículo que aplica.</p>
             <div className="landing__actions">
               <a className="primary-action button-link" href="#/registro">Crear cuenta</a>
               <a className="secondary-action" href="#/acceso">Ya tengo una cuenta</a>
             </div>
-            <ul className="hero__leyes" aria-label="Leyes del piloto">
-              {(Object.keys(leyes) as LeyCodigo[]).map((ley) => <li key={ley}><LeyChip ley={ley} /></li>)}
-            </ul>
           </div>
-          <div className="hero__visual">
-            <div className="hero__lex"><LexAnimado className="landing__lex" alt="Lex, el velociraptor guía de LegalCode, saluda" /></div>
+          <Orbita alElegir={(ley) => irA(`ley-${ley.toLowerCase()}`)} />
+        </section>
+
+        <CintaCitas />
+
+        <section className="landing__seccion" aria-labelledby="titulo-codigo">
+          <div className="landing__ancho codigo-seccion">
+            <div>
+              <p className="eyebrow">Del código a la ley</p>
+              <h2 id="titulo-codigo">Cada línea que escribes ya tiene un artículo</h2>
+              <p className="landing__intro">Elige una ley y mira qué dice sobre un fragmento de código cotidiano.</p>
+            </div>
             <HeroCodigo />
           </div>
+        </section>
+
+        <section id="casos" className="landing__seccion landing__seccion--suave" tabIndex={-1} aria-labelledby="titulo-casos">
+          <div className="landing__ancho">
+            <p className="eyebrow">Casos de los cursos</p>
+            <h2 id="titulo-casos">¿Qué harías tú?</h2>
+            <p className="landing__intro">Piensa tu respuesta y voltea la tarjeta para ver lo que dice la ley.</p>
+          </div>
+          <CintaCasos />
         </section>
 
         <section id="como-funciona" className="landing__seccion" tabIndex={-1} aria-labelledby="titulo-recorrido">
@@ -98,7 +126,7 @@ export function LandingPage() {
             <h2 id="titulo-leyes">Tres leyes que tocan tu código</h2>
             <ul className="leyes">
               {(Object.entries(leyes) as [LeyCodigo, typeof leyes[LeyCodigo]][]).map(([codigo, ley]) => (
-                <li key={codigo} className={`ley ley--${codigo.toLowerCase()}`}>
+                <li key={codigo} id={`ley-${codigo.toLowerCase()}`} tabIndex={-1} className={`ley ley--${codigo.toLowerCase()}`}>
                   <span className="ley__icono"><Glifo size={24}>{glifoLey[codigo]}</Glifo></span>
                   <LeyChip ley={codigo} />
                   <h3>{ley.nombre}</h3>
@@ -112,8 +140,11 @@ export function LandingPage() {
 
         <section className="cierre on-dark" aria-labelledby="titulo-cierre">
           <div className="landing__ancho cierre__contenido">
-            <h2 id="titulo-cierre">Tu código ya toma decisiones legales. Aprende a tomarlas bien.</h2>
-            <a className="cierre__accion button-link" href="#/registro">Crear mi cuenta</a>
+            <div>
+              <h2 id="titulo-cierre">Tu código ya toma decisiones legales. Aprende a tomarlas bien.</h2>
+              <a className="cierre__accion button-link" href="#/registro">Crear mi cuenta</a>
+            </div>
+            <div className="cierre__lex" aria-hidden="true"><LexExpresion expression="COMPLIANT" /></div>
           </div>
         </section>
       </main>
