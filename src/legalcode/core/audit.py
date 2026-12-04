@@ -27,6 +27,7 @@ from rest_framework.views import APIView
 from legalcode.identity.services import IdentityServiceError, _reserve_or_replay
 from legalcode.identity.sessions import LegalCodeSessionAuthentication
 
+from .audit_defaults import initial_template
 from .documents import DocumentUnavailable, document_checksum, mongo_database, registered_document
 
 KINDS = ("WEB", "MOBILE", "BACKEND", "DATABASE")
@@ -72,6 +73,8 @@ def _template(cursor, kind, revision=None):
             if template["project_type"] != kind:
                 raise DocumentUnavailable()
             return template
+    if revision is None:
+        return initial_template(cursor, mongo, kind)
     raise NotFound("No existe una plantilla vigente para esta tipología.")
 
 
