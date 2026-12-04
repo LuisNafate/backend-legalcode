@@ -31,6 +31,16 @@ function field(value: unknown): string {
   return value
 }
 
+/**
+ * La base de datos guarda los documentos legales como enlaces a raw.githubusercontent.com, que los
+ * entrega como descarga (octet-stream) en lugar de mostrarlos. El sitio sirve los mismos archivos en
+ * /legal/ como PDF, así que se abren ahí.
+ * shortcut: depende de que el enlace apunte a frontend/public/legal; quitarlo al corregir la URL en BD.
+ */
+export function servedLegalUrl(url: string) {
+  return url.match(/^https:\/\/raw\.githubusercontent\.com\/.+\/frontend\/public(\/legal\/[\w.-]+\.pdf)$/)?.[1] ?? url
+}
+
 function decodeConfigPayload(value: unknown): RegistrationConfig {
   const payload = record(value)
   function document(raw: unknown, kind: 'TERMS' | 'PRIVACY_NOTICE', title: string) {
@@ -40,7 +50,7 @@ function decodeConfigPayload(value: unknown): RegistrationConfig {
     const effectiveFrom = field(doc.effective_from)
     if (doc.type !== kind || !uuid.test(publicId) || !/^https?:\/\//i.test(url) ||
         Number.isNaN(Date.parse(effectiveFrom))) invalidConfig()
-    return { publicId, kind, title, summary: '', version: field(doc.version), url, effectiveFrom }
+    return { publicId, kind, title, summary: '', version: field(doc.version), url: servedLegalUrl(url), effectiveFrom }
   }
   const terms = document(payload.terms, 'TERMS', 'Términos de uso')
   const privacyNotice = document(payload.privacy_notice, 'PRIVACY_NOTICE', 'Aviso de privacidad')

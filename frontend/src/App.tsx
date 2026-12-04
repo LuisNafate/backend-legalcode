@@ -21,6 +21,9 @@ import { ProfilePage } from './pages/ProfilePage'
 import { RegisterPage } from './pages/RegisterPage'
 import { ResultPage } from './pages/ResultPage'
 import { VerifyEmailPage } from './pages/VerifyEmailPage'
+import { CookiesPage } from './pages/CookiesPage'
+import { LegalDocumentPage } from './pages/LegalDocumentPage'
+import { EstadoPantalla } from './components/EstadoPantalla'
 import { useRouteAnnouncement } from './routeTitle'
 
 const useHttpIdentity = import.meta.env.VITE_LEGALCODE_IDENTITY === 'http'
@@ -38,11 +41,24 @@ function GoogleRegistration({ onAuthenticated }: { onAuthenticated: (session: Au
       .catch(() => { if (active) setFailed(true) })
     return () => { active = false }
   }, [])
-  if (failed) return <p className="boot-state" role="alert">El acceso de Google venció. <a href="#/acceso">Volver a acceso</a></p>
-  if (!profile) return <p className="boot-state" role="status">Comprobando cuenta de Google…</p>
+  if (failed) return <EstadoPantalla tipo="error" titulo="El acceso de Google venció"><a className="primary-action button-link" href="#/acceso">Volver a acceso</a></EstadoPantalla>
+  if (!profile) return <EstadoPantalla tipo="carga" titulo="Comprobando cuenta de Google…" />
   return <RegisterPage adapter={httpAuth} google={{
     ...profile, register: async (input, key) => onAuthenticated(await httpAuth.registerGoogle(input, key)),
   }} />
+}
+
+// Rutas que requieren sesión: sin ella llevan a iniciar sesión; cualquier otra desconocida es un 404.
+const privateRoutes = new Set(['inicio', 'cursos', 'curso', 'auditor', 'privacidad', 'perfil', 'contenido', 'administracion'])
+const publicRoutes = new Set(['acceso', 'registro', 'registro-google', 'recuperar', 'restablecer', 'verificar'])
+
+function NotFound() {
+  return (
+    <EstadoPantalla tipo="error" titulo="No encontramos esta página" mensaje="Puede que el enlace esté incompleto o que la página ya no exista.">
+      <a className="primary-action button-link" href="#/inicio">Ir al inicio</a>
+      <a className="secondary-action" href="#/">Ir a la portada</a>
+    </EstadoPantalla>
+  )
 }
 
 function routeFromHash() {
@@ -91,8 +107,14 @@ export default function App() {
   }
 
   if (route === 'portada') return <LandingPage />
-  if (booting) return <div className="boot-state">Preparando LegalCode…</div>
+  if (route === 'cookies') return <CookiesPage />
+  if (route === 'terminos') return <LegalDocumentPage key="terms" adapter={authAdapter} kind="terms" />
+  if (route === 'aviso-de-privacidad') return <LegalDocumentPage key="privacy" adapter={authAdapter} kind="privacyNotice" />
   const [identityPath, search] = route.split('?')
+  const segments = route.split('/').filter(Boolean)
+  // Una ruta inexistente es 404 con o sin sesión: no hace falta esperar a consultarla.
+  if (!privateRoutes.has(segments[0] ?? '') && !publicRoutes.has(identityPath)) return <NotFound />
+  if (booting) return <EstadoPantalla tipo="carga" titulo="Preparando LegalCode…" />
   if (identityPath === 'recuperar' || identityPath === 'restablecer') {
     return <PasswordRecoveryPage key={route} confirm={identityPath === 'restablecer'} query={new URLSearchParams(search)} />
   }
@@ -100,8 +122,13 @@ export default function App() {
     const token = new URLSearchParams(search).get('token') ?? ''
     return <VerifyEmailPage key={token} token={token} />
   }
-  if (sessionError) return <div className="boot-state" role="alert">{sessionError}</div>
-  const segments = route.split('/').filter(Boolean)
+  if (sessionError) {
+    return (
+      <EstadoPantalla tipo="error" titulo="No pudimos consultar tu sesión" mensaje="Revisa tu conexión y vuelve a cargar la página.">
+        <button className="primary-action" type="button" onClick={() => window.location.reload()}>Volver a cargar</button>
+      </EstadoPantalla>
+    )
+  }
   if (session) {
     if (useHttpIdentity && route === 'contenido' && session.user.role === 'ADMIN') {
       return <AdminContentPage session={session} onLogout={logout} />

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { createHttpRegistrationAdapter } from './httpAuthAdapter'
+import { createHttpRegistrationAdapter, servedLegalUrl } from './httpAuthAdapter'
 import { MOCK_REGISTRATION_CONFIG } from './mockAuthAdapter'
 import type { RegistrationInput } from '../domain/auth'
 
@@ -116,4 +116,11 @@ describe('httpRegistrationAdapter', () => {
       })
     },
   )
+})
+
+it('abre desde el sitio los PDF legales guardados como enlaces de GitHub', () => {
+  expect(servedLegalUrl('https://raw.githubusercontent.com/LuisNafate/backend-legalcode/cc1e880/frontend/public/legal/aviso-privacidad-v1.2.pdf'))
+    .toBe('/legal/aviso-privacidad-v1.2.pdf')
+  expect(servedLegalUrl('https://legalcode.online/legal/otro.pdf')).toBe('https://legalcode.online/legal/otro.pdf')
+  expect(servedLegalUrl('https://raw.githubusercontent.com/x/y/z/secreto.pdf')).toBe('https://raw.githubusercontent.com/x/y/z/secreto.pdf')
 })

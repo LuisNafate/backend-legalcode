@@ -47,6 +47,15 @@ async function completeForm() {
 }
 
 describe('RegisterPage', () => {
+  it('al abrir los Términos muestra el enlace al documento y le pasa el foco', async () => {
+    render(<RegisterPage adapter={adapterWith().adapter} />)
+    fireEvent.click(await screen.findByRole('button', { name: MOCK_REGISTRATION_CONFIG.terms.title }))
+    const enlace = screen.getByRole('link', { name: /Leer los Términos de uso/ })
+    expect(enlace.getAttribute('href')).toBe(MOCK_REGISTRATION_CONFIG.terms.url)
+    expect(enlace.getAttribute('target')).toBe('_blank')
+    expect(document.activeElement).toBe(enlace)
+  })
+
   it('muestra el aviso vigente cuando el servidor publica una versión distinta', async () => {
     const olderNotice = { ...baseConfig.privacyNotice, version: '1.0' }
     const adapter: RegistrationAdapter = {

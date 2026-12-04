@@ -15,6 +15,9 @@ const titles: Record<string, string> = {
   perfil: 'Perfil',
   contenido: 'Contenido',
   administracion: 'Administración',
+  cookies: 'Cookies y almacenamiento',
+  terminos: 'Términos de uso',
+  'aviso-de-privacidad': 'Aviso de privacidad',
 }
 
 const courseTitles: Record<string, string> = {

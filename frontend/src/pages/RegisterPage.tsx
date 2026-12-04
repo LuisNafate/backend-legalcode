@@ -47,6 +47,13 @@ export function RegisterPage({ adapter, google }: RegisterPageProps) {
   const [submitting, setSubmitting] = useState(false)
   const [submittedEmail, setSubmittedEmail] = useState<string | null>(null)
   const [showTermsInfo, setShowTermsInfo] = useState(false)
+  const termsLink = useRef<HTMLAnchorElement>(null)
+  // El resumen aparece más abajo en el formulario: se lleva a la vista y el foco pasa a su enlace.
+  useEffect(() => {
+    if (!showTermsInfo) return
+    termsLink.current?.scrollIntoView?.({ block: 'center' })
+    termsLink.current?.focus({ preventScroll: true })
+  }, [showTermsInfo])
   const [optionsChanged, setOptionsChanged] = useState(false)
   const attemptTracker = useRef(createRegistrationAttemptTracker())
 
@@ -326,6 +333,9 @@ export function RegisterPage({ adapter, google }: RegisterPageProps) {
             <p>
               Versión {config.terms.version}. {config.terms.summary}
             </p>
+            <a ref={termsLink} href={config.terms.url} target="_blank" rel="noopener noreferrer">
+              Leer los {config.terms.title} (PDF, se abre en otra pestaña)
+            </a>
           </aside>
         ) : null}
 
