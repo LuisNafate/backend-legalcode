@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { createHttpAuthAdapter } from './adapters/httpAuthAdapter'
-import { createHttpLearningAdapter } from './adapters/httpLearningAdapter'
+import { createHttpLearningAdapter, SESSION_EXPIRED_EVENT } from './adapters/httpLearningAdapter'
 import { createMockAuthAdapter } from './adapters/mockAuthAdapter'
 import { createMockLearningAdapter } from './adapters/mockLearningAdapter'
 import type { AuthSession } from './domain/auth'
@@ -64,9 +64,13 @@ export default function App() {
       .then((current) => { if (active) setSession(current) })
       .catch(() => { if (active) setSessionError('No pudimos consultar tu sesión. Vuelve a cargar la página.') })
       .finally(() => { if (active) setBooting(false) })
+    // El adaptador de aprendizaje avisa cuando el servidor responde 401 o 403.
+    const handleExpired = () => { setSession(null); window.location.hash = '/acceso' }
+    window.addEventListener(SESSION_EXPIRED_EVENT, handleExpired)
     return () => {
       active = false
       window.removeEventListener('hashchange', handleHashChange)
+      window.removeEventListener(SESSION_EXPIRED_EVENT, handleExpired)
     }
   }, [])
 
@@ -75,10 +79,15 @@ export default function App() {
     window.location.hash = '/inicio'
   }
 
-  const logout = async () => {
-    await authAdapter.logout()
+  const endSession = () => {
     setSession(null)
     window.location.hash = '/acceso'
+  }
+
+  // Si el servidor ya olvidó la sesión, el cierre falla; aun así se sale en pantalla.
+  const logout = async () => {
+    try { await authAdapter.logout() } catch { /* la sesión ya no existe en el servidor */ }
+    endSession()
   }
 
   if (route === 'portada') return <LandingPage />

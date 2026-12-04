@@ -1,8 +1,18 @@
 import { LearningError, type AnswerEvaluation, type AttemptResult, type AttemptSnapshot, type CertificateView, type CourseDetail, type CourseSummary, type GlossaryEntry, type LearningAdapter } from '../domain/learning'
 
+export const SESSION_EXPIRED_EVENT = 'legalcode:sesion-vencida'
+
+/** 401 o 403: la sesión venció. Avisa a la app para mandar a iniciar sesión, en vez de un error genérico. */
+function throwIfSessionExpired(response: Response) {
+  if (response.status !== 401 && response.status !== 403) return
+  window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT))
+  throw new LearningError('UNAVAILABLE', 'Tu sesión venció. Vuelve a iniciar sesión.')
+}
+
 export function createHttpLearningAdapter(fetchImpl: typeof fetch = fetch): LearningAdapter {
   async function get<T>(url: string): Promise<T> {
     const response = await fetchImpl(url, { credentials: 'same-origin', cache: 'no-store' })
+    throwIfSessionExpired(response)
     if (!response.ok) throw new LearningError('UNAVAILABLE', 'No pudimos consultar el curso.')
     if (response.status === 204) return null as T
     return response.json() as Promise<T>
@@ -15,6 +25,7 @@ export function createHttpLearningAdapter(fetchImpl: typeof fetch = fetch): Lear
       headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf, 'Idempotency-Key': key },
       body: JSON.stringify(payload),
     })
+    throwIfSessionExpired(response)
     if (!response.ok) {
       const error = await response.json().catch(() => null) as { detail?: unknown } | null
       throw new LearningError('UNAVAILABLE', typeof error?.detail === 'string'
