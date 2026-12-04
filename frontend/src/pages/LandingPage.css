@@ -377,3 +377,69 @@ fieldset:disabled .opcion { cursor: default; }
   .landing__ancho { width: calc(100% - 32px); }
   .hero__lex { padding-inline: 32px; }
 }
+
+/* Póster: Lex a pantalla completa se encoge con el scroll (recorrido 250svh, marco fijo 100svh). */
+.poster { position: relative; background: var(--green-900); }
+.poster__saltar { position: absolute; top: 12px; left: 16px; z-index: 3; translate: 0 -200%; border-radius: var(--radius-pill); background: var(--ink-0); padding: 10px 16px; color: var(--tx-green-900); }
+.poster__saltar:focus { translate: 0 0; }
+.poster__pista { height: 250svh; }
+.poster--estatico .poster__pista { height: 100svh; }
+.poster__marco { --t: 0; --banda: 0px; --trazo: 1; --trazo-opacidad: 0; position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.poster__bandas { position: absolute; inset: 0; }
+.poster__banda {
+  position: absolute;
+  left: -80%;
+  width: 260%;
+  margin: 0;
+  white-space: nowrap;
+  text-align: center;
+  line-height: 1;
+}
+.poster__banda--display { top: 32%; color: var(--lime-300); font: 800 clamp(4rem, 13vw, 12rem)/1 var(--font-display); letter-spacing: -.04em; transform: translateX(var(--banda)); }
+.poster__banda--mono { top: calc(32% + clamp(4.5rem, 14vw, 13rem)); color: var(--ink-25); font: 700 clamp(2.4rem, 7vw, 6.5rem)/1 var(--font-mono); text-transform: uppercase; transform: translateX(calc(var(--banda) * -1)); }
+.poster__imagen {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: calc((100 - 46 * var(--t)) * 1%);
+  height: calc((100 - 43 * var(--t)) * 1%);
+  overflow: hidden;
+  border-radius: calc(6px * var(--t));
+  background: var(--blanco);
+  translate: -50% -50%;
+}
+.poster__imagen img { width: 76%; height: 82%; object-fit: contain; transform: scale(calc(1.12 - .12 * var(--t))); }
+.poster__trazo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc((100 - 46 * var(--t)) * .9%);
+  height: calc((100 - 43 * var(--t)) * .9%);
+  overflow: visible;
+  translate: -50% -50%;
+  opacity: var(--trazo-opacidad);
+  pointer-events: none;
+}
+.poster__trazo path {
+  fill: none;
+  stroke: var(--green-500);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: var(--trazo);
+}
+
+/* Cinta curva: banda crema sobre verde de marca; texto y sellos van sobre la misma curva. */
+.cinta-curva { position: relative; background: var(--green-900); }
+.cinta-curva__svg { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; min-height: 320px; }
+.cinta-curva__banda { fill: none; stroke: var(--sun-100); stroke-width: 155; }
+.cinta-curva__texto { fill: var(--green-900); font: 800 86px var(--font-display); letter-spacing: 2px; white-space: pre; }
+.cinta-curva__medidor { visibility: hidden; }
+.cinta-curva__sello circle { fill: var(--green-700); }
+.cinta-curva__sello path { fill: none; stroke: var(--sun-100); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.cinta-curva__controles { display: flex; justify-content: center; gap: 8px; padding: 0 16px 20px; }
+.cinta-curva__controles .text-action { color: var(--blanco); }
+.cinta-curva__controles .text-action:hover { background: rgb(255 255 255 / .1); color: var(--blanco); }

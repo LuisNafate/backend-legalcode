@@ -6,6 +6,8 @@ import { leyes, type LeyCodigo } from '../components/landing/contenido'
 import { DemoAuditor } from '../components/landing/DemoAuditor'
 import { DemoEjercicio } from '../components/landing/DemoEjercicio'
 import { HeroCodigo } from '../components/landing/HeroCodigo'
+import { PosterLex } from '../components/landing/PosterLex'
+import { CintaCurva } from '../components/landing/CintaCurva'
 import { LeyChip } from '../components/landing/piezas'
 import { Recorrido } from '../components/landing/Recorrido'
 import './LandingPage.css'
@@ -66,6 +68,8 @@ export function LandingPage() {
           </div>
         </section>
 
+        <PosterLex despues="como-funciona" />
+
         <section id="como-funciona" className="landing__seccion" tabIndex={-1} aria-labelledby="titulo-recorrido">
           <div className="landing__ancho">
             <p className="eyebrow">Cómo funciona</p>
@@ -91,6 +95,8 @@ export function LandingPage() {
             <DemoAuditor />
           </div>
         </section>
+
+        <CintaCurva />
 
         <section id="leyes" className="landing__seccion landing__seccion--suave" tabIndex={-1} aria-labelledby="titulo-leyes">
           <div className="landing__ancho">

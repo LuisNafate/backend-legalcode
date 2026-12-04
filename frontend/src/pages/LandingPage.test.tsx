@@ -78,3 +78,26 @@ it('los enlaces de secciones se desplazan sin cambiar la ruta del hash', () => {
   expect(document.activeElement).toBe(seccion)
   expect(window.location.hash).toBe('')
 })
+
+it('con movimiento reducido el póster queda en su estado final y la cinta sin controles', () => {
+  movimiento(true)
+  render(<LandingPage />)
+  const marco = document.querySelector('.poster__marco') as HTMLElement
+  expect(marco.style.getPropertyValue('--t')).toBe('1')
+  expect(marco.style.getPropertyValue('--trazo')).toBe('0')
+  expect(document.querySelector('.poster')?.className).toContain('poster--estatico')
+  expect(screen.queryByRole('button', { name: 'Pausar cinta' })).toBeNull()
+})
+
+it('el póster se puede saltar y la cinta se pausa y se reinicia', () => {
+  render(<LandingPage />)
+  const destino = document.getElementById('como-funciona') as HTMLElement
+  destino.scrollIntoView = vi.fn()
+  fireEvent.click(screen.getByRole('link', { name: 'Saltar la animación' }))
+  expect(document.activeElement).toBe(destino)
+
+  fireEvent.click(screen.getByRole('button', { name: 'Pausar cinta' }))
+  expect(screen.getByRole('button', { name: 'Reanudar cinta' })).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Reiniciar' }))
+  expect(screen.getByRole('button', { name: 'Pausar cinta' })).toBeTruthy()
+})
