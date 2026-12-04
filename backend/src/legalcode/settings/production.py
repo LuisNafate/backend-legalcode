@@ -12,8 +12,12 @@ public_origin = urlsplit(base.LEGALCODE_FRONTEND_ORIGIN)
 if public_origin.scheme != "https" or not public_origin.hostname:
     raise ImproperlyConfigured("LEGALCODE_FRONTEND_ORIGIN debe usar HTTPS.")
 
-ALLOWED_HOSTS = [public_origin.hostname]
-CSRF_TRUSTED_ORIGINS = [base.LEGALCODE_FRONTEND_ORIGIN]
+legalcode_hosts = ("legalcode.online", "backend-legalcode.onrender.com")
+ALLOWED_HOSTS = list(dict.fromkeys((public_origin.hostname, *legalcode_hosts)))
+CSRF_TRUSTED_ORIGINS = list(dict.fromkeys([
+    base.LEGALCODE_FRONTEND_ORIGIN,
+    *(f"https://{host}" for host in legalcode_hosts),
+]))
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
