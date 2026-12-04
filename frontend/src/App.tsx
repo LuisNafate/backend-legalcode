@@ -21,6 +21,7 @@ import { ProfilePage } from './pages/ProfilePage'
 import { RegisterPage } from './pages/RegisterPage'
 import { ResultPage } from './pages/ResultPage'
 import { VerifyEmailPage } from './pages/VerifyEmailPage'
+import { useRouteAnnouncement } from './routeTitle'
 
 const useHttpIdentity = import.meta.env.VITE_LEGALCODE_IDENTITY === 'http'
 const httpAuth = createHttpAuthAdapter()
@@ -53,6 +54,7 @@ export default function App() {
   const [session, setSession] = useState<AuthSession | null>(null)
   const [booting, setBooting] = useState(true)
   const [sessionError, setSessionError] = useState('')
+  useRouteAnnouncement(route)
 
   useEffect(() => {
     const handleHashChange = () => setRoute(routeFromHash())

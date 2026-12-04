@@ -6,10 +6,18 @@
     <meta name="description" content="LegalCode: aprende derecho digital aplicado al desarrollo de software." />
     <meta name="theme-color" content="#087744" />
     <link rel="icon" href="/brand/legalcode-icon.png" />
-    <title>LegalCode · Acceso</title>
+    <title>LegalCode</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;700;800&amp;family=Figtree:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet" />
+    <script>
+      // Aplica el tema guardado antes de pintar, para no mostrar un destello claro.
+      try {
+        var p = JSON.parse(localStorage.getItem('legalcode:accesibilidad') || '{}');
+        var oscuro = p.tema === 'oscuro' || (p.tema === 'sistema' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.tema = oscuro ? 'oscuro' : 'claro';
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

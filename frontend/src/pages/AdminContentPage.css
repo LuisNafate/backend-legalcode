@@ -7,7 +7,7 @@
 
 .admin-content-layout .auth-form,
 .admin-content-preview {
-  border: 1px solid var(--line, #d5e4da);
+  border: 1px solid var(--line, var(--ink-100));
   border-radius: 18px;
   padding: clamp(16px, 3vw, 28px);
 }

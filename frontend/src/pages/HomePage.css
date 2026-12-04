@@ -1,6 +1,6 @@
 /* Cuadrícula del prototipo: líneas verdes tenues cada 32 px, solo en Inicio. */
 .learning-main:has(> .home) {
-  background: #f8fbf9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M32 0H0V32' fill='none' stroke='%23087744' stroke-opacity='.065' stroke-width='1'/%3E%3C/svg%3E");
+  background: var(--ink-25) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M32 0H0V32' fill='none' stroke='%23087744' stroke-opacity='.065' stroke-width='1'/%3E%3C/svg%3E");
 }
 .home { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; }
 .home h1, .home h2, .home h3, .home p { margin: 0; }
@@ -13,9 +13,9 @@
 
 /* Siguiente paso y consejo de Lex. */
 .home-top { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); gap: 20px; }
-.home-next, .home-lex { border: 2px solid #dfe8e2; border-radius: 20px; padding: 28px; }
+.home-next, .home-lex { border: 2px solid var(--ink-100); border-radius: 20px; padding: 28px; }
 .home-next { display: flex; flex-direction: column; border-color: var(--green-100); background: var(--green-50); }
-.home .home-next h2 { margin-bottom: 18px; color: var(--green-700); font-size: 16px; letter-spacing: 0; }
+.home .home-next h2 { margin-bottom: 18px; color: var(--tx-green-700); font-size: 16px; letter-spacing: 0; }
 .home-next h3 { margin: 8px 0; font-size: 28px; letter-spacing: -.03em; }
 .home-next__progress {
   display: grid;
@@ -29,30 +29,30 @@
 }
 .home-next__progress .home-bar { grid-column: 1 / -1; }
 .home-next__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; }
-.home-bar { height: 8px; overflow: hidden; border-radius: 99px; background: #cfe0d5; }
+.home-bar { height: 8px; overflow: hidden; border-radius: 99px; background: var(--ink-200); }
 .home-bar i { display: block; height: 100%; border-radius: inherit; background: var(--green-700); }
 
 /* El manual pide mostrar a Lex sobre una superficie blanca. */
-.home-lex { background: white; }
+.home-lex { background: var(--ink-0); }
 .home-lex__tip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: 18px; }
 .home-lex__tip .lex-figura { width: 100%; height: 270px; }
 .home-lex__tip strong { display: block; text-wrap: balance; font: 800 20px/1.2 "Bricolage Grotesque", sans-serif; }
 .home-lex__tip p { margin: 8px 0 12px; }
 .home-lex__tip .text-action { margin-left: -16px; }
-.home-lex .lex-guide { margin: 20px 0 0; border-top: 1px solid #e0e8e3; padding-top: 16px; }
+.home-lex .lex-guide { margin: 20px 0 0; border-top: 1px solid var(--ink-100); padding-top: 16px; }
 /* La guía se abre bajo la figura de la tarjeta: no hace falta repetir a Lex. */
 .home-lex .lex-guide .lex-note { min-height: 0; border-radius: 12px; }
 .home-lex .lex-guide .lex-note .lex-figura { display: none; }
 .home-lex .lex-guide .lex-note div { display: grid; justify-items: start; gap: 8px; padding: 16px; }
-.home-lex .lex-guide .text-action { min-height: 0; background: transparent; padding: 0; color: var(--green-700); text-align: left; text-decoration: underline; }
+.home-lex .lex-guide .text-action { min-height: 0; background: transparent; padding: 0; color: var(--tx-green-700); text-align: left; text-decoration: underline; }
 
 /* Avance. */
-.home-stats { background: white; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; border: 2px solid #dfe8e2; border-radius: 20px; }
+.home-stats { background: var(--ink-0); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; border: 2px solid var(--ink-100); border-radius: 20px; }
 .home-stats > div { padding: 20px; }
-.home-stats > div + div { border-left: 2px solid #dfe8e2; }
+.home-stats > div + div { border-left: 2px solid var(--ink-100); }
 .home-stats dt, .home-stats dd { margin: 0; color: var(--muted); font-size: 14px; }
 .home-stats strong { display: block; color: var(--ink); font-size: 32px; font-variant-numeric: tabular-nums; line-height: 1.3; }
-.home .home-empty { border-radius: 16px; background: var(--green-50); padding: 18px 20px; color: var(--green-900); font-weight: 700; }
+.home .home-empty { border-radius: 16px; background: var(--green-50); padding: 18px 20px; color: var(--tx-green-900); font-weight: 700; }
 
 /* Cursos. */
 .home-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
@@ -61,13 +61,13 @@
 .home-courses, .home-achievements { display: grid; margin: 0; padding: 0; list-style: none; }
 .home-courses { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
 /* Tarjetas de color del Inicio del prototipo. */
-.home-course { display: flex; flex-direction: column; border: 1px solid rgba(16, 32, 25, .16); border-radius: 23px; background: #cdeaff; padding: 26px; }
-.home-course--coral { background: #ffd5e7; }
-.home-course--sun { background: #fff3aa; }
+.home-course { display: flex; flex-direction: column; border: 1px solid rgba(16, 32, 25, .16); border-radius: 23px; background: var(--sky-100); padding: 26px; }
+.home-course--coral { background: var(--coral-100); }
+.home-course--sun { background: var(--sun-100); }
 .home-course__top { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; font-weight: 800; }
-.home-course .home-icon { width: 62px; height: 62px; border: 2px solid var(--ink); border-radius: 17px; background: white; color: var(--ink); }
+.home-course .home-icon { width: 62px; height: 62px; border: 2px solid var(--ink); border-radius: 17px; background: var(--ink-0); color: var(--ink); }
 .home-course h3 { margin: 24px 0 8px; font-size: 24px; }
-.home-course p { color: #3e5047; }
+.home-course p { color: var(--ink-600); }
 .home .home-course__progress { display: flex; justify-content: space-between; gap: 12px; margin: auto 0 9px; padding-top: 22px; color: var(--ink); font-size: 14px; font-weight: 700; }
 .home-course .home-bar { background: rgba(16, 32, 25, .16); }
 .home-course > a {
@@ -83,16 +83,16 @@
   text-decoration: none;
   font-weight: 800;
 }
-.home-course > a:hover { background: white; }
+.home-course > a:hover { background: var(--ink-0); }
 
 /* Accesos y logros. */
 .home-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.home-links a, .home-achievements li { background: white; display: flex; align-items: center; gap: 16px; border: 2px solid #dfe8e2; border-radius: 20px; padding: 20px; color: var(--ink); text-decoration: none; }
+.home-links a, .home-achievements li { background: var(--ink-0); display: flex; align-items: center; gap: 16px; border: 2px solid var(--ink-100); border-radius: 20px; padding: 20px; color: var(--ink); text-decoration: none; }
 .home-links a { transition: background-color 120ms ease-out, border-color 120ms ease-out; }
-.home-links a:hover { border-color: #b9d4c4; background: var(--green-50); }
+.home-links a:hover { border-color: var(--ink-200); background: var(--green-50); }
 .home-links strong, .home-achievements strong { display: block; font-size: 17px; }
 .home-links small, .home-achievements small { display: block; margin-top: 4px; color: var(--muted); font-size: 14px; font-weight: 500; line-height: 1.45; }
-.home-icon { display: grid; flex: none; width: 48px; height: 48px; place-items: center; border-radius: 14px; background: var(--green-100); color: var(--green-700); }
+.home-icon { display: grid; flex: none; width: 48px; height: 48px; place-items: center; border-radius: 14px; background: var(--green-100); color: var(--tx-green-700); }
 .home-achievements { grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 16px; }
 
 @media (max-width: 900px) {
