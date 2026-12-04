@@ -116,16 +116,13 @@ export function CintaCurva() {
     estado.current.pausada = !estado.current.pausada
     setPausada(estado.current.pausada)
   }
-  const reiniciar = () => {
-    estado.current.offset = 0
-    estado.current.velocidad = BASE
-    estado.current.pausada = false
-    setPausada(false)
-  }
 
   return (
     <section className="cinta-curva" aria-labelledby={`${id}-titulo`}>
       <h2 id={`${id}-titulo`} className="sr-only">{MENSAJE}</h2>
+      {/* La cinta misma es el control de pausa (WCAG 2.2.2): sin botones visibles, pero con teclado y nombre. */}
+      <button type="button" className="cinta-curva__boton" onClick={alternar} disabled={reducido}
+        aria-label={pausada ? 'Reanudar la cinta decorativa' : 'Pausar la cinta decorativa'}>
       <svg className="cinta-curva__svg" viewBox="0 0 1600 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
         <path ref={camino} id={id} d={CURVA} className="cinta-curva__banda" />
         <text ref={medidor} className="cinta-curva__texto cinta-curva__medidor">{FRASE}</text>
@@ -143,12 +140,7 @@ export function CintaCurva() {
           </g>
         ))}
       </svg>
-      {!reducido && (
-        <div className="cinta-curva__controles">
-          <button type="button" className="text-action" onClick={alternar}>{pausada ? 'Reanudar cinta' : 'Pausar cinta'}</button>
-          <button type="button" className="text-action" onClick={reiniciar}>Reiniciar</button>
-        </div>
-      )}
+      </button>
     </section>
   )
 }

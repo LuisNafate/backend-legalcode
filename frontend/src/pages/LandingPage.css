@@ -47,42 +47,89 @@
 .landing__nav a:hover { background: var(--green-50); color: var(--tx-green-900); }
 .landing__header .text-action { color: var(--tx-green-700); }
 
-/* Hero */
-.hero {
+/* Hero: panel redondeado pegado a la barra, texto a la izquierda y collage de formas a la derecha. */
+.hero { padding-block: 16px clamp(32px, 5vw, 64px); }
+.hero__panel {
   display: grid;
   grid-template-columns: 1.05fr 1fr;
   align-items: center;
-  gap: clamp(32px, 5vw, 72px);
-  padding-block: clamp(48px, 8vw, 104px);
+  gap: clamp(28px, 4vw, 56px);
+  border-radius: 32px;
+  background: color-mix(in srgb, var(--green-50) 85%, transparent);
+  padding: clamp(28px, 4.5vw, 64px);
 }
 .hero h1 {
   max-width: 13ch;
   margin: 0;
-  font: 800 clamp(2.6rem, 5.4vw, 4.6rem)/1 var(--font-display);
+  font: 800 clamp(2.4rem, 4.8vw, 4.2rem)/1 var(--font-display);
   letter-spacing: -.04em;
 }
-.hero__bajada { max-width: 46ch; margin: 24px 0 28px; color: var(--ink-600); font-size: 1.15rem; line-height: 1.55; }
+.hero__bajada { max-width: 46ch; margin: 22px 0 26px; color: var(--ink-600); font-size: 1.1rem; line-height: 1.55; }
 .landing__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .landing__actions .primary-action { padding-inline: 26px; }
-.hero__leyes { display: flex; flex-wrap: wrap; gap: 8px; margin: 28px 0 0; padding: 0; list-style: none; }
+.hero__leyes { display: flex; flex-wrap: wrap; gap: 8px; margin: 26px 0 0; padding: 0; list-style: none; }
 
-.hero__visual { position: relative; display: grid; justify-items: end; }
-/* Lex aparece completo (manual, p. 13): la tarjeta de código solo cubre el margen inferior blanco. */
-.hero__lex {
-  width: min(100%, 400px);
+/* Collage: rejilla 4×4; Lex ocupa el bloque grande y las formas usan los acentos del manual. */
+.collage {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  gap: 12px;
+  justify-self: end;
+  width: min(100%, 500px);
+  aspect-ratio: 1;
+}
+.collage__forma { display: grid; place-items: center; }
+.collage__media-luna { grid-area: 1 / 1; border-radius: 999px 999px 0 0; background: var(--green-700); }
+.collage__sol { grid-area: 2 / 1; border-radius: 50%; background: var(--sun-500); color: var(--green-900); }
+.collage__pastilla { grid-area: 3 / 1 / 5 / 2; border-radius: var(--radius-pill); background: var(--coral-500); }
+.collage__lex {
+  position: relative;
+  grid-area: 1 / 2 / 4 / 5;
+  display: grid;
+  place-items: center;
   border: 1px solid var(--ink-100);
-  border-radius: 24px;
-  background: var(--ink-0);
-  padding: 24px 56px 88px;
+  border-radius: 32px;
+  background: var(--blanco);
+  padding: 8% 12% 6%;
   box-shadow: var(--shadow-card);
 }
 .landing__lex { width: 100%; height: auto; }
-.hero__visual .codigo {
-  position: relative;
-  justify-self: start;
-  width: min(100%, 420px);
-  margin-top: -64px;
+.collage__burbuja {
+  position: absolute;
+  top: 8%;
+  left: -14%;
+  border-radius: 14px 14px 14px 4px;
+  background: var(--green-900);
+  padding: 8px 14px;
+  color: var(--lime-300);
+  font: 700 .85rem var(--font-mono);
+  white-space: nowrap;
+  transform: rotate(-6deg);
+  box-shadow: var(--shadow-card);
 }
+.collage__cuarto { grid-area: 4 / 2; border-radius: 0 0 0 100%; background: var(--sky-500); }
+.collage__estrella {
+  grid-area: 4 / 3;
+  background: var(--lime-500);
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}
+.collage__anillo { grid-area: 4 / 4; border: 14px solid var(--berry-500); border-radius: 50%; }
+@media (prefers-reduced-motion: no-preference) {
+  .collage > * { animation: collage-entra var(--motion-slow) var(--ease-out) both; }
+  .collage > :nth-child(2) { animation-delay: 60ms; }
+  .collage > :nth-child(3) { animation-delay: 120ms; }
+  .collage > :nth-child(4) { animation-delay: 40ms; }
+  .collage > :nth-child(5) { animation-delay: 180ms; }
+  .collage > :nth-child(6) { animation-delay: 240ms; }
+  .collage > :nth-child(7) { animation-delay: 300ms; }
+}
+@keyframes collage-entra { from { opacity: 0; transform: scale(.85); } }
+
+/* Del código a la ley */
+.landing__seccion--compacta { padding-block: clamp(40px, 6vw, 72px); }
+.codigo-seccion { display: grid; grid-template-columns: 1fr minmax(0, 480px); align-items: center; gap: clamp(32px, 5vw, 72px); }
 
 /* Tarjeta de código */
 .codigo {
@@ -366,9 +413,10 @@ fieldset:disabled .opcion { cursor: default; }
 @media (max-width: 960px) {
   .landing__nav { display: none; }
   .landing__barra { justify-content: space-between; }
-  .hero, .recorrido, .demo-ejercicio, .demo-auditor { grid-template-columns: 1fr; }
-  .hero__visual { justify-items: center; }
-  .hero__visual .codigo { justify-self: center; }
+  .recorrido, .demo-ejercicio, .demo-auditor { grid-template-columns: 1fr; }
+  .hero__panel, .codigo-seccion { grid-template-columns: 1fr; }
+  .collage { justify-self: center; width: min(100%, 420px); }
+  .collage__burbuja { left: -6%; }
   .recorrido__panel { display: none; }
   .recorrido__paso { min-height: 0; }
   .recorrido__mini { display: block; margin-top: 8px; }
@@ -377,7 +425,9 @@ fieldset:disabled .opcion { cursor: default; }
 }
 @media (max-width: 520px) {
   .landing__ancho { width: calc(100% - 32px); }
-  .hero__lex { padding-inline: 32px; }
+  .hero__panel { border-radius: 24px; }
+  .collage { gap: 8px; }
+  .collage__anillo { border-width: 9px; }
 }
 
 /* Póster: Lex a pantalla completa se encoge con el scroll (recorrido 250svh, marco fijo 100svh). */
@@ -436,14 +486,15 @@ fieldset:disabled .opcion { cursor: default; }
 
 /* Cinta curva: divisor delgado sobre el fondo de la página; texto y sellos van sobre la misma curva. */
 .cinta-curva { position: relative; }
+.cinta-curva__boton { display: block; width: 100%; border: 0; background: none; padding: 0; cursor: pointer; }
+.cinta-curva__boton:disabled { cursor: default; }
+.cinta-curva__boton:focus-visible { outline-offset: -3px; }
 .cinta-curva__svg { display: block; width: 100%; height: clamp(140px, 17vw, 240px); }
 .cinta-curva__banda { fill: none; stroke: var(--green-900); stroke-width: 70; }
 .cinta-curva__texto { fill: var(--sun-100); font: 800 40px var(--font-display); letter-spacing: 1px; white-space: pre; }
 .cinta-curva__medidor { visibility: hidden; }
 .cinta-curva__sello circle { fill: var(--lime-300); }
 .cinta-curva__sello path { fill: none; stroke: var(--green-900); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.cinta-curva__controles { display: flex; justify-content: center; gap: 8px; padding: 0 16px 8px; }
-.cinta-curva__controles .text-action { min-height: 36px; padding: 6px 12px; color: var(--ink-600); font-size: .85rem; }
 
 /* Fondo de lámpara de lava: manchas difusas con los tintes del manual que se desplazan muy lento.
    Solo se anima transform (sin filtros) y se detiene con movimiento reducido. */

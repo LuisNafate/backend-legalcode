@@ -1,7 +1,7 @@
 import type { MouseEvent } from 'react'
 import { Brand } from '../components/Brand'
 import { fileCheck, Glifo, scale, shieldCheck } from '../components/glifos'
-import { LexAnimado } from '../components/LexAnimado'
+import { Collage } from '../components/landing/Collage'
 import { leyes, type LeyCodigo } from '../components/landing/contenido'
 import { DemoAuditor } from '../components/landing/DemoAuditor'
 import { DemoEjercicio } from '../components/landing/DemoEjercicio'
@@ -51,6 +51,7 @@ export function LandingPage() {
 
       <main id="contenido" tabIndex={-1}>
         <section className="landing__ancho hero" aria-labelledby="landing-title">
+          <div className="hero__panel">
           <div className="hero__texto">
             <p className="eyebrow">Ética y ley para quien escribe software</p>
             <h1 id="landing-title">Ética y ley, escritas en el idioma del código.</h1>
@@ -63,13 +64,22 @@ export function LandingPage() {
               {(Object.keys(leyes) as LeyCodigo[]).map((ley) => <li key={ley}><LeyChip ley={ley} /></li>)}
             </ul>
           </div>
-          <div className="hero__visual">
-            <div className="hero__lex"><LexAnimado className="landing__lex" alt="Lex, el velociraptor guía de LegalCode, saluda" /></div>
-            <HeroCodigo />
+          <Collage />
           </div>
         </section>
 
         <CintaCurva />
+
+        <section className="landing__seccion landing__seccion--compacta" aria-labelledby="titulo-codigo">
+          <div className="landing__ancho codigo-seccion">
+            <div>
+              <p className="eyebrow">Del código a la ley</p>
+              <h2 id="titulo-codigo">Cada línea que escribes ya tiene un artículo</h2>
+              <p className="landing__intro">Elige una ley y mira qué dice sobre un fragmento de código cotidiano.</p>
+            </div>
+            <HeroCodigo />
+          </div>
+        </section>
 
         <section id="como-funciona" className="landing__seccion" tabIndex={-1} aria-labelledby="titulo-recorrido">
           <div className="landing__ancho">
