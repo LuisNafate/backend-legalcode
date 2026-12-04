@@ -47,13 +47,11 @@ async function completeForm() {
 }
 
 describe('RegisterPage', () => {
-  it('al abrir los Términos muestra el enlace al documento y le pasa el foco', async () => {
+  it('el enlace de los Términos abre su página en otra pestaña sin perder el formulario', async () => {
     render(<RegisterPage adapter={adapterWith().adapter} />)
-    fireEvent.click(await screen.findByRole('button', { name: MOCK_REGISTRATION_CONFIG.terms.title }))
-    const enlace = screen.getByRole('link', { name: /Leer los Términos de uso/ })
-    expect(enlace.getAttribute('href')).toBe(MOCK_REGISTRATION_CONFIG.terms.url)
+    const enlace = await screen.findByRole('link', { name: /^Términos de uso/ })
+    expect(enlace.getAttribute('href')).toBe('#/terminos')
     expect(enlace.getAttribute('target')).toBe('_blank')
-    expect(document.activeElement).toBe(enlace)
   })
 
   it('muestra el aviso vigente cuando el servidor publica una versión distinta', async () => {

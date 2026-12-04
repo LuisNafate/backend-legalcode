@@ -46,14 +46,6 @@ export function RegisterPage({ adapter, google }: RegisterPageProps) {
   const [submitError, setSubmitError] = useState<VisibleError | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [submittedEmail, setSubmittedEmail] = useState<string | null>(null)
-  const [showTermsInfo, setShowTermsInfo] = useState(false)
-  const termsLink = useRef<HTMLAnchorElement>(null)
-  // El resumen aparece más abajo en el formulario: se lleva a la vista y el foco pasa a su enlace.
-  useEffect(() => {
-    if (!showTermsInfo) return
-    termsLink.current?.scrollIntoView?.({ block: 'center' })
-    termsLink.current?.focus({ preventScroll: true })
-  }, [showTermsInfo])
   const [optionsChanged, setOptionsChanged] = useState(false)
   const attemptTracker = useRef(createRegistrationAttemptTracker())
 
@@ -136,7 +128,6 @@ export function RegisterPage({ adapter, google }: RegisterPageProps) {
           acknowledgedPrivacyNoticeVersion: null,
           acceptedPurposes: [],
         }))
-        setShowTermsInfo(false)
         setOptionsChanged(true)
         setConfigAttempt((attempt) => attempt + 1)
         return
@@ -257,7 +248,7 @@ export function RegisterPage({ adapter, google }: RegisterPageProps) {
                 acceptedTermsVersion: event.target.checked ? config.terms.version : null,
               })}
             />
-            <span>Acepto los <button className="inline-link" type="button" onClick={(event) => { event.preventDefault(); setShowTermsInfo(true) }}>{config.terms.title}</button> vigentes.</span>
+            <span>Acepto los <a href="#/terminos" target="_blank" rel="noopener noreferrer">{config.terms.title}<span className="sr-only"> (se abre en otra pestaña)</span></a> vigentes.</span>
           </label>
         </fieldset>
 
@@ -324,20 +315,6 @@ export function RegisterPage({ adapter, google }: RegisterPageProps) {
           </fieldset>
         ) : null}
 
-        {showTermsInfo ? (
-          <aside className="legal-summary" aria-live="polite">
-            <div>
-              <strong>{config.terms.title}</strong>
-              <button type="button" onClick={() => setShowTermsInfo(false)} aria-label="Cerrar información legal">Cerrar</button>
-            </div>
-            <p>
-              Versión {config.terms.version}. {config.terms.summary}
-            </p>
-            <a ref={termsLink} href={config.terms.url} target="_blank" rel="noopener noreferrer">
-              Leer los {config.terms.title} (PDF, se abre en otra pestaña)
-            </a>
-          </aside>
-        ) : null}
 
         {submitError ? (
           <div className="form-error" role="alert">
